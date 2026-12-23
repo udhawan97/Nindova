@@ -84,6 +84,7 @@ try {
         pathname: `${prefix}house/`.replace(/\/+/g, "/"),
         hash: "#game/sector-sprint",
       });
+      await page.locator("#audienceDialog[open]").waitFor({ state: "visible" });
       assert.equal(await page.locator("#audienceDialog[open]").count(), 1, `Sector Sprint CTA reaches the House boundary at ${prefix}`);
     }
     await context.close();

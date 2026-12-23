@@ -284,16 +284,32 @@ body:has(.game-view-sector-sprint) .text-control {
   top: 3.5%;
   left: 50%;
   transform: translateX(-50%);
-  text-align: center;
-  padding: 0.62rem 1.5rem 0.68rem;
-  background: #061f27eb;
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0.62rem 1.42rem 0.68rem 0.74rem;
+  background: linear-gradient(115deg, #07252cf7, #061e28ef);
   border: 1px solid #fff4c557;
-  box-shadow: 0 4px 12px #141c2b36;
-  border-radius: 12px;
+  box-shadow:
+    0 4px 14px #141c2b45,
+    inset 0 1px 0 #ffffff18;
+  border-radius: 16px;
   white-space: nowrap;
 }
+[data-cue] b {
+  width: clamp(38px, 3.8vw, 56px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  color: var(--foam);
+  background: #70f8dc18;
+  border: 1px solid #91efdc6b;
+  border-radius: 50%;
+}
+[data-cue] svg {
+  width: 64%;
+}
 [data-ahead] {
-  justify-content: center;
   color: var(--foam);
   font-size: 0.65rem;
   letter-spacing: 0.14em;
@@ -304,16 +320,24 @@ body:has(.game-view-sector-sprint) .text-control {
   letter-spacing: -0.03em;
   margin-top: 0.12rem;
 }
-[data-cue][data-hot="true"] {
+[data-cue][data-status="go"] {
+  border-color: var(--sun);
+}
+[data-cue][data-status="go"] [data-ahead] {
+  color: var(--sun);
+}
+[data-cue][data-status="go"] b,
+.run-pad button[data-suggested] {
+  color: var(--shade);
   background: var(--sun);
-  color: #0b2026;
+  border-color: #fff0aa;
+  box-shadow:
+    0 0 18px #ffbc463b,
+    0 3px 0 #543610a6;
 }
-[data-hot="true"] [data-ahead] {
-  color: inherit;
-}
-[data-cue][data-gate="true"] {
-  box-shadow: 0 0 24px #30ffffa8;
-  border-color: var(--foam);
+[data-cue][data-status="set"] b {
+  color: var(--shade);
+  background: var(--foam);
 }
 .run-pad {
   position: absolute;
@@ -347,12 +371,39 @@ body:has(.game-view-sector-sprint) .text-control {
   font-weight: 500;
   font-size: 0.72rem;
 }
-.run-pad [data-move="fire"] {
-  background: var(--sun);
-  color: #10252b;
+.run-pad svg {
+  display: block;
+  width: 1.1em;
 }
-.run-pad [data-move="fire"] b {
+.run-pad button[data-suggested] b {
   color: inherit;
+}
+.run-pad button[data-suggested] kbd {
+  border-color: #07312b80;
+}
+.run-pad button[data-move="fire"] {
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .run-pad button,
+  [data-cue] b,
+  [data-cue] {
+    transition:
+      border-color 0.11s,
+      box-shadow 0.11s;
+  }
+  [data-cue] svg,
+  .run-card {
+    animation: run-rise 0.16s ease-out;
+  }
+}
+@keyframes run-rise {
+  from {
+    transform: translateY(4px) scale(0.96);
+    opacity: 0.68;
+  }
 }
 .run-choices button:hover,
 .run-stage button:hover,
@@ -468,7 +519,7 @@ body:has(.game-view-sector-sprint) .text-control {
       ),
       url("./assets/diamond-run.webp") 83% top / auto 62% no-repeat,
       #031e1d;
-    padding: clamp(138px, 34dvh, 370px) 5vw 1.2rem;
+    padding: clamp(115px, calc(58dvh - 195px), 370px) 5vw 1.2rem;
     justify-content: flex-end;
   }
   .run-intro {
@@ -476,7 +527,7 @@ body:has(.game-view-sector-sprint) .text-control {
     width: 100%;
   }
   .run-intro h2 {
-    font-size: clamp(2.75rem, 12vw, 4.5rem);
+    font-size: min(11.8vw, 4.5rem);
     margin: 0.3em 0;
   }
   .run-intro h2 br {
@@ -523,7 +574,8 @@ body:has(.game-view-sector-sprint) .text-control {
   }
   [data-cue] {
     top: clamp(76px, 11dvh, 120px);
-    padding: 0.45rem 1rem;
+    padding: 0.45rem 1rem 0.45rem 0.55rem;
+    gap: 0.6em;
   }
   [data-ahead] {
     font-size: 0.59rem;
@@ -600,7 +652,12 @@ body:has(.game-view-sector-sprint) .text-control {
     padding-top: 0.45rem;
   }
   [data-cue] {
-    padding: 0.34rem 0.75rem;
+    padding: 0.34rem 0.75rem 0.34rem 0.48rem;
+    gap: 0.55rem;
+    top: 0.5rem;
+  }
+  [data-cue] b {
+    width: 30px;
   }
   [data-prompt] {
     font-size: 1rem;
@@ -633,10 +690,14 @@ body:has(.game-view-sector-sprint) .text-control {
   }
 }
 
-.run-cover [data-atlas] {
+.run-actions {
   position: absolute;
   top: clamp(14px, 3vw, 34px);
   right: 3vw;
+  display: flex;
+  gap: 0.5rem;
+}
+.run-actions button {
   display: flex;
   gap: 0.6rem;
   align-items: center;
@@ -651,7 +712,7 @@ body:has(.game-view-sector-sprint) .text-control {
 [data-atlas] svg {
   color: var(--foam);
 }
-.city-atlas {
+:is(.city-atlas, .run-dressing) {
   width: min(640px, 95vw);
   max-height: 92dvh;
   overflow: auto;
@@ -662,21 +723,21 @@ body:has(.game-view-sector-sprint) .text-control {
   border: 1px solid #97eadc75;
   border-radius: 18px;
 }
-.city-atlas::backdrop {
+:is(.city-atlas, .run-dressing)::backdrop {
   background: #041617bb;
   backdrop-filter: blur(6px);
 }
-.city-atlas header {
+:is(.city-atlas, .run-dressing) header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
 }
-.city-atlas h2 {
+:is(.city-atlas, .run-dressing) h2 {
   font: 900 italic 1.95rem/1 var(--font-body);
   letter-spacing: -0.04em;
 }
-.city-atlas button,
+:is(.city-atlas, .run-dressing) button,
 .city-atlas select {
   font: 650 0.89rem var(--font-body);
   padding: 0.4rem 0.85rem;
@@ -689,7 +750,7 @@ body:has(.game-view-sector-sprint) .text-control {
   width: 100%;
   margin: 0.8rem 0;
 }
-.city-atlas [data-close] {
+:is(.city-atlas, .run-dressing) [data-close] {
   font-size: 1.35rem;
   width: 44px;
 }
@@ -704,7 +765,7 @@ body:has(.game-view-sector-sprint) .text-control {
   height: clamp(220px, 39dvh, 415px);
   border-radius: 8px;
 }
-.city-atlas p {
+:is(.city-atlas, .run-dressing) p {
   font-size: 0.9rem;
   line-height: 1.5;
   margin: 0.7rem 0;
@@ -761,15 +822,322 @@ body:has(.game-view-sector-sprint) .text-control {
     padding: 0.45rem 0.6rem;
     font-size: 0.75rem;
   }
-  .run-cover [data-atlas] {
-    font-size: 0.75rem;
-    padding: 0.35rem 0.65rem;
-  }
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .run-stage [data-food]:not(:empty) {
     top: 64px;
     font-size: 0.7rem;
     padding: 0.25rem 0.52rem;
+  }
+}
+
+.run-dressing {
+  width: min(582px, 95vw);
+}
+.run-dressing form {
+  margin: 0;
+}
+.runner-options {
+  display: grid;
+  grid-template-columns: 1fr 0.96fr;
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+  margin-top: 0.95rem;
+}
+.runner-portrait {
+  align-self: stretch;
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 61% 31%, #fff8b7 0 25%, transparent 25.6%),
+    linear-gradient(#67bfcd, #ffe290 42%, #fd9957 70%, #f3bb79 71%, #d36b49);
+}
+.runner-portrait::before {
+  content: "";
+  position: absolute;
+  inset: 32% 0 29%;
+  background: linear-gradient(#95747e, #314e57);
+  clip-path: polygon(
+    0% 33%,
+    13% 50%,
+    24% 41%,
+    36% 61%,
+    55% 8%,
+    64% 22%,
+    76% 13%,
+    95% 36%,
+    100% 25%,
+    100% 100%,
+    0 100%
+  );
+}
+.runner-portrait canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: calc(100% - 42px);
+  object-fit: contain;
+  filter: drop-shadow(2px 4px 1px #49192333);
+}
+.run-dressing [data-rotate] {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: #132d34ed;
+  padding-inline: 0.25rem;
+  font-size: 0.81rem;
+}
+.run-dressing [data-rotate]:focus-visible {
+  outline-offset: -4px;
+}
+.without-preview .runner-options {
+  grid-template-columns: 1fr;
+}
+.run-dressing fieldset {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+}
+.run-dressing legend {
+  padding: 0;
+  font-size: 0.69rem;
+  font-weight: 820;
+  color: var(--foam);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.42rem;
+}
+.run-dressing label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  background: #0b383d;
+  border: 1px solid #356568;
+  border-radius: 9px;
+  cursor: pointer;
+  padding: 0.4rem 0.8rem;
+  margin-bottom: 0.38rem;
+  font-weight: 780;
+  line-height: 1.17;
+}
+.run-dressing label small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  margin-top: 0.15rem;
+}
+.run-dressing label:has(:checked) {
+  border-color: var(--sun);
+  color: var(--sun);
+  background: #12363b;
+}
+.run-dressing input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.run-dressing label:has(:focus-visible) {
+  outline: 2px solid var(--foam);
+  outline-offset: 2px;
+}
+.run-dressing .runner-kits {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.7rem;
+}
+.runner-kits label {
+  min-height: 44px;
+  flex: 1;
+  padding: 4px;
+  margin: 0;
+}
+.runner-kits i {
+  height: 34px;
+  width: 100%;
+  border-radius: 5px;
+}
+.run-dressing [data-apply] {
+  background: var(--sun);
+  width: 100%;
+  border: 0;
+  font: 900 italic 1.1rem var(--font-body);
+  color: var(--shade);
+}
+.run-dressing [data-bio] {
+  min-height: 3em;
+}
+@media (max-width: 700px) {
+  .run-actions button {
+    gap: 0.3rem;
+    font-size: 0.75rem;
+    padding: 0.3rem 0.6rem;
+  }
+  .run-dressing h2 {
+    font-size: min(5.6vw, 1.35rem);
+  }
+  .run-dressing label {
+    font-size: 0.89rem;
+  }
+  .run-dressing legend {
+    font-size: 0.59rem;
+    letter-spacing: 0.05em;
+  }
+  .runner-options {
+    grid-template-columns: minmax(0, 1fr) minmax(145px, 1fr);
+  }
+  .runner-portrait canvas {
+    height: calc(100% - 44px);
+    object-position: 50% 84%;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .run-cover {
+    padding: 12px 4vw;
+  }
+  .run-intro {
+    min-width: min(386px, 76vw);
+  }
+  .run-intro h2 {
+    font-size: clamp(2rem, 5.2vw, 2.85rem);
+    margin: 0.16em 0;
+  }
+  .run-intro h2 br,
+  .run-itinerary,
+  .run-choices b {
+    display: none;
+  }
+  .run-intro h2 em {
+    font-size: 1em;
+    margin-left: 0.15em;
+  }
+  .run-intro > p:not(.run-fine) {
+    font-size: 0.82rem;
+    line-height: 1.24;
+    max-width: 42ch;
+  }
+  .run-wordmark {
+    font-size: 0.58rem;
+  }
+  .run-config,
+  .run-choices {
+    margin: 0.45rem 0 0;
+  }
+  .run-config select {
+    margin-top: 0.2rem;
+    font-size: 0.75rem;
+  }
+  .run-choices button[data-runner-route] {
+    padding: 0.4rem 0.5rem;
+    font-size: 0.72rem;
+  }
+  .run-choices div > button + button {
+    margin: 0;
+  }
+  .run-choices strong {
+    font-size: 1rem;
+  }
+  .run-choices small,
+  .run-fine {
+    font-size: 0.64rem;
+  }
+  .run-actions {
+    top: 8px;
+    right: 2vw;
+  }
+  .run-actions button {
+    font-size: 0.72rem;
+    padding: 0.3rem 0.55rem;
+  }
+  .run-dressing {
+    width: min(720px, 97vw);
+    padding: 0.65rem 1rem;
+    max-height: 98dvh;
+  }
+  .run-dressing form {
+    display: grid;
+    grid-template-columns: 28% 1fr;
+    gap: 0 1rem;
+  }
+  .run-dressing header,
+  .run-dressing [data-apply],
+  .run-dressing p,
+  .runner-outfit {
+    grid-column: 2;
+  }
+  .run-dressing h2 {
+    font-size: 1.4rem;
+  }
+  .runner-options {
+    display: contents;
+  }
+  .runner-portrait {
+    grid-column: 1;
+    grid-row: 1/6;
+  }
+  .run-dressing.without-preview form {
+    display: block;
+  }
+  .run-dressing fieldset {
+    display: flex;
+    gap: 0.4rem;
+  }
+  .run-dressing label {
+    flex: 1;
+    padding: 0.2rem 0.38rem;
+    min-height: 46px;
+    margin: 0;
+    font-size: 0.87rem;
+  }
+  .run-dressing legend {
+    margin-bottom: 0.18rem;
+  }
+  .run-dressing .runner-kits {
+    margin-top: 0.4rem;
+  }
+  .run-dressing [data-bio] {
+    font-size: 0.8rem;
+    margin: 0.4rem 0;
+    min-height: 3em;
+  }
+}
+@media (max-width: 700px) and (orientation: landscape) {
+  .run-actions {
+    flex-direction: column;
+  }
+  .run-dressing label small {
+    font-size: 0.67rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .run-dressing input {
+    position: static;
+    opacity: 1;
+    width: 1rem;
+    height: 1rem;
+    margin-right: 0.38rem;
+  }
+  .run-dressing .runner-kits {
+    display: block;
+  }
+  .runner-kits i {
+    display: none;
+  }
+  .runner-kits label::after {
+    content: attr(title);
+    font-size: 0.8rem;
+  }
+  .run-pad button[data-suggested] {
+    outline: 3px solid Highlight;
   }
 }

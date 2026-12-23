@@ -1,6 +1,9 @@
+import { openRunner, runnerButton, selectedRunner } from "./runner-picker.js";
+import { runners, type RunnerStyle } from "./runner-styles.js";
 import { openAtlas } from "./tricity-atlas.js";
 import {
   PLACES,
+  RANGE,
   GATES,
   JOURNEY_BOUNDARY_MS,
   assist,
@@ -12,9 +15,8 @@ import {
   completedJourney,
   laneName,
   locationAt,
-  promptFor,
+  guidance,
   retry,
-  speed,
   stepJourney,
   type Action,
   type JourneyState,
@@ -26,6 +28,7 @@ import type { ActiveGame } from "./house-state.js";
 export type RouteChoice = "action" | "zombie" | "narrated" | "night-story";
 export type SectorSprintRunnerSnapshot = JourneyState & {
   readonly mechanicsVersion: 4;
+  readonly style: RunnerStyle;
   readonly narrated: boolean;
   readonly pad: ReturnType<typeof upcomingPad>;
   readonly beat: ReturnType<typeof currentBeat>;
@@ -100,7 +103,7 @@ const selectors = () => `<div class="run-config">
 <label>Route<select id="runStart"><option value="">Full Tricity run</option>${PLACES.map((p, i) => `<option value="${i}">Practice · ${p.name}</option>`).join("")}</select></label></div>`;
 export function renderRunnerPrelude() {
   return `<section class="run-cover" aria-labelledby="runLogo">
- <button type="button" data-atlas aria-haspopup="dialog"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg>Tricity map</button>
+ <div class="run-actions">${runnerButton()}<button type="button" data-atlas aria-haspopup="dialog"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg>Tricity map</button></div>
  <div class="run-intro">
  <div class="run-wordmark">${gem} Chandigarh</div>
  <h2 id="runLogo">Diamond<br><em>Run</em></h2>
@@ -154,12 +157,23 @@ const keyMap: Record<string, Action> = {
   f: "fire",
 };
 const moves = [
-  ["left", "←", "Left", "A"],
-  ["right", "→", "Right", "D"],
-  ["fire", "◎", "Fire", "F"],
-  ["jump", "↑", "Jump", "W"],
-  ["slide", "↓", "Slide", "S"],
-];
+  ["left", "Left", "A"],
+  ["right", "Right", "D"],
+  ["fire", "Fire", "F"],
+  ["jump", "Jump", "W"],
+  ["slide", "Slide", "S"],
+] as const;
+const icons = {
+  left: "M20 12H4m7-7-7 7 7 7",
+  right: "M4 12h16m-7-7 7 7-7 7",
+  fire: "M3 12h4m10 0h4M12 3v4m0 10v4M4.5 12a7.5 7.5 0 1 1 15 0 7.5 7.5 0 1 1-15 0M12 12h.1",
+  jump: "M12 20V4m-7 7 7-7 7 7",
+  slide: "M12 4v16m-7-7 7 7 7-7",
+  check: "M4 12l5 5L20 6",
+};
+const icon = (name: keyof typeof icons) =>
+  `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[name]}"/></svg>`;
+
 const market = (mode: Mode) =>
   `<details><summary>Market power-ups</summary><p>Run through a dish to pick it up. It replaces your current power-up. Each works once.</p>${Object.entries(
     food,
@@ -167,7 +181,7 @@ const market = (mode: Mode) =>
     .filter(([id]) => id !== "pulse" || mode === "zombie")
     .map(([, item]) => `<p><b>${item.name}</b> · ${item.tip}</p>`)
     .join("")}</details>`;
-const notes = `<details><summary>Tricity route notes</summary>${PLACES.map((p) => `<p><b>${p.name}</b> · ${p.fact}</p>`).join("")}<p>The course connects real places over fictional distances. The diamonds, obstacles and zombies are invented.</p></details>`;
+const notes = `<details><summary>Tricity route notes</summary><p><b>How Chandigarh got its name</b> · Chandi Mandir and the fort, or garh, beyond it gave the city its name. The temple also gave its name to Chandimandir Military Station.</p>${PLACES.map((p) => `<p><b>${p.name}</b> · ${p.fact}</p>`).join("")}<p>The course connects real places over fictional distances. The diamonds, obstacles and zombies are invented.</p></details>`;
 
 export function createSectorSprintTable(options: TableOptions) {
   let state: JourneyState | null = null,
@@ -185,6 +199,9 @@ export function createSectorSprintTable(options: TableOptions) {
     boundaryTimer = 0,
     loading = false;
   let world: ReturnType<typeof createWorld> | null = null;
+  let heldFire: { id: number | "key"; index: number; start: number } | null =
+    null;
+  let firedOnHold = false;
   let drag: { id: number; x: number; y: number } | null = null;
   let statusMessage = "",
     fallback = "",
@@ -231,6 +248,7 @@ export function createSectorSprintTable(options: TableOptions) {
     cancelAnimationFrame(frame);
     frame = 0;
     lastFrame = 0;
+    heldFire = null;
     drag = null;
   }
   function release() {
@@ -377,6 +395,7 @@ export function createSectorSprintTable(options: TableOptions) {
       return;
     const before = state;
     state = command(state, move);
+    if (state.lane !== before.lane) heldFire = null;
     if (before === state) return;
     options.audio.resumeFromGesture();
     if (state.shot > before.shot) tone("shot");
@@ -454,42 +473,31 @@ export function createSectorSprintTable(options: TableOptions) {
       badge.textContent = foodLabel;
       badge.dataset.food = id ?? "";
     }
-    const jumping = b.kind === "slide" || b.kind === "jump";
-    const now = (b.at - state.distance) / speed(state) < 0.75;
-    const distantTarget = b.kind === "zombie" && b.at - state.distance > 27;
+    const clear = state.practice && b.at > practiceEnd;
+    const cue = clear ? { text: "Run through" } : guidance(state, b);
+    const name = clear
+      ? "Clear stretch"
+      : state.pulse > 0.6 && state.chapter && b.kind !== "zombie"
+        ? GATES[state.chapter - 1].name + " lit"
+        : b.name;
     const prompt =
-      state.practice && b.at > practiceEnd
-        ? "Run through"
-        : distantTarget
-          ? "Aim " + laneName(b.lane)
-          : jumping && !now
-            ? b.kind === "jump"
-              ? "Jump ahead"
-              : "Slide ahead"
-            : promptFor(state);
+      offer && cue.ready ? "Then " + cue.text.toLowerCase() : cue.text;
     const hint = document.querySelector<HTMLElement>("[data-cue]");
-    if (hint) {
-      hint.dataset.hot = String(
-        (jumping && now) ||
-          (b.kind === "zombie" &&
-            !offer &&
-            !distantTarget &&
-            state.hits < b.armor),
-      );
-      hint.dataset.gate = String(b.kind === "diamond");
+    const key = cue.action ?? "check";
+    const status = !cue.action ? "set" : cue.ready && !offer ? "go" : "ahead";
+    if (hint && (hint.dataset.cue !== key || hint.dataset.status !== status)) {
+      hint.dataset.cue = key;
+      hint.dataset.status = status;
+      hint.querySelector("b")!.innerHTML = icon(key);
+      const previous = document.querySelector("[data-suggested]");
+      previous?.removeAttribute("data-suggested");
+      if (status === "go")
+        document
+          .querySelector(`[data-move="${key}"]`)
+          ?.setAttribute("data-suggested", "");
     }
-    const name =
-      state.practice && b.at > practiceEnd
-        ? "Clear stretch"
-        : state.pulse > 0.6 && state.chapter
-          ? GATES[state.chapter - 1].name + " lit"
-          : b.name;
     update("[data-ahead]", name);
-    const nextAction =
-      offer && !jumping && state.lane !== b.lane
-        ? "Then " + prompt.toLowerCase()
-        : prompt;
-    update("[data-prompt]", nextAction);
+    update("[data-prompt]", prompt);
     announce(
       p.name +
         ". " +
@@ -514,6 +522,22 @@ export function createSectorSprintTable(options: TableOptions) {
     const dt = lastFrame ? t - lastFrame : 16;
     lastFrame = t;
     const prev = state;
+    // A held trigger only follows up on this target. Release, pause or a
+    // different crossing always ends it, even during recoil.
+    if (heldFire && state.time - heldFire.start >= 0.15) {
+      const b = currentBeat(state);
+      if (
+        state.index !== heldFire.index ||
+        !b ||
+        state.lane !== b.lane ||
+        state.hits >= b.armor
+      )
+        heldFire = null;
+      else if (!state.shot && !state.fireQueued) {
+        firedOnHold = heldFire.id !== "key";
+        state = command(state, "fire");
+      }
+    }
     state = stepJourney(state, dt);
     if (state.distance > practiceEnd)
       state = { ...state, distance: practiceEnd };
@@ -529,8 +553,26 @@ export function createSectorSprintTable(options: TableOptions) {
       else if (beat % 8 === 3 || beat % 8 === 5)
         options.audio.tone("pluck", Math.min(4, state.chapter), state.mode);
     }
-    world.draw(state, dt);
+    const finish = state.phase === "arrived" && !reduced.matches;
+    world.draw(state, dt, finish ? 0 : 1);
     afterStep(prev);
+    // The finish button is live throughout this short, purely visual move.
+    if (finish && done) {
+      let previous = t;
+      const settle = (now: number) => {
+        frame = 0;
+        if (!world || !state || !done || isSuspended()) return;
+        const progress = Math.min(1, (now - t) / 640);
+        world.draw(
+          { ...state, time: state.time + 0.64 * progress },
+          now - previous,
+          progress,
+        );
+        previous = now;
+        if (progress < 1) frame = requestAnimationFrame(settle);
+      };
+      frame = requestAnimationFrame(settle);
+    }
     if (done || state.phase !== "running") return;
     hud();
     frame = requestAnimationFrame(tick);
@@ -559,7 +601,7 @@ export function createSectorSprintTable(options: TableOptions) {
     void import("./sector-sprint-world.js")
       .then(({ createWorld }) => {
         if (token !== generation || !state || !canvas.isConnected) return;
-        world = createWorld(canvas, state.mode, state.pattern);
+        world = createWorld(canvas, state.mode, state.pattern, selectedRunner);
         loading = false;
         canvas.dataset.art = "webgl";
         mount();
@@ -574,20 +616,21 @@ export function createSectorSprintTable(options: TableOptions) {
     if (controls) controls.inert = Boolean(slot.innerHTML);
   }
   function panel(s: JourneyState) {
+    const runner = runners[selectedRunner.person];
     if (done)
-      return `<section class="run-card"><span class="run-tag">${s.practice ? "Practice complete" : "Sukhna Lake"}</span><h2>${s.practice ? practicePlace : "The crown is lit."}</h2><p>${s.practice ? "This stretch stays out of your Gallery." : "Gurpreet’s last diamond lights the shore beneath the Shivaliks."}</p><button data-finish>${s.practice ? "Leave practice" : "Finish run"}</button></section>`;
+      return `<section class="run-card"><span class="run-tag">${s.practice ? "Practice complete" : "Sukhna Lake"}</span><h2>${s.practice ? practicePlace : "The crown is lit."}</h2><p>${s.practice ? "This stretch stays out of your Gallery." : runner.finish}</p><button data-finish>${s.practice ? "Leave practice" : "Finish run"}</button></section>`;
     if (paused)
-      return `<section class="run-card"><span class="run-tag">${s.pattern} · ${s.mode === "city" ? "City Run" : "Zombie Run"}</span><h2>Paused</h2>
+      return `<section class="run-card"><span class="run-tag">${runner.name} · ${s.pattern} · ${s.mode === "city" ? "City Run" : "Zombie Run"}</span><h2>Paused</h2>
    <button data-resume>Resume</button><button data-runner-story>Read route</button><button data-history-back="category">Exit</button>
-   <p>Swipe or use arrows / WASD. Move sideways to change lanes. At a bend, steer once toward the indicated turn. Jump with ↑ or Space and slide with ↓ when the cue lights up. Stay in the diamond’s lane to light it.</p>
-   ${s.mode === "zombie" ? "<p>Line up with the zombie. Tap the road or press F to fire. Armoured zombies need two shots.</p>" : ""}${market(s.mode)}${notes}</section>`;
+   <p>Swipe or use arrows / WASD. Move sideways to change lanes. At a bend, steer once toward the indicated turn. Jump with ↑ or Space and slide with ↓ when the button turns gold. A tick confirms your move. Stay in the diamond’s lane to light it.</p>
+   ${s.mode === "zombie" ? "<p>Line up with the zombie. Tap the road or press F to fire. For armoured zombies, fire twice or hold F or Fire.</p>" : ""}${market(s.mode)}${notes}</section>`;
     if (s.phase === "retry")
-      return `<section class="run-card"><span class="run-tag">${currentBeat(s)?.name}</span><h2>${instruction(s)}</h2><p>Start just before this spot or let Gurpreet take it.</p><button data-retry>Try again</button><button data-assist>Assist</button><button data-runner-story>Text route</button></section>`;
+      return `<section class="run-card"><span class="run-tag">${currentBeat(s)?.name}</span><h2>${instruction(s)}</h2><p>Start just before this spot or use Assist for this move.</p><button data-retry>Try again</button><button data-assist>Assist</button><button data-runner-story>Text route</button></section>`;
     return "";
   }
   function textRoute(s: JourneyState) {
     if (welcome)
-      return `<section class="runner-story"><span class="run-tag">Chandigarh · Text route</span><h2>Diamond Run</h2><p>Guide Gurpreet from the Gedi Route to Sukhna Lake. Choose each action without timing a move. Pause to read at your own pace.</p>${selectors()}<button data-atlas aria-haspopup="dialog">Tricity map</button><button data-read="city">City Run</button><button data-read="zombie">Zombie Run · Pulse gun</button><p>Ten active minutes · Fictional distances</p>${notes}</section>`;
+      return `<section class="runner-story"><span class="run-tag">Chandigarh · Text route</span><h2>Diamond Run</h2><p>Guide <span data-name>${runners[selectedRunner.person].name}</span> from the Gedi Route to Sukhna Lake. Choose each action without timing a move. Pause to read at your own pace.</p>${selectors()}${runnerButton()}<button data-atlas aria-haspopup="dialog">Tricity map</button><button data-read="city">City Run</button><button data-read="zombie">Zombie Run · Pulse gun</button><p>Ten active minutes · Fictional distances</p>${notes}</section>`;
     const b = currentBeat(s);
     const p = locationAt(b ? b.at - 0.001 : s.distance);
     const offer = upcomingPad(s);
@@ -596,7 +639,7 @@ export function createSectorSprintTable(options: TableOptions) {
         ? "Light the " + b.name + " · " + laneName(b.lane)
         : instruction(s);
     if (done) return `<section class="runner-story">${panel(s)}</section>`;
-    return `<section class="runner-story"><span class="run-tag">${s.mode === "zombie" ? "Zombie Run" : "City Run"} · ${s.pattern} · ${p.street}</span><h2>${p.name}</h2>
+    return `<section class="runner-story"><span class="run-tag">${s.mode === "zombie" ? "Zombie Run" : "City Run"} · ${s.pattern} · ${runners[selectedRunner.person].name} · ${p.street}</span><h2>${p.name}</h2>
    ${fallback ? `<p role="status">${fallback}</p>` : ""}
    <p>${p.fact}</p><hr><h3>${b?.name}</h3>
    <p>${b?.kind === "zombie" ? (s.hits >= b.armor ? "The lane is clear." : (b.armor === 2 ? "An " : "A ") + b.name.toLowerCase() + " blocks the " + laneName(b.lane) + " lane.") : b?.kind === "turn" ? "The road bends " + laneName(b.lane) + "." : "Follow the route through this crossing."}</p>
@@ -609,20 +652,27 @@ export function createSectorSprintTable(options: TableOptions) {
     if (narrated) return textRoute(state);
     const zombie = state.mode === "zombie";
     return `<section class="run-stage ${zombie ? "after-dark" : ""}">
-   <canvas id="runnerCanvas" tabindex="0" aria-label="Chandigarh. Use arrows or WASD to steer, jump and slide. P pauses.${zombie ? " Fire with F." : ""}"></canvas>
+   <canvas id="runnerCanvas" tabindex="0" aria-label="Chandigarh. Use arrows or WASD to steer, jump and slide. P pauses.${zombie ? " Fire with F. Hold for two shots." : ""}"></canvas>
    <header><div><span data-street>${zombie ? "Zombie Run" : "City Run"}</span><strong data-district>Chandigarh</strong></div>
    <button data-runner-pause aria-label="Pause and help" aria-pressed="${paused}">Ⅱ</button></header>
-   <div data-food></div><div data-cue><span data-ahead>Diamond Run</span><strong data-prompt>Opening city…</strong></div>
+   <div data-food></div><div data-cue><b aria-hidden="true">${gem}</b><div><span data-ahead>Diamond Run</span><strong data-prompt>Opening city…</strong></div></div>
    <div class="run-pad">${moves
      .filter(([id]) => id !== "fire" || zombie)
      .map(
-       ([id, icon, title, key]) =>
-         `<button type="button" data-move="${id}" aria-label="${title}"><b aria-hidden="true">${icon}</b><span>${title}</span><kbd>${key}</kbd></button>`,
+       ([id, title, key]) =>
+         `<button type="button" data-move="${id}" aria-label="${title}"><b aria-hidden="true">${icon(id)}</b><span>${title}</span><kbd>${key}</kbd></button>`,
      )
      .join("")}</div>
    <div data-overlay>${panel(state)}</div></section>`;
   }
   document.addEventListener("click", (e) => {
+    const picker = (e.target as Element).closest<HTMLButtonElement>(
+      "[data-dress]",
+    );
+    if (picker && (!state || welcome)) {
+      openRunner(picker);
+      return;
+    }
     const cover = (e.target as Element)
       .closest("[data-atlas]")
       ?.closest(".run-cover,.runner-story");
@@ -675,8 +725,27 @@ export function createSectorSprintTable(options: TableOptions) {
       overlay();
       mount();
       options.focus(focusSelector());
-    } else if (t.dataset.move) trigger(t.dataset.move as Action);
+    } else if (t.dataset.move) {
+      if (t.dataset.move !== "fire" || !e.detail || !firedOnHold)
+        trigger(t.dataset.move as Action);
+      if (e.detail)
+        document
+          .querySelector<HTMLElement>("#runnerCanvas")
+          ?.focus({ preventScroll: true });
+    }
   });
+  function hold(id: number | "key") {
+    const b = state && currentBeat(state);
+    if (
+      state &&
+      b?.kind === "zombie" &&
+      b.armor === 2 &&
+      b.lane === state.lane &&
+      state.hits < b.armor &&
+      b.at - state.distance <= RANGE
+    )
+      heldFire = { id, index: state.index, start: state.time };
+  }
   document.addEventListener("keydown", (e) => {
     if (
       !live() ||
@@ -702,9 +771,25 @@ export function createSectorSprintTable(options: TableOptions) {
     )
       return;
     e.preventDefault();
-    if (!e.repeat) trigger(a);
+    if (!e.repeat) {
+      trigger(a);
+      if (a === "fire") hold("key");
+    }
+  });
+  document.addEventListener("keyup", (e) => {
+    if (e.key.toLowerCase() === "f" && heldFire?.id === "key") heldFire = null;
   });
   document.addEventListener("pointerdown", (e) => {
+    if (
+      (e.target as Element).closest('[data-move="fire"]') &&
+      live() &&
+      !paused &&
+      e.button === 0
+    ) {
+      firedOnHold = false;
+      hold(e.pointerId);
+      return;
+    }
     if (
       (e.target as Element).id !== "runnerCanvas" ||
       !live() ||
@@ -716,6 +801,7 @@ export function createSectorSprintTable(options: TableOptions) {
     (e.target as Element).setPointerCapture(e.pointerId);
   });
   document.addEventListener("pointerup", (e) => {
+    if (heldFire?.id === e.pointerId) heldFire = null;
     if (!drag || drag.id !== e.pointerId) return;
     const dx = e.clientX - drag.x,
       dy = e.clientY - drag.y;
@@ -734,9 +820,10 @@ export function createSectorSprintTable(options: TableOptions) {
           : "jump",
     );
   });
-  for (const event of ["pointercancel", "lostpointercapture"])
-    document.addEventListener(event, () => {
-      drag = null;
+  for (const event of ["pointercancel", "lostpointercapture"] as const)
+    document.addEventListener(event, (e) => {
+      if (heldFire?.id === e.pointerId) heldFire = null;
+      if (drag?.id === e.pointerId) drag = null;
     });
   document.addEventListener("visibilitychange", () =>
     suspend(document.hidden || !document.hasFocus(), "blur"),
@@ -763,6 +850,7 @@ export function createSectorSprintTable(options: TableOptions) {
                 pad: structuredClone(upcomingPad(state)),
                 beat: structuredClone(currentBeat(state)),
                 mechanicsVersion: 4,
+                style: { ...selectedRunner },
                 elapsedMs: elapsed(),
                 paused: isSuspended(),
                 narrated,

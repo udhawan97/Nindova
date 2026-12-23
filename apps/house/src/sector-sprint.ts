@@ -18,21 +18,21 @@ export type Beat = {
 export const PLACES = [
   {
     name: "Sector 8",
-    street: "Gedi Route · Café row",
+    street: "Gedi Route · 8C market",
     at: 0,
-    fact: "The streets through Sectors 8, 9, 10 and 11 are locally known as the Gedi or Azaadi Route.",
+    fact: "Start in 8C, where a cup of sweet corn soup takes some regulars back to the 1980s. The Gedi Route winds through Sectors 8, 9, 10 and 11.",
   },
   {
     name: "Sector 9",
-    street: "Gedi Route · Small chowk",
+    street: "Gedi Route · Kalibard Park",
     at: 90,
-    fact: "A chowk is a crossing. The small roundabout near Sectors 9 and 10 is a landmark on this route.",
+    fact: "A broad peepal shades Kalibard Park in 9C. Look for the flowerbeds circling the chowk.",
   },
   {
     name: "Sector 10",
-    street: "Azaadi Route · Arts district",
+    street: "Azaadi Route · Museum",
     at: 200,
-    fact: "Sector 10 brings the Government Museum and Art Gallery close to the green belt of Leisure Valley.",
+    fact: "The open-top sightseeing bus calls at the Government Museum and Art Gallery, close to Leisure Valley.",
   },
   {
     name: "Sector 11",
@@ -44,7 +44,7 @@ export const PLACES = [
     name: "Sector 17",
     street: "Pedestrian plaza · Neelam",
     at: 410,
-    fact: "Look for the fountain in front of Neelam Cinema. The plaza opens between shaded ranks of shops.",
+    fact: "The fountain plays in front of Neelam Cinema. People linger under the colonnades as the lights come on.",
   },
   {
     name: "Capitol Complex",
@@ -68,7 +68,7 @@ export const PLACES = [
     name: "Sukhna Lake",
     street: "Promenade · Shivalik foothills",
     at: 1155,
-    fact: "Sukhna is a rain-fed lake at the foot of the Shivaliks. The boats sit beyond a long embankment.",
+    fact: "Glass birds and dancers recall the nearby Rock Garden. Beyond the promenade, shikaras float in the shadow of the Shivaliks.",
   },
 ] as const;
 
@@ -295,11 +295,14 @@ export interface JourneyState {
   chapter: number;
   lane: Lane;
   x: number;
+  laneOrigin: number;
+  laneElapsed: number;
   jump: number;
   jumpQueued: boolean;
   slide: number;
   shot: number;
   shotLength: number;
+  shotTarget: number | null;
   fireQueued: boolean | "pair";
   hits: number;
   turned: boolean;
@@ -330,11 +333,14 @@ export function createJourney(
     chapter: GATES.filter((b) => b.at <= distance).length,
     lane: 0,
     x: 0,
+    laneOrigin: 0,
+    laneElapsed: 0,
     jump: 0,
     jumpQueued: false,
     slide: 0,
     shot: 0,
     shotLength: 0,
+    shotTarget: null,
     fireQueued: false,
     hits: 0,
     turned: false,
@@ -364,11 +370,49 @@ export function choosePad(s: JourneyState, take: boolean): JourneyState {
   const p = upcomingPad(s);
   if (!p) return s;
   const lane = take ? p.lane : s.lane;
-  return resolvePad({ ...s, distance: p.at, lane, x: lane }, p, take);
+  return resolvePad(
+    { ...s, distance: p.at, lane, x: lane, laneOrigin: lane, laneElapsed: 0 },
+    p,
+    take,
+  );
 }
 export const laneName = (n: Lane) =>
   n < 0 ? "left" : n > 0 ? "right" : "centre";
-export const speed = (s: JourneyState) => 9.5 + Math.min(s.chapter, 4) * 1.05;
+// Accelerate out of each crossing over a short stretch. Integrating the
+// velocity ramp keeps the collision sample independent of refresh rate.
+const GATE_PULSE = 1.25,
+  RAMP = 0.8,
+  STEP = 1.05;
+const topSpeed = (s: JourneyState) => 9.5 + Math.min(s.chapter, 4) * STEP;
+const rampLeft = (s: JourneyState) =>
+  s.chapter === 0 ? 0 : Math.max(0, s.pulse - (GATE_PULSE - RAMP));
+export const speed = (s: JourneyState) =>
+  topSpeed(s) - (STEP * rampLeft(s)) / RAMP;
+function travel(s: JourneyState, dt: number) {
+  const ramp = rampLeft(s);
+  const rising = Math.min(dt, ramp);
+  return topSpeed(s) * dt - (STEP / RAMP) * rising * (ramp - rising / 2);
+}
+export function timeTo(s: JourneyState, at: number) {
+  const gap = Math.max(0, at - s.distance),
+    ramp = rampLeft(s);
+  if (!ramp) return gap / topSpeed(s);
+  const beforeCruise = travel(s, ramp);
+  if (gap >= beforeCruise) return ramp + (gap - beforeCruise) / topSpeed(s);
+  const v = speed(s);
+  return (2 * gap) / (v + Math.sqrt(v * v + 2 * (STEP / RAMP) * gap));
+}
+
+// Start moving on the first frame, then ease out into the lane. A second
+// swipe retargets from the current position, including mid-stride reversals.
+function laneAt(s: JourneyState, elapsed: number) {
+  if (s.x === s.lane) return s.lane;
+  const span = s.lane - s.laneOrigin;
+  const duration = 0.075 + 0.103 * Math.abs(span);
+  if (elapsed >= duration) return s.lane;
+  const u = elapsed / duration;
+  return s.laneOrigin + span * u * (0.8 + u * (1.4 - 1.2 * u));
+}
 export const height = (s: JourneyState) => 1.82 * 4 * s.jump * (1 - s.jump);
 export const completedJourney = (s: JourneyState) =>
   !s.practice &&
@@ -401,11 +445,58 @@ export function promptFor(s: JourneyState) {
   }
 }
 
-const FLIGHT = 1.02,
+const JUMP_BUFFER = 0.18,
+  FLIGHT = 1.02,
   SPRING_FLIGHT = 1.54,
-  SLIDE = 0.98,
-  RECOIL = 0.19,
-  RANGE = 27;
+  SLIDE = 0.98;
+export const RECOIL = 0.19;
+export const RANGE = 27;
+
+export function guidance(
+  s: JourneyState,
+  b: Beat,
+): { text: string; action?: Action; ready?: boolean } {
+  const text = promptFor(s);
+  const direction = b.lane > s.lane ? "right" : "left";
+  if (b.kind === "turn")
+    return s.turned
+      ? { text }
+      : { text, action: b.lane > 0 ? "right" : "left", ready: true };
+  if (b.kind === "jump" || b.kind === "slide") {
+    const jump = b.kind === "jump";
+    const contact = timeTo(s, b.at);
+    const remaining = jump ? s.jump * flightTime(s) : s.slide;
+    if (remaining > contact) return { text: jump ? "In the air" : "Sliding" };
+    // Keep a margin at take-off for the final frames before landing.
+    const duration = jump
+      ? s.boost === "spring"
+        ? SPRING_FLIGHT
+        : FLIGHT
+      : SLIDE;
+    if (jump && s.jumpQueued && remaining + duration > contact)
+      return { text: "Jump queued" };
+    const ready =
+      (!jump || remaining <= JUMP_BUFFER) && contact < duration * 0.8;
+    return { text: text + (ready ? " now" : " ahead"), action: b.kind, ready };
+  }
+  if (b.kind === "zombie") {
+    if (s.hits >= b.armor) return { text };
+    if (s.lane === b.lane) {
+      if (b.at - s.distance > RANGE)
+        return { text: "Aim " + laneName(b.lane), action: "fire" };
+      if (s.fireQueued) return { text: "Shot lined up" };
+      return {
+        text: s.hits ? "Fire again" : text,
+        action: "fire",
+        ready: true,
+      };
+    }
+  }
+  return s.lane === b.lane
+    ? { text }
+    : { text, action: direction, ready: true };
+}
+
 function launch(s: JourneyState, elapsed = 0): JourneyState {
   const boostedJump = s.boost === "spring";
   return {
@@ -437,6 +528,7 @@ function fire(s: JourneyState, b: Beat): JourneyState {
     fireQueued: !pulse && s.fireQueued === "pair",
     shot: RECOIL,
     shotLength: target ? gap : RANGE,
+    shotTarget: target ? b.at : null,
     hits: pulse ? b.armor : s.hits + Number(target),
     boost: pulse ? null : s.boost,
   };
@@ -448,7 +540,9 @@ export function command(s: JourneyState, action: Action): JourneyState {
   if (action === "jump") {
     if (!s.jump) return launch(s);
     // Allow a second leap just before landing, without an in-air reset.
-    return s.jump * flightTime(s) <= 0.18 ? { ...s, jumpQueued: true } : s;
+    return s.jump * flightTime(s) <= JUMP_BUFFER
+      ? { ...s, jumpQueued: true }
+      : s;
   }
   if (action === "slide")
     return {
@@ -466,9 +560,14 @@ export function command(s: JourneyState, action: Action): JourneyState {
     return fire(s, b);
   }
   const dir = action === "left" ? -1 : 1;
-  if (b.kind === "turn") return { ...s, turned: dir === b.lane };
+  if (b.kind === "turn") {
+    const turned = dir === b.lane;
+    return turned === s.turned ? s : { ...s, turned };
+  }
   const lane = Math.max(-1, Math.min(1, s.lane + dir)) as Lane;
-  return lane === s.lane ? s : { ...s, lane, fireQueued: false };
+  return lane === s.lane
+    ? s
+    : { ...s, lane, laneOrigin: s.x, laneElapsed: 0, fireQueued: false };
 }
 
 function crossed(s: JourneyState, b: Beat) {
@@ -497,7 +596,7 @@ function pass(s: JourneyState, b: Beat, rescued = false): JourneyState {
     turned: false,
     rescued,
     boost: rescued ? null : s.boost,
-    pulse: gate ? 1.25 : s.pulse,
+    pulse: gate ? GATE_PULSE : s.pulse,
     phase: b === GATES.at(-1) ? "arrived" : "running",
   };
 }
@@ -505,14 +604,16 @@ function advance(s: JourneyState, b: Beat, dt: number): JourneyState {
   const remaining = s.jump * flightTime(s) - dt;
   let next = {
     ...s,
-    distance: s.distance + speed(s) * dt,
+    distance: s.distance + travel(s, dt),
     time: s.time + dt,
-    x: s.x + Math.max(-dt * 6.5, Math.min(dt * 6.5, s.lane - s.x)),
+    x: laneAt(s, s.laneElapsed + dt),
+    laneElapsed: s.x === s.lane ? s.laneElapsed : s.laneElapsed + dt,
     slide: Math.max(0, s.slide - dt),
     jump: Math.max(0, remaining / flightTime(s)),
     boostedJump: s.boostedJump && remaining > 0,
     pulse: Math.max(0, s.pulse - dt),
     shot: Math.max(0, s.shot - dt),
+    shotTarget: s.shot > dt ? s.shotTarget : null,
   };
   if (s.jumpQueued && remaining <= 0) next = launch(next, -remaining);
   return next.fireQueued ? fire(next, b) : next;
@@ -522,16 +623,16 @@ export function stepJourney(s: JourneyState, ms: number): JourneyState {
   if (!b || s.phase !== "running" || !(ms > 0)) return s;
   const dt = Math.min(ms, 65) / 1000;
   const p = upcomingPad(s);
-  if (p && s.distance + speed(s) * dt >= p.at) {
+  if (p && timeTo(s, p.at) <= dt) {
     // All pads are more than one full frame from either adjacent beat.
-    const before = (p.at - s.distance) / speed(s);
+    const before = timeTo(s, p.at);
     const atPad = advance(s, b, before);
     const taken = Math.abs(atPad.x - p.lane) < 0.46;
     return advance(resolvePad(atPad, p, taken), b, Math.max(0, dt - before));
   }
   // Sample at the obstacle, not the end of a slow frame. A landing just
   // beyond a rail must count at low refresh rates too.
-  const toContact = (b.at - s.distance) / speed(s);
+  const toContact = timeTo(s, b.at);
   if (dt < toContact) return advance(s, b, dt);
   const next = { ...advance(s, b, toContact), distance: b.at };
   const miss = !crossed(next, b);
@@ -567,6 +668,10 @@ export function retry(s: JourneyState): JourneyState {
     shot: 0,
     turned: false,
     x: s.lane,
+    laneOrigin: s.lane,
+    laneElapsed: 0,
+    shotTarget: null,
+    pulse: 0,
   };
 }
 
@@ -582,8 +687,12 @@ export function assist(s: JourneyState): JourneyState {
     {
       ...s,
       distance: b.at,
+      pulse: 0,
       lane,
       x: lane,
+      laneOrigin: lane,
+      laneElapsed: 0,
+      shotTarget: null,
       phase: "running",
       jump: 0,
       boostedJump: false,

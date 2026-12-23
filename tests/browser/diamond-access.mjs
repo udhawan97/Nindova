@@ -55,6 +55,47 @@ async function keyboardStep(page, selector) {
   await page.keyboard.press("Enter");
 }
 
+async function wardrobe(page, { preview = true } = {}) {
+  const button = page.locator("[data-dress]");
+  const picker = page.locator(".run-dressing");
+  await button.press("Enter");
+  if (preview) {
+    const swatch = picker.locator('[value="lake"]');
+    assert.equal(
+      await swatch.evaluate((e) => getComputedStyle(e).opacity),
+      "1",
+    );
+    assert.match(
+      await swatch.evaluate(
+        (e) => getComputedStyle(e.parentElement, "::after").content,
+      ),
+      /Sukhna/,
+    );
+    const turn = picker.locator("[data-rotate]");
+    await turn.press("Enter");
+    assert.equal(await turn.innerText(), "Front view");
+    await picker.locator('[value="aman"]').check();
+    await page.keyboard.press("Escape");
+    await picker.waitFor({ state: "detached" });
+    assert.match(
+      await button.textContent(),
+      /Gurpreet/,
+      "cancel preserves the choice",
+    );
+    await button.press("Enter");
+  } else await page.waitForSelector(".run-dressing.without-preview");
+  await picker.locator('[value="harjit"]').check();
+  await picker.locator('[value="lake"]').check();
+  assert.match(
+    await picker.locator("[data-bio]").textContent(),
+    /walking group/,
+  );
+  assert.ok(await picker.evaluate((e) => e.scrollWidth <= e.clientWidth));
+  await picker.locator("[data-apply]").press("Enter");
+  await picker.waitFor({ state: "detached" });
+  assert.match(await button.getAttribute("aria-label"), /Harjit, Sukhna/);
+  assert.equal(await state(page), null);
+}
 async function atlasPractice(page) {
   await page.locator("[data-atlas]").press("Enter");
   const dialog = page.getByRole("dialog");
@@ -241,7 +282,19 @@ async function checkClosed(page) {
 
 try {
   const atlas = await open();
+  await atlas.emulateMedia({ forcedColors: "active" });
+  await wardrobe(atlas);
+  await atlas.emulateMedia({ forcedColors: "none" });
   await atlasPractice(atlas);
+  assert.deepEqual((await state(atlas)).style, {
+    person: "harjit",
+    kit: "lake",
+  });
+  assert.match(await atlas.locator(".runner-story").textContent(), /Harjit/);
+  assert.match(
+    await atlas.locator(".runner-story").textContent(),
+    /Chandi Mandir/,
+  );
   await atlas.context().close();
 
   for (const mode of ["city", "zombie"]) {
@@ -282,6 +335,7 @@ try {
       },
     ],
   });
+  await wardrobe(fallback, { preview: false });
   await fallback.click('[data-runner-route="zombie"]');
   await fallback.waitForSelector(step);
   assert.match(
@@ -289,6 +343,7 @@ try {
     /3D is unavailable/,
   );
   assert.equal((await state(fallback)).mode, "zombie");
+  assert.equal((await state(fallback)).style.person, "harjit");
   await fallback.click("[data-runner-pause]");
   await checkHeld(fallback);
   await fallback.click("[data-runner-pause]");

@@ -1,4 +1,4 @@
-const CACHE = "nindova-house-v16";
+const CACHE = "nindova-house-v17";
 const PRECACHE = __NINDOVA_PRECACHE__;
 
 self.addEventListener("install", (event) => {

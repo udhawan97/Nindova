@@ -527,6 +527,18 @@ export function streetLife(kit: Kit, scene: T.Scene, night: boolean) {
           (k + 0.25 * Math.sin(2 * k)) * 8.96,
         );
       }
+      // A duck and three ducklings follow one small circle clear of the moorings.
+      if (visible(1197)) {
+        for (let i = 0; i < 4; i++) {
+          const a = time * 0.24 - i * 0.29;
+          place(1197 + 3.9 * Math.sin(a), 10.8 + 3.9 * Math.cos(a), a, -0.81, i ? 0.63 : 1);
+          put("globe", i ? mango : paper, 0, 0.1, 0, 0.52, 0.44, 0.94);
+          put("globe", i ? mango : teal, 0, 0.38, -0.31, 0.37, 0.39, 0.37);
+          put("globe", "#ff7220", 0, 0.36, -0.52, 0.19, 0.1, 0.22);
+          for (const side of [-1, 1])
+            put("block", "#b0efe5", side * 0.3, 0.027, 0.58, 0.07, 0.02, 0.83, 0, side * 0.41);
+        }
+      }
     }
     for (const m of batches) {
       m.visible = m.count > 0;

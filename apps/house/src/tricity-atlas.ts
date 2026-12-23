@@ -45,12 +45,12 @@ const stops = [
   [
     "Panchkula",
     "Sector 5",
-    "The Cactus Garden is in Panchkula city. The sprint pairs it with Pinjore, farther north in the district.",
+    "Panchkula’s Cactus Garden is in Sector 5. Farther north is Pinjore. Nearby Chandi Mandir gave Chandigarh its name, along with a fort, or garh. Chandimandir Military Station also takes its name from the temple.",
   ],
   [
     "Sukhna Lake",
     "Lake promenade",
-    "The Shivalik foothills rise beyond the water. The crown waits beside the boats on our fictional promenade.",
+    "Glass birds and dancers recall the nearby Rock Garden. Look past the shikaras for the Shivalik foothills.",
   ],
   [
     "Pinjore",

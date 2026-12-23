@@ -1,6 +1,7 @@
 // Original set pieces. All coordinates are local to the ribbon of road.
 // South faces the chase camera, +x is the runner's right.
 import * as T from "three";
+import { mosaicCourt } from "./mosaic.js";
 import { LANE_WIDTH, PLACES, TURNS, type Beat } from "./sector-sprint.js";
 
 const arc = 24,
@@ -370,6 +371,12 @@ const cream = "#f7deaf",
   amber = "#ffbb21",
   jade = "#087668";
 
+export const FOUNTAINS = [
+  [448, -8.4],
+  [474, 8.4],
+  [495, -8.4],
+] as const;
+
 export function buildCity(kit: Kit, night: boolean) {
   const { prop: piece, sign } = kit;
   const chunks = new Map<number, T.Group>();
@@ -390,7 +397,7 @@ export function buildCity(kit: Kit, night: boolean) {
     if (night) piece(g, "block", light, x, y, z, w, 0.075, 0.07, true);
   };
   const leaves = ["#286d3d", "#72a943", "#136446", "#94b93f", "#2b8744"];
-  function tree(g: T.Group, i: number) {
+  function tree(g: T.Group, i: number, amaltas = false) {
     const size = 1 + (i % 4) * 0.11;
     piece(g, "taper", "#794638", 0, 2.58, 0, 0.58, 5.36, 0.58);
     for (const s of [-1, 1]) {
@@ -410,11 +417,15 @@ export function buildCity(kit: Kit, night: boolean) {
       const a = j * 2.4,
         r = j < 6 ? 1.5 * size : 0.2;
       const color =
-        (i % 4 === 0 || i % 7 === 0) && j % 3 !== 0
-          ? j % 2
-            ? "#ff8b20"
-            : "#e95220"
-          : leaves[(i + j) % 5];
+        amaltas && j % 2 === 0
+          ? j === 2
+            ? "#f4ab13"
+            : "#fdd944"
+          : (i % 4 === 0 || i % 7 === 0) && j % 3 !== 0
+            ? j % 2
+              ? "#ff8b20"
+              : "#e95220"
+            : leaves[(i + j) % 5];
       piece(
         g,
         "globe",
@@ -427,6 +438,28 @@ export function buildCity(kit: Kit, night: boolean) {
         3.9 * size,
       ).rotation.y = a;
     }
+    // Amaltas flower racemes hang below the canopy in late spring.
+    if (amaltas)
+      for (let j = 0; j < 12; j++) {
+        const a = j * 2.4,
+          r = (1.7 + (j % 3) * 0.47) * size;
+        const x = Math.sin(a) * r,
+          z = Math.cos(a) * r;
+        for (let k = 0; k < 3; k++) {
+          const w = 0.51 - k * 0.145;
+          piece(
+            g,
+            "globe",
+            ["#ffbb1c", "#ffda29", "#ffe571"][k],
+            x + 0.07 * k,
+            5.04 + Math.cos(a * 2) * 0.33 - k * 0.38,
+            z,
+            w,
+            0.81 - k * 0.11,
+            w,
+          );
+        }
+      }
     piece(g, "drum", "#e7dab5", 0, 0.65, 0, 0.57, 1.2, 0.57);
     piece(g, "drum", "#af5739", 0, 1.27, 0, 0.54, 0.17, 0.54);
     piece(g, "globe", "#13503c", 0, 0.16, 0, 2.12, 0.52, 2.02);
@@ -453,12 +486,12 @@ export function buildCity(kit: Kit, night: boolean) {
   const shopNames = [
     [
       "CHAI • 08",
-      "CAFÉ 8",
+      "COLD COFFEE",
       "KULFI",
       "LASSI",
       "BAKERY",
       "TANDOORI ROTI",
-      "CHAAT",
+      "SWEET CORN SOUP",
       "INNER MARKET • 8C",
     ],
     [
@@ -818,41 +851,49 @@ export function buildCity(kit: Kit, night: boolean) {
     piece(g, "block", rose, 0, 0.67, 0.83, 0.23, 0.09, 0.09, true);
   }
   function fountain(g: T.Group) {
-    piece(g, "drum", wall, 0, 0.27, 0, 6.8, 0.55, 6.8);
-    piece(g, "drum", "#36bacc", 0, 0.56, 0, 6.4, 0.06, 6.4, true);
-    for (let j = 0; j < 15; j++) {
-      const a = j * 2.4,
-        r = j === 0 ? 0 : j % 2 ? 1.15 : 2.35,
-        h = 3.45 - r;
-      const jet = night
-        ? j % 2
-          ? "#c592ff"
-          : "#65ecff"
-        : j % 2
-          ? "#c2ffff"
-          : "#77ddee";
-      piece(
-        g,
-        "taper",
-        jet,
-        Math.sin(a) * r,
-        0.52 + h / 2,
-        Math.cos(a) * r,
-        0.16,
-        h,
-        0.16,
-        true,
-      );
+    // Leave the colonnade posts clear of the stone lip.
+    piece(g, "drum", joint, 0, 0.24, 0, 5.13, 0.48, 5.13);
+    piece(
+      g,
+      "drum",
+      night ? "#ffab65" : steel,
+      0,
+      0.4,
+      0,
+      5.19,
+      0.07,
+      5.19,
+      night,
+    );
+    piece(g, "drum", raw, 0, 0.52, 0, 5.36, 0.16, 5.36);
+    piece(
+      g,
+      "drum",
+      night ? "#453461" : "#138d9f",
+      0,
+      0.6,
+      0,
+      4.9,
+      0.04,
+      4.9,
+      true,
+    );
+    for (let j = 0; j < 12; j++) {
+      const a = (j * Math.PI) / 6,
+        x = 2.16 * Math.sin(a),
+        z = 2.16 * Math.cos(a);
+      const glow = night ? (j % 2 ? "#ed6382" : "#fb9d57") : "#6cdeed";
+      piece(g, "drum", glow, x, 0.624, z, 0.45, 0.015, 0.45, true);
       piece(
         g,
         "globe",
-        jet,
-        Math.sin(a) * r,
-        0.65 + h,
-        Math.cos(a) * r,
-        0.16,
-        0.19,
-        0.16,
+        night ? cream : "#daffff",
+        x,
+        0.64,
+        z,
+        0.28,
+        0.13,
+        0.28,
         true,
       );
     }
@@ -1162,7 +1203,12 @@ export function buildCity(kit: Kit, night: boolean) {
           PLACES.some((place) => d >= place.at + 7 && d <= place.at + 23);
         const westFrontage =
           (d > 43 && d < 58) || (d > 224 && d < 284) || (d > 520 && d < 590);
-        const clear = (side === 1 ? inLandmark : westFrontage) || signAhead;
+        const mosaic = d >= 1160 && d <= 1195 && side < 0;
+        const clear =
+          (side === 1 ? inLandmark : westFrontage) ||
+          signAhead ||
+          mosaic ||
+          (d === 448 && side < 0);
         const treeSpacing = nextDistrict ? 18 : avenue ? 8 : lake ? 12 : 32;
         if (
           (!lake || side < 0) &&
@@ -1173,9 +1219,10 @@ export function buildCity(kit: Kit, night: boolean) {
           tree(
             at(d, side * (avenue ? 6.04 : 7.43)),
             Math.floor(d / 6) + side + 2,
+            d < 410 && (d + (side > 0 ? 28 : 0)) % 40 === 0,
           );
         }
-        if (lake && side < 0 && d % 8 === 0)
+        if (lake && !mosaic && side < 0 && d % 8 === 0)
           tree(at(d, -13.2), Math.floor(d / 8));
         if ((d < 625 || d >= 856) && !clear && d % 24 === 0)
           lamp(at(d + 5, side * 4.42), side);
@@ -1198,6 +1245,15 @@ export function buildCity(kit: Kit, night: boolean) {
     kit.surface(group, vertices, colors);
     // A single terrain plate beneath each block fills views between buildings.
     const floor = at(start + 24);
+    if (start >= lakeStart - 48) {
+      // Keep the promenade attached to its wooded inland bank around the bend.
+      for (let offset = 0; offset < 48; offset += 8) {
+        const d = start + offset;
+        if (d < lakeStart) continue;
+        const bank = at(d, -17.8);
+        piece(bank, "globe", leaves[(offset / 8) % 5], 0, 1.2, 0, 9, 4.2, 12);
+      }
+    }
     if (start + 48 < lakeStart - 8)
       piece(
         floor,
@@ -1253,6 +1309,63 @@ export function buildCity(kit: Kit, night: boolean) {
     for (let i = -3; i <= 3; i++)
       piece(g, "block", cream, i, 0.023, 0, 0.52, 0.025, 2.6);
   }
+  // The upper deck of Chandigarh's sightseeing bus is open to the sky.
+  const bus = at(236, 10, -0.35);
+  const red = "#d82829",
+    pane = night ? "#ffc578" : "#18414b";
+  piece(bus, "block", tar, 0, 0.6, 0, 2.38, 0.34, 9.4);
+  piece(bus, "block", red, 0, 1.12, 0, 2.55, 1.02, 9.7);
+  piece(bus, "block", pane, 0, 2.24, 0, 2.47, 1.33, 9.62, night);
+  piece(bus, "block", red, 0, 3.09, 0, 2.57, 0.48, 9.75);
+  piece(bus, "block", amber, 0, 3.36, 0, 2.61, 0.08, 9.8);
+  for (const side of [-1, 1]) {
+    for (const z of [-2.87, 3.09]) {
+      for (const [j, color] of [tar, wall, steel].entries()) {
+        const diameter = [1.04, 0.64, 0.29][j];
+        piece(
+          bus,
+          "drum",
+          color,
+          side * (1.2 + 0.086 * j),
+          0.55,
+          z,
+          diameter,
+          0.19,
+          diameter,
+        ).rotation.z = Math.PI / 2;
+      }
+    }
+    for (let j = 0; j < 9; j++) {
+      const z = 1.19 * j - 4.76;
+      piece(bus, "block", red, 1.23 * side, 2.17, z, 0.08, 1.47, 0.09);
+      piece(bus, "block", steel, 1.22 * side, 3.74, z, 0.06, 0.86, 0.055);
+      if (j < 8)
+        piece(
+          bus,
+          "block",
+          cream,
+          0.78 * side,
+          3.73,
+          z + 0.18,
+          0.72,
+          0.7,
+          0.16,
+        ).rotation.x = -0.13;
+    }
+    piece(bus, "block", cream, 1.23 * side, 4.17, 0, 0.09, 0.085, 9.7);
+    piece(bus, "block", amber, 1.28 * side, 1.29, 0, 0.03, 0.24, 9.67);
+    piece(bus, "block", light, 0.93 * side, 1.05, 4.9, 0.44, 0.24, 0.08, true);
+    piece(bus, "block", steel, 1.39 * side, 2.59, 4.86, 0.4, 0.065, 0.11);
+    piece(bus, "block", tar, 1.55 * side, 2.4, 4.86, 0.17, 0.4, 0.12);
+  }
+  piece(bus, "block", red, 0, 3.77, 4.79, 2.55, 0.87, 0.14);
+  piece(bus, "block", tar, 0, 1.09, 4.87, 1.2, 0.43, 0.11);
+  piece(bus, "block", cream, 0, 0.72, 4.9, 2.55, 0.12, 0.1);
+  sign(bus, "HOP ON • HOP OFF", 0, 3.78, 4.88, 2.46, 0.71, red);
+  sign(bus, "CITY BEAUTIFUL", 0, 3.04, 4.9, 2.45, 0.37, tar, amber);
+  sign(bus, "CH 01", 0, 0.79, 4.98, 0.72, 0.21, amber, tar);
+  sign(bus, "CHANDIGARH", -1.31, 3.08, 0, 4.88, 0.5, red, cream, -Math.PI / 2);
+  mosaicCourt(kit, at(1178, -11.65, 1.14), night);
   // Human-scale cues alternate with the continuous block grid.
   tandoor(at(52, -5.75, 0.32));
   kalibard(at(132, 14.1));
@@ -1289,7 +1402,47 @@ export function buildCity(kit: Kit, night: boolean) {
       size,
     );
   tree(island, 4);
+  for (let i = 0; i < 40; i++) {
+    const a = (i * Math.PI) / 20;
+    piece(
+      island,
+      "block",
+      i % 2 ? cream : tar,
+      8.03 * Math.sin(a),
+      0.19,
+      8.03 * Math.cos(a),
+      1.26,
+      0.36,
+      0.22,
+    ).rotation.y = a;
+    piece(
+      island,
+      "globe",
+      i % 3 ? rose : amber,
+      6.61 * Math.sin(a),
+      0.5,
+      6.61 * Math.cos(a),
+      1.1,
+      0.48,
+      1.1,
+    );
+  }
   const museum = at(263, 22, -1.07);
+  piece(museum, "cast", wall, 0, 0.11, 0, 31.2, 0.6, 11.6);
+  piece(
+    museum,
+    "block",
+    night ? "#f6b661" : glass,
+    0,
+    1.75,
+    0,
+    26,
+    2.85,
+    6.3,
+    night,
+  );
+  for (let i = -12; i <= 12; i += 2)
+    piece(museum, "block", steel, i, 1.84, 3.22, 0.12, 2.91, 0.16);
   piece(museum, "block", "#ab593e", 0, 6.35, 0, 30, 6.51, 9);
   for (let i = -12; i <= 12; i += 4) {
     piece(museum, "drum", wall, i, 2, 4.5, 0.48, 4, 0.48);
@@ -1379,13 +1532,28 @@ export function buildCity(kit: Kit, night: boolean) {
     );
   }
   piece(cinema, "block", tar, 0, 1.55, 4.61, 27, 3.1, 0.24);
-  for (let i = -12; i <= 12; i += 3)
+  for (let i = -12; i <= 12; i += 3) {
     piece(cinema, "block", wall, i, 1.62, 5, 0.3, 3.24, 1);
+    if (i < 12) {
+      piece(
+        cinema,
+        "block",
+        night ? "#dc8855" : glass,
+        i + 1.5,
+        1.49,
+        4.79,
+        2.61,
+        2.74,
+        0.1,
+        night,
+      );
+      piece(cinema, "block", steel, i + 1.5, 1.49, 4.88, 0.09, 2.74, 0.1);
+    }
+  }
+  sign(cinema, "BOX OFFICE", -7.5, 2.45, 5.53, 2.61, 0.65, tar);
   sign(cinema, "N E E L A M", 0, 9.5, 5.25, 19, 3, "#a62f23");
   sign(cinema, "C I N E M A", 0, 6.66, 5.25, 11, 1.49, tar);
-  for (const d of [448, 495]) fountain(at(d, -8.4));
-  const basin = at(474, 8.4);
-  fountain(basin);
+  for (const [d, x] of FOUNTAINS) fountain(at(d, x));
   // Open a cross-axis between the arcades. Four pedestrian approaches meet
   // around the fountains, with the gallery and library on the 17B side.
   const civic = at(561, -21, 1.24);
@@ -1507,15 +1675,115 @@ export function buildCity(kit: Kit, night: boolean) {
       );
     }
   }
-  for (let d = lakeStart + 10; d < lakeStart + 252; d += 14) {
-    if (Math.abs(d - 1237) < 18) continue;
-    const g = at(d, 8 + (d % 11), 0.65);
-    piece(g, "globe", d % 4 === 1 ? rose : amber, 0, -0.45, 0, 2.6, 1.1, 5.7);
-    piece(g, "block", cream, 0, 0.08, 0, 1.85, 0.1, 3.4);
-    for (const side of [-1, 1])
-      piece(g, "drum", steel, side * 0.83, 0.77, 0, 0.065, 1.4, 0.065);
-    piece(g, "taper", d % 4 === 1 ? amber : jade, 0, 1.52, 0, 3.15, 0.5, 4);
-    strip(g, 0, 1.24, 0, 1.8);
+  // Sukhna's shikaras have long rising ends and cloth awnings with a scalloped fringe.
+  for (const [d, x, yaw, cloth] of [
+    [1172, 8.7, 0.51, rose],
+    [1195, 17, 0.78, amber],
+    [1213, 9, 0.26, "#bc2861"],
+    [1261, 9.4, 0.42, amber],
+    [1288, 12, 0.62, rose],
+    [1322, 8.6, 0.33, "#bc2861"],
+    [1356, 11, 0.57, amber],
+    [1392, 9, 0.47, rose],
+  ] as const) {
+    const g = at(d, x, yaw);
+    g.position.y = -0.81;
+    piece(g, "globe", jade, 0, 0.18, 0, 7, 1.05, 1.92);
+    piece(g, "block", cream, 0, 0.57, 0, 4.4, 0.12, 1.67);
+    piece(g, "block", cloth, 0, 0.71, 0, 2.94, 0.19, 1.47);
+    for (const s of [-1, 1]) {
+      piece(g, "globe", jade, s * 2.68, 0.43, 0, 2.5, 0.56, 1.24).rotation.z =
+        s * 0.34;
+      piece(g, "block", amber, s * 2.92, 0.75, 0, 1.81, 0.1, 0.31).rotation.z =
+        s * 0.32;
+      for (const end of [-1, 1])
+        piece(
+          g,
+          "drum",
+          "#863e29",
+          s * 1.52,
+          1.39,
+          end * 0.74,
+          0.09,
+          1.72,
+          0.09,
+        );
+      piece(g, "block", cloth, 0, 2.34, s * 0.55, 3.96, 0.16, 1.18).rotation.x =
+        s * 0.31;
+      piece(g, "block", cream, 0, 2.36, s * 0.81, 3.96, 0.08, 0.14).rotation.x =
+        s * 0.31;
+      piece(g, "block", light, 0, 2.15, s * 1.09, 3.98, 0.09, 0.09, true);
+      piece(
+        g,
+        "block",
+        night ? "#88beec" : "#ffde82",
+        s * 0.94,
+        0.025,
+        s * 1.21,
+        2.9,
+        0.02,
+        0.13,
+        true,
+      );
+    }
+    for (let i = -3; i <= 3; i++)
+      piece(
+        g,
+        "globe",
+        i % 2 ? cloth : cream,
+        i * 0.55,
+        2.12,
+        0,
+        0.72,
+        0.38,
+        2.31,
+      );
+  }
+  // Swan pedal boats moored in pairs, with an open cockpit between the wings.
+  for (const [d, x, yaw, hull] of [
+    [1183, 7.8, 0.23, cream],
+    [1187, 8.4, 0.28, amber],
+    [1273, 8, 0.63, rose],
+    [1277, 8.5, 0.63, cream],
+    [1310, 9, 0.48, amber],
+    [1338, 7.7, 0.21, cream],
+    [1342, 8, 0.26, "#37cace"],
+    [1374, 8.6, 0.55, rose],
+    [1378, 9.3, 0.55, amber],
+  ] as const) {
+    const g = at(d, x, yaw);
+    g.position.y = -0.81;
+    piece(g, "globe", hull, 0, 0.22, 0, 4.15, 1.07, 2.46);
+    piece(g, "block", tar, -0.25, 0.72, 0, 1.52, 0.11, 1.52);
+    for (const s of [-1, 1]) {
+      piece(
+        g,
+        "globe",
+        hull,
+        -0.39,
+        0.69,
+        s * 0.86,
+        2.74,
+        0.8,
+        0.51,
+      ).rotation.z = -0.22;
+      piece(
+        g,
+        "block",
+        steel,
+        -0.87,
+        1,
+        s * 0.36,
+        0.18,
+        0.63,
+        0.62,
+      ).rotation.z = 0.19;
+    }
+    piece(g, "globe", hull, 1.19, 0.95, 0, 0.7, 1.62, 0.79).rotation.z = -0.33;
+    piece(g, "globe", hull, 1.29, 1.79, 0, 0.45, 1.22, 0.52).rotation.z = 0.29;
+    piece(g, "globe", hull, 1.35, 2.32, 0, 0.84, 0.62, 0.68);
+    piece(g, "globe", tar, 1.45, 2.38, 0, 0.14, 0.14, 0.72);
+    piece(g, "globe", "#ff7124", 1.82, 2.25, 0, 0.6, 0.23, 0.4);
   }
   // A cylindrical intake tower and narrow causeway punctuate the promenade.
   const tower = at(1298, 23);
@@ -1529,7 +1797,7 @@ export function buildCity(kit: Kit, night: boolean) {
 }
 
 export function obstacle(kit: Kit, b: Beat) {
-  const { piece, sign } = kit,
+  const { prop: piece, sign } = kit,
     g = new T.Group();
   const stripe = (x: number, y: number, w: number) => {
     piece(g, "block", rose, x, y, 0, w, 0.46, 0.31);
@@ -1760,5 +2028,5 @@ export function obstacle(kit: Kit, b: Beat) {
       );
     }
   }
-  return g;
+  return kit.batch(g);
 }

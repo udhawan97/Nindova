@@ -5,13 +5,23 @@ description: Run from the markets of Sector 8 to Sukhna Lake. Learn the controls
 
 [Start the outing](../../house/#game/sector-sprint) in the House’s **Motion & Route** room. Choose **City Run** for a sunset run or **Zombie Run** for the same streets after dark with a pulse gun and fictional zombies. Both modes have a text route.
 
-Gurpreet runs forward automatically in 3D. Steer into the open lane and follow the turn cues. Cross each diamond to continue. The big diamond at Sukhna Lake ends the run.
+Your runner moves forward automatically in 3D. Steer into the open lane and follow the turn cues. Cross each diamond to continue. The big diamond at Sukhna Lake ends the run.
 
 Pick **Classic** or **Switchback** to change the obstacle pattern in either mode. Both are available from the start.
+
+## Choose your runner
+
+Open **Runner** on the start screen. Meet Gurpreet, a student in Sector 11, Aman, who remembers his first gedi on a borrowed scooter, and Harjit, a regular on the Sukhna morning walk. These three fictional residents share the same moves. Each has a different story at the lake.
+
+Pick **Amaltas**, **Rose Garden** or **Sukhna** colours. Use **Back view** to see the outfit from the chase camera’s side. Select **Run as** to keep the look while you choose a route. A page reload restores Gurpreet in Amaltas.
 
 ## Explore the route
 
 Open the route atlas from the start screen to see the nine practice areas on a map drawn to scale using [OpenStreetMap data](https://www.openstreetmap.org/copyright). A separate marker shows where Pinjore’s terraced gardens sit in relation to central Panchkula.
+
+Look for the open-top sightseeing bus at the Sector 10 museum, the musical fountains by Neelam Cinema, and mosaic dancers on the way to the shikaras at Sukhna. The game brings these places together over fictional distances.
+
+Chandigarh takes its name from [Chandi Mandir and the fort, or garh, beyond it](https://chandigarhdistrict.nic.in/about-district/). [Chandimandir Military Station also takes its name from the temple](https://www.mansadevi.org.in/chandi-temple.php). Open Panchkula on the map for the local history.
 
 Choose a district in the atlas and select practice to return to the menu with that district selected. You can also choose it directly in the route menu. Pick a mode when you’re ready to start. Practice leaves the Gallery unchanged.
 
@@ -25,7 +35,9 @@ Choose a district in the atlas and select practice to return to the menu with th
 | Fire in Zombie Run | F | Tap Fire |
 | Pause | P | Tap Pause |
 
-A turn prompt changes what the left and right controls do. If the sign points left, choose left even if you are already in the left lane. For a diamond, line up with its lane and stay there. In Zombie Run, move into the zombie’s lane before firing. An armoured zombie usually takes two hits.
+The arrow previews the next move. Wait for **Jump now** or **Slide now** and the matching gold button. A check mark confirms the move.
+
+A turn prompt changes what the left and right controls do. If the sign points left, choose left even if you are already in the left lane. For a diamond, line up with its lane and stay there. In Zombie Run, move into the zombie’s lane before firing. An armoured zombie usually takes two hits. Tap twice, or hold **F** or **Fire** to follow up on the same target. Release to stop.
 
 ## Market power-ups
 

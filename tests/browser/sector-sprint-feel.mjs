@@ -154,12 +154,27 @@ async function run(mode, pattern, viewport) {
   try {
     await page.selectOption("#runCourse", pattern);
     await shot("cover");
+    if (touch) {
+      await page.tap("[data-dress]");
+      await page.waitForSelector("[data-rotate]:visible");
+      await page.tap('[name="person"][value="aman"]');
+      await page.tap('[name="kit"][value="rose"]');
+      await shot("wardrobe");
+      await page.tap("[data-apply]");
+      await page.waitForSelector(".run-dressing", { state: "detached" });
+    }
     await page.click(
       '[data-runner-route="' + (touch ? "zombie" : "action") + '"]',
     );
     await page.waitForSelector('#runnerCanvas[data-art="webgl"]', {
       timeout: 15000,
     });
+    assert.deepEqual(
+      await page.evaluate(() => window.__house.runner.style),
+      touch
+        ? { person: "aman", kit: "rose" }
+        : { person: "gurpreet", kit: "amaltas" },
+    );
     await shot("start");
     assert.equal(
       await page.evaluate(() => document.documentElement.scrollWidth),
@@ -188,6 +203,7 @@ async function run(mode, pattern, viewport) {
         [51, "market"],
         [61, "spring"],
         [182, "chowk"],
+        [221, "bus"],
         [255, "museum"],
         [344, "college"],
         [454, "plaza"],
@@ -195,6 +211,7 @@ async function run(mode, pattern, viewport) {
         [645, "assembly"],
         [899, "mohali"],
         [1036, "garden"],
+        [1157, "rock-garden"],
         [1204, "lake"],
         [1365, "crown"],
       ]) {
@@ -208,7 +225,13 @@ async function run(mode, pattern, viewport) {
       }
     })();
     const [journey] = await Promise.all([result, photos]);
+    await page.waitForSelector("[data-finish]");
+    await page.waitForTimeout(680); // Capture the final lake composition after the camera settles.
     await shot("finish");
+    assert.match(
+      await page.locator("[data-overlay]").textContent(),
+      touch ? /Aman/ : /Gurpreet/,
+    );
     console.log(
       mode,
       pattern,
@@ -251,7 +274,7 @@ async function run(mode, pattern, viewport) {
     assert.equal(record.completionFacts.finalChapter, "Sukhna Lake");
     assert.doesNotMatch(
       await page.evaluate(() => localStorage.getItem("nindova:house:v2")),
-      /"(?:practice|pattern|x|lane|hits|distance|elapsedMs|fireQueued|boost|lastPadAt)"/,
+      /"(?:practice|pattern|x|lane|hits|distance|elapsedMs|fireQueued|boost|lastPadAt|laneOrigin|laneElapsed|shotTarget|person|kit)"/,
     );
     return { viewport, ...journey };
   } catch (error) {
@@ -287,6 +310,8 @@ async function recovery() {
       await page.evaluate(() => document.documentElement.scrollWidth),
       320,
     );
+    const suggestion = page.locator("[data-suggested]");
+    assert.equal(await suggestion.getAttribute("data-move"), "right");
     const cdp = await context.newCDPSession(page);
     const pointer = (type, x) =>
       cdp.send("Input.dispatchTouchEvent", {
@@ -314,10 +339,17 @@ async function recovery() {
       1,
       "a swipe steers through the reopened gap",
     );
+    assert.equal(
+      await page.locator("[data-cue]").getAttribute("data-status"),
+      "set",
+    );
+    assert.equal(await suggestion.count(), 0);
     await page.waitForFunction(
       (i) => window.__house.runner.index > i,
       miss.index,
     );
+    await page.waitForSelector('[data-suggested][data-move="jump"]');
+    assert.equal(await page.locator("[data-prompt]").textContent(), "Jump now");
     await page.waitForSelector("[data-assist]");
     const jump = await snapshot();
     assert.equal(jump.beat.kind, "jump");
@@ -344,6 +376,65 @@ async function recovery() {
     await context.close();
   }
 }
+async function heldTrigger(touch) {
+  const { page, context } = await harness.open({
+    contextOptions: {
+      viewport: { width: 375, height: 812 },
+      hasTouch: true,
+      reducedMotion: "no-preference",
+    },
+    adapters: [
+      () =>
+        localStorage.setItem("nindova:house:adult-audience:v1", "acknowledged"),
+    ],
+    target: harness.origin + "/house/#game/sector-sprint",
+    pageOptions: { errorPrefix: "armour " },
+  });
+  try {
+    await page.selectOption("#runStart", "5");
+    await page.tap('[data-runner-route="zombie"]');
+    await page.waitForSelector('[data-suggested][data-move="fire"]');
+    if (!touch) {
+      await page.keyboard.down("f");
+      await page.waitForFunction(() => window.__house.runner.hits === 2);
+      await page.keyboard.up("f");
+      assert.equal(
+        await page.locator("[data-prompt]").textContent(),
+        "Path clear",
+      );
+      return;
+    }
+    const cdp = await context.newCDPSession(page);
+    const box = await page.locator('[data-move="fire"]').boundingBox();
+    const down = () =>
+      cdp.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [{ x: box.x + 15, y: box.y + 15 }],
+      });
+    await down();
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchCancel",
+      touchPoints: [],
+    });
+    await page.waitForFunction(() => window.__house.runner.time > 0.29);
+    assert.equal(await page.evaluate(() => window.__house.runner.hits), 0);
+    await down();
+    await page.waitForFunction(() => window.__house.runner.hits === 2);
+    await page.waitForFunction(() => window.__house.runner.shot === 0);
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+    assert.equal(
+      await page.evaluate(() => window.__house.runner.shot),
+      0,
+      "release never fires a third time",
+    );
+  } finally {
+    await context.close();
+  }
+}
+
 try {
   const results = await Promise.all([
     run("city", "classic", { width: 1440, height: 900 }),
@@ -354,6 +445,8 @@ try {
     JSON.stringify(results, null, 2),
   );
   await recovery();
+  await heldTrigger(false);
+  await heldTrigger(true);
   assert.deepEqual(harness.errors, []);
   assert.ok(
     harness.requests.every((url) => new URL(url).origin === harness.origin),

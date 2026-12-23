@@ -28,6 +28,14 @@ try {
     });
     try {
       await page.click("#enterHouseButton");
+      const person = ["gurpreet", "aman", "harjit"][i % 3],
+        kit = ["amaltas", "rose", "lake"][Math.floor(i / 3) % 3];
+      await page.click("[data-dress]");
+      await page.waitForSelector("[data-rotate]:visible");
+      await page.check(`[name="person"][value="${person}"]`);
+      await page.check(`[name="kit"][value="${kit}"]`);
+      await page.click("[data-apply]");
+      await page.waitForSelector(".run-dressing", { state: "detached" });
       await page.click("[data-atlas]");
       await page.waitForSelector(".city-atlas canvas:visible");
       await page.selectOption("[data-atlas-place]", "4");
@@ -41,6 +49,7 @@ try {
       await page.click("[data-runner-story]");
       await page.waitForSelector("[data-step]");
       const state = await page.evaluate(() => window.__house.runner);
+      assert.deepEqual(state.style, { person, kit });
       assert.ok(
         state.narrated &&
           state.practice &&

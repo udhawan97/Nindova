@@ -13,6 +13,8 @@ import {
   createJourney,
   currentBeat,
   height,
+  guidance,
+  timeTo,
   locationAt,
   pads,
   promptFor,
@@ -220,6 +222,81 @@ for (const [mode, pattern] of variants) {
   );
 }
 
+test("lane changes ease to a stop and can reverse without a position snap", () => {
+  const start = command(createJourney(), "right");
+  const middle = stepJourney(start, 60);
+  assert.ok(middle.x > 0 && middle.x < 0.5);
+  assert.ok(
+    Math.abs(middle.x - stepJourney(stepJourney(start, 30), 30).x) < 1e-10,
+  );
+  const reversing = command(middle, "left");
+  assert.equal(reversing.x, middle.x);
+  assert.ok(stepJourney(reversing, 16).x < middle.x);
+  assert.equal(stepJourney(stepJourney(reversing, 60), 60).x, 0);
+  const edge = stepJourney(stepJourney(middle, 60), 40);
+  assert.ok(edge.x > 0.96 && edge.x < 1);
+  assert.equal(stepJourney(edge, 20).x, 1);
+});
+
+test("a diamond accelerates continuously, independent of frame splits", () => {
+  const b = GATES[0];
+  const approach = untilBeat("city", "classic", b.at);
+  const gate = assist(approach);
+  assert.equal(speed(gate), speed(approach));
+  let fast = gate,
+    slow = gate;
+  for (let i = 0; i < 20; i++) {
+    fast = stepJourney(stepJourney(fast, 20), 30);
+    slow = stepJourney(slow, 50);
+    assert.ok(Math.abs(fast.distance - slow.distance) < 1e-9);
+    assert.ok(Math.abs(timeTo(gate, fast.distance) - (i + 1) * 0.05) < 1e-9);
+  }
+  assert.ok(speed(fast) > speed(gate));
+});
+
+test("the cue distinguishes preparation, take-off and a move that will clear the obstacle", () => {
+  const cue = (s) => guidance(s, currentBeat(s));
+  for (const [at, action] of [
+    [80, "jump"],
+    [245, "slide"],
+  ]) {
+    const early = untilBeat("city", "classic", at);
+    assert.equal(cue(early).ready, false);
+    const now = { ...early, distance: at - 6 };
+    assert.equal(cue(now).ready, true);
+    assert.equal(cue(now).action, action);
+    assert.equal(cue(command(now, action)).action, undefined);
+  }
+  const jump = untilBeat("city", "classic", 80);
+  const early = { ...jump, distance: 70 };
+  assert.equal(cue(early).ready, false);
+  assert.equal(cue({ ...early, boost: "spring" }).ready, true);
+  const turn = untilBeat("city", "classic", 156);
+  assert.equal(cue(turn).action, "left");
+  assert.equal(cue(command(turn, "left")).text, "Turn set");
+});
+
+test("an early leap only prompts another jump when the input will register", () => {
+  const before = untilBeat("city", "classic", 80);
+  const rail = currentBeat(before);
+  const early = command(
+    { ...before, distance: 80 - 1.2 * speed(before) },
+    "jump",
+  );
+  const midair = waitFor(early, (s) => timeTo(s, 80) < 0.7);
+  assert.equal(guidance(midair, rail).ready, false);
+  assert.equal(command(midair, "jump"), midair);
+  const ready = waitFor(midair, (s) => guidance(s, rail).ready);
+  const queued = command(ready, "jump");
+  assert.equal(queued.jumpQueued, true);
+  assert.equal(guidance(queued, rail).text, "Jump queued");
+  assert.equal(
+    waitFor(queued, (s) => s.index !== early.index || s.phase === "retry")
+      .phase,
+    "running",
+  );
+});
+
 test("a delayed frame is capped and collision uses the instant of crossing", () => {
   const initial = createJourney();
   assert.equal(stepJourney(initial, -10), initial);
@@ -282,6 +359,9 @@ test("armour requires distinct shots; a miss, retry and text handoff preserve th
   const hit = command(s, "fire");
   assert.equal(hit.hits, 1);
   assert.equal(promptFor(hit), "Fire");
+  assert.equal(hit.shotTarget, 646);
+  assert.equal(guidance(hit, currentBeat(hit)).text, "Fire again");
+  assert.equal(waitFor(hit, (s) => !s.shot).shotTarget, null);
   const second = command(hit, "fire");
   assert.equal(second.hits, 1);
   assert.equal(stepJourney(second, 50).hits, 1);

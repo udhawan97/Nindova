@@ -1,11 +1,19 @@
+import type { RunnerStyle } from "./runner-styles.js";
 import { dish } from "./street-food.js";
 import * as T from "three";
 import { buildCity, locate, obstacle, palette, road } from "./chandigarh.js";
+import { plazaFountains } from "./plaza.js";
 import { detour } from "./tricity.js";
 import { streetLife } from "./street-life.js";
+import {
+  createRunnerEffects,
+  foodColours as colours,
+} from "./runner-effects.js";
 import { figure } from "./runner-models.js";
 import {
   GATES,
+  createJourney,
+  RECOIL,
   type Pattern,
   course,
   pads,
@@ -100,6 +108,7 @@ export function createWorld(
   canvas: HTMLCanvasElement,
   mode: Mode,
   pattern: Pattern,
+  style: RunnerStyle,
 ) {
   const night = mode === "zombie";
   const context = canvas.getContext("webgl2", {
@@ -147,23 +156,31 @@ export function createWorld(
   );
   const city = [...buildCity(kit, night), ...detour(kit, night)];
   const residents = streetLife(kit, scene, night);
+  const drawFountains = plazaFountains(kit, scene, night);
   for (const chunk of city) scene.add(chunk.mesh);
   // Low cost moving accents. The road itself remains a stable visual reference.
   const air = new T.Group();
-  const petals = Array.from({ length: 36 }, (_, i) =>
-    piece(
-      air,
-      "globe",
-      night ? "#ffcd77" : i % 2 ? "#ff912a" : "#ffe25a",
-      0,
-      0,
-      0,
-      0.145,
-      0.035,
-      0.098,
-      true,
-    ),
+  const petal = piece(
+    air,
+    "globe",
+    "#ffffff",
+    0,
+    0,
+    0,
+    0.145,
+    0.035,
+    0.098,
+    true,
   );
+  air.remove(petal);
+  const petals = new T.InstancedMesh(petal.geometry, petal.material, 36);
+  petals.frustumCulled = false;
+  for (let i = 0; i < petals.count; i++)
+    petals.setColorAt(
+      i,
+      new T.Color(night ? "#ffcd77" : i % 2 ? "#ff912a" : "#ffe25a"),
+    );
+  air.add(petals);
   const swifts = Array.from({ length: 6 }, (_, i) => {
     const bird = new T.Group();
     const wings = [-1, 1].map((side) =>
@@ -185,7 +202,7 @@ export function createWorld(
     return { bird, wings };
   });
   scene.add(air);
-  const runner = figure(kit, false, night);
+  const runner = figure(kit, false, night, style);
   scene.add(runner.root);
   const haloCanvas = document.createElement("canvas");
   haloCanvas.width = haloCanvas.height = 128;
@@ -204,7 +221,7 @@ export function createWorld(
   });
   // Let the player see a dish beyond the previous obstacle before its cue.
   // A backlit plate keeps the food silhouette legible after dark.
-  const colours = { spring: "#ffcc47", guard: "#82ffab", pulse: "#ff9ff9" };
+  const effects = createRunnerEffects(scene, night);
   const snacks = pads(mode, pattern).map((p) => {
     const frame = locate(new T.Group(), p.at, p.lane * LANE_WIDTH);
     const sign = new T.Group();
@@ -356,7 +373,7 @@ export function createWorld(
       locate(at, d, (b.kind === "turn" ? 0 : b.lane) * LANE_WIDTH, 0.042);
       if (b.kind === "turn") at.rotation.y = -b.lane * 1.35 + road(d).yaw;
       for (const side of [-1, 1])
-        piece(
+        kit.prop(
           at,
           "block",
           enemy ? "#ff5a64" : b.kind === "diamond" ? "#39faff" : "#ffe68c",
@@ -370,67 +387,41 @@ export function createWorld(
         ).rotation.y = -side * 0.64;
       marks.add(at);
     }
-    scene.add(group, marks);
+    scene.add(group, kit.batch(marks));
     return { b, group, marks, jewel, enemy };
   });
-  const beam = piece(
-    runner.root,
-    "block",
-    "#49ffff",
-    0.31,
-    1.4,
-    0,
-    0.077,
-    0.077,
-    1,
-    true,
-  );
-  const shot = piece(
-    runner.root,
-    "globe",
-    "#ffe894",
-    0.31,
-    1.4,
-    -1.41,
-    0.42,
-    0.42,
-    0.42,
-    true,
-  );
-  const burst = new T.Group();
-  for (let i = 0; i < 28; i++)
-    piece(
-      burst,
-      "globe",
-      i % 2 ? "#ffffbf" : "#21efff",
-      Math.sin(i * 3.42),
-      Math.cos(i * 3.42),
-      Math.sin(i * 5.134),
-      0.047,
-      0.08,
-      0.05,
-      true,
-    );
-  scene.add(burst);
+  const beam = piece(scene, "block", "#65ffff", 0, 0, 0, 1, 1, 1, true);
+  const shot = piece(scene, "globe", "#ffe894", 0, 0, 0, 1, 1, 1, true);
+  let follow = 0,
+    lastX = 0,
+    lift = 0,
+    bank = 0,
+    narrow = 0,
+    lastDistance = -1;
   const focus = new T.Object3D();
   const sunOffset = new T.Vector3(-21, 29, -11);
   let slow = 0,
-    low = false,
+    quality = 2,
     sky: T.CanvasTexture | undefined;
-  function draw(s: JourneyState, dt: number) {
-    if (dt > 34) slow++;
-    else slow = Math.max(0, slow - 1);
-    if (!low && slow > 16) {
-      low = true;
-      renderer.shadowMap.enabled = false;
+  function draw(s: JourneyState, dt: number, finish = 1) {
+    const pan =
+      s.phase === "arrived" ? T.MathUtils.smoothstep(finish, 0, 1) : 0;
+    if (dt > 0)
+      slow = Math.max(0, slow + (dt > (quality === 2 ? 24 : 34) ? 1 : -1));
+    if (quality && slow > 16) {
+      quality--;
+      slow = 0;
+      if (!quality) renderer.shadowMap.enabled = false;
     }
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
     const scale = Math.min(
       devicePixelRatio,
-      low ? 1 : 1.6,
-      Math.sqrt((low ? 640000 : 2050000) / (w * h)),
+      quality === 2 ? 1.6 : quality ? 1.2 : 1,
+      Math.sqrt(
+        (quality === 2 ? 2050000 : quality ? 1200000 : 640000) / (w * h),
+      ),
     );
     if (
       !sky ||
@@ -438,7 +429,8 @@ export function createWorld(
       canvas.height !== Math.floor(h * scale)
     ) {
       camera.aspect = w / h;
-      camera.fov = camera.aspect < 0.8 ? 72 : 60;
+      narrow = 1 - T.MathUtils.smoothstep(camera.aspect, 0.62, 1.08);
+      camera.fov = 60 + 12 * narrow;
       camera.updateProjectionMatrix();
       renderer.setSize(Math.floor(w * scale), Math.floor(h * scale), false);
       sky?.dispose();
@@ -446,6 +438,7 @@ export function createWorld(
     }
     const d = s.distance;
     residents.draw(s);
+    drawFountains(d, s.time);
     locate(air, d);
     const theta = road(d).yaw;
     if (sky) {
@@ -453,16 +446,21 @@ export function createWorld(
       sky.repeat.x = 0.89;
       sky.offset.x = 0.055 - 0.048 * Math.sin(theta);
     }
-    petals.forEach((m, i) => {
-      const age = (i * 0.618 + s.time * 0.29) % 1;
-      m.visible = !low && (d < 410 || (d > 855 && d < 1155));
-      m.position.set(
-        (i % 2 ? 1 : -1) * (4 + Math.sin(i + s.time) * 1.8 - age * 2.7),
-        5.8 * (1 - age),
-        4 - ((i * 13.73 + 2000 - d * 0.85) % 35),
-      );
-      m.rotation.set(i + s.time * 4, s.time * 2.35, i + age * 8);
-    });
+    petals.visible = !!quality && (d < 410 || (d > 855 && d < 1155));
+    if (petals.visible) {
+      for (let i = 0; i < petals.count; i++) {
+        const age = (i * 0.618 + s.time * 0.29) % 1;
+        petal.position.set(
+          (i % 2 ? 1 : -1) * (4 + Math.sin(i + s.time) * 1.8 - age * 2.7),
+          5.8 * (1 - age),
+          4 - ((i * 13.73 + 2000 - d * 0.85) % 35),
+        );
+        petal.rotation.set(i + s.time * 4, s.time * 2.35, i + age * 8);
+        petal.updateMatrix();
+        petals.setMatrixAt(i, petal.matrix);
+      }
+      petals.instanceMatrix.needsUpdate = true;
+    }
     swifts.forEach(({ bird, wings }, i) => {
       bird.position.x = 34 * Math.sin(0.184 * s.time) + i * 2.35 - 5;
       bird.position.y = 9.7 + i * 0.57 + Math.sin(s.time * 1.28 + i * 0.51);
@@ -492,7 +490,6 @@ export function createWorld(
       hoop.rotation.x = Math.PI / 2;
       hoop.position.y = rescued ? 0.5 + 0.46 * Math.sin(s.time * 8) : 0;
     }
-    let hit = false;
     for (const { b, group, marks, jewel, enemy } of beats) {
       const gap = b.at - d;
       group.visible = gap > (b.kind === "slide" ? -0.2 : -2.5) && gap < 85;
@@ -501,47 +498,77 @@ export function createWorld(
       if (enemy) {
         const active = currentBeat(s) === b;
         group.visible = gap > 0 && (!active || s.hits < b.armor);
-        if (active && !group.visible && s.shot > 0) hit = true;
         if (active && s.hits >= b.armor) marks.visible = false;
-        enemy.pose(s, b.armor === 2 && (!active || !s.hits));
+        if (group.visible)
+          enemy.pose(s, b.armor === 2 && (!active || !s.hits), dt);
         enemy.root.position.x = 0.11 * Math.sin(s.time * 7);
       } else if (b.kind === "diamond") {
         const arrived = s.phase === "arrived" && b.at === GATES[4].at;
         group.visible = gap > 0 || arrived;
-        if (arrived) locate(group, d + 6, 3.6, 1.1);
+        if (arrived) locate(group, d + 6 * pan, 3.75 * pan, 1.54 * pan);
         jewel.rotation.y = s.time * 2.5;
         jewel.position.y =
           (b.at === GATES[4].at ? 2.34 : 1.43) + 0.14 * Math.sin(4 * s.time);
       }
     }
     locate(runner.root, d, s.x * LANE_WIDTH);
-    runner.pose(s);
-    beam.visible = shot.visible = night && s.shot > 0.065;
-    beam.position.z = -1.35 - s.shotLength / 2;
-    beam.scale.z = s.shotLength;
-    shot.rotation.x = s.time * 25;
-    burst.visible = s.pulse > 0.63 || hit;
-    if (burst.visible) {
-      locate(burst, d + (hit ? s.shotLength : 0), s.lane * LANE_WIDTH, 1.35);
-      burst.scale.setScalar(
-        hit ? 1 + (0.19 - s.shot) * 11 : 1 + (1.25 - s.pulse) * 6,
+    const seconds = Math.min(65, dt) / 1000;
+    const rise = height(s) * 0.24 - (s.slide ? 0.14 : 0);
+    if (seconds > 0) {
+      const lateral = T.MathUtils.clamp((s.x - lastX) / (seconds * 6), -1, 1);
+      const corner = Math.sin(theta - road(d + 9).yaw);
+      bank = T.MathUtils.damp(bank, lateral + corner * 0.65, 19, seconds);
+      follow = T.MathUtils.damp(follow, s.x, 14, seconds);
+      lift = T.MathUtils.damp(lift, rise, 15, seconds);
+    } else if (lastDistance !== d || lastX !== s.x || s.phase === "retry") {
+      follow = s.x;
+      lift = rise;
+      bank = 0;
+    }
+    lastX = s.x;
+    if (dt || lastDistance !== d) runner.pose(s, false, Math.min(dt, 65), bank);
+    lastDistance = d;
+    effects.draw(s, dt);
+    beam.visible = shot.visible = night && s.shot > 0.055;
+    if (shot.visible && runner.muzzle) {
+      runner.muzzle.getWorldPosition(shot.position);
+      const strength = s.shot / RECOIL;
+      shot.scale.setScalar(0.46 * strength);
+      const target = currentBeat(s);
+      if (s.shotTarget !== null && target?.at === s.shotTarget) {
+        locate(focus, target.at, target.lane * LANE_WIDTH, 1.55);
+        beam.visible = target.at > d + 1.5;
+      } else if (s.shotTarget !== null) beam.visible = false;
+      else
+        focus.position
+          .set(0, 0, -s.shotLength)
+          .applyQuaternion(runner.root.quaternion)
+          .add(shot.position);
+      beam.position.lerpVectors(shot.position, focus.position, 0.5);
+      beam.lookAt(focus.position);
+      beam.scale.set(
+        0.09 * strength,
+        0.09 * strength,
+        shot.position.distanceTo(focus.position),
       );
     }
-    const narrow = camera.aspect < 0.8;
+    // Keep the nearest lane visible on narrow screens without snapping the horizon.
+    const tracking = T.MathUtils.lerp(follow, s.x, 0.22 + 0.33 * narrow);
     locate(
       focus,
-      d - (narrow ? 7.1 : 6.55),
-      s.x * LANE_WIDTH * (narrow ? 0.62 : 0.37),
-      (narrow ? 4.35 : 3.8) + height(s) * 0.24,
+      d - 6.55 - 0.55 * narrow,
+      tracking * LANE_WIDTH * (0.37 + 0.25 * narrow),
+      3.8 + 0.55 * narrow + lift,
     );
     camera.position.copy(focus.position);
-    locate(focus, d + 7, s.x * 0.76, narrow ? 1.72 : 1.31);
-    if (s.phase === "arrived") {
-      // Frame the crown against the lake once the final approach is over.
-      locate(focus, d - 5, -2.4, 2.35);
-      camera.position.copy(focus.position);
-      locate(focus, d + 5, 3.2, 1.7);
-    }
+    if (pan)
+      camera.position.lerp(locate(focus, d - 5, -2.4, 2.35).position, pan);
+    locate(
+      focus,
+      d + 7 - 2 * pan,
+      T.MathUtils.lerp(tracking * 0.76, 3.2, pan),
+      T.MathUtils.lerp(1.31 + 0.41 * narrow, 1.7, pan),
+    );
     camera.lookAt(focus.position);
     sun.target.position.copy(focus.position);
     sun.position.copy(focus.position).add(sunOffset);
@@ -549,6 +576,7 @@ export function createWorld(
   }
   function dispose() {
     residents.dispose();
+    effects.dispose();
     scene.traverse((o) => {
       if (o instanceof T.InstancedMesh) o.dispose();
       if (
@@ -568,4 +596,50 @@ export function createWorld(
     renderer.dispose();
   }
   return { draw, dispose };
+}
+
+// Draw on selection only. The wardrobe uses the same rig as both streets.
+export function createPreview(canvas: HTMLCanvasElement) {
+  const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
+  if (!context) throw new Error("Preview unavailable");
+  const renderer = new T.WebGLRenderer({
+    canvas,
+    context,
+    antialias: true,
+    alpha: true,
+  });
+  const scene = new T.Scene(),
+    kit = palette();
+  const camera = new T.OrthographicCamera(-1, 1, 1.24, -1.24, 0.1, 10);
+  camera.position.set(0, 1.72, 5);
+  camera.lookAt(0, 1.08, 0);
+  const sun = new T.DirectionalLight(0xffefce, 2.35);
+  sun.position.set(3, 5, 5);
+  const rim = new T.DirectionalLight(0xffe097, 2.8);
+  rim.position.set(-3, 3, -4);
+  scene.add(sun, rim, new T.HemisphereLight(0xfffaff, 0xffc3a0, 1.75));
+  let model: T.Group | undefined;
+  function clear() {
+    if (!model) return;
+    scene.remove(model);
+    model.traverse((o) => {
+      if (o instanceof T.InstancedMesh) o.dispose();
+    });
+  }
+  return {
+    draw(style: RunnerStyle, back: boolean) {
+      clear();
+      const runner = figure(kit, false, false, style);
+      runner.pose({ ...createJourney(), phase: "arrived" });
+      model = runner.root;
+      model.rotation.y = back ? -0.41 : 2.76;
+      scene.add(model);
+      renderer.render(scene, camera);
+    },
+    dispose() {
+      clear();
+      kit.dispose();
+      renderer.dispose();
+    },
+  };
 }

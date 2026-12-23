@@ -29,4 +29,4 @@ Version 1 and version 2 state is copied into the v3 union and sanitized. The sou
 
 ## Offline cache
 
-The `/house/` worker precaches the core versioned static House graph in `nindova-house-v16` so a fresh controlled navigation works with the HTTP cache cleared and the network offline. The 3D renderer and title artwork are precached for offline play. The `/play/` worker owns the separately scoped Night shell in `nindova-session-v5`. Neither worker can read local storage or cache state keys, Dawn blobs, or share payloads. The standalone `nindova.html` registers no worker.
+The `/house/` worker precaches the core versioned static House graph in `nindova-house-v17` so a fresh controlled navigation works with the HTTP cache cleared and the network offline. The 3D renderer and title artwork are precached for offline play. The `/play/` worker owns the separately scoped Night shell in `nindova-session-v5`. Neither worker can read local storage or cache state keys, Dawn blobs, or share payloads. The standalone `nindova.html` registers no worker.
