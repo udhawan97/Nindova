@@ -176,11 +176,19 @@ async function completeChoiceGame(page, gameId, answers, { memory = false } = {}
   }
 }
 
-async function solvePatternChapter(page, chapter) {
+async function placePatternPieces(page, chapter, activate = (page, selector) => page.click(selector)) {
   for (let placement = 0; placement < 9; placement += 1) {
-    if (await page.evaluate(() => Boolean(window.__house.active?.resolving))) break;
-    await page.click("[data-pattern-assist]");
+    // Reduced motion can finish the transition within a single action.
+    if (await page.evaluate((expected) => {
+      const active = window.__house.active;
+      return active?.chapter !== expected || active.resolving;
+    }, chapter)) break;
+    await activate(page, "[data-pattern-assist]");
   }
+}
+
+async function reachPatternCelebration(page, chapter) {
+  await placePatternPieces(page, chapter);
   await page.waitForFunction(
     (expected) => window.__house.active?.chapter === expected && window.__house.active?.resolving,
     chapter,
@@ -190,19 +198,12 @@ async function solvePatternChapter(page, chapter) {
 async function completePatternGame(page, { start = true } = {}) {
   if (start) await page.evaluate(() => window.__house.start("pattern-court"));
   for (let chapter = 0; chapter < 5; chapter += 1) {
-    await finishPatternChapter(page, chapter, (page, selector) => page.click(selector));
+    await finishPatternChapter(page, chapter);
   }
 }
 
 async function finishPatternChapter(page, chapter, activate) {
-  for (let placement = 0; placement < 9; placement += 1) {
-    // Reduced motion can finish the transition within a single action.
-    if (await page.evaluate((expected) => {
-      const active = window.__house.active;
-      return active?.chapter !== expected || active.resolving;
-    }, chapter)) break;
-    await activate(page, "[data-pattern-assist]");
-  }
+  await placePatternPieces(page, chapter, activate);
   if (chapter < 4) await page.waitForFunction((next) => window.__house.active?.chapter === next, chapter + 1);
   else await page.waitForSelector(".curtain-call");
 }
@@ -547,10 +548,9 @@ try {
   const finalChoiceExit = await openHouse({ width: 375, height: 812 });
   await finalChoiceExit.page.evaluate(() => window.__house.start("pattern-court"));
   for (let chapter = 0; chapter < 4; chapter += 1) {
-    await solvePatternChapter(finalChoiceExit.page, chapter);
-    await finalChoiceExit.page.waitForFunction((next) => window.__house.active?.chapter === next, chapter + 1);
+    await finishPatternChapter(finalChoiceExit.page, chapter);
   }
-  await solvePatternChapter(finalChoiceExit.page, 4);
+  await reachPatternCelebration(finalChoiceExit.page, 4);
   await finalChoiceExit.page.click('[data-history-back="category"]');
   await finalChoiceExit.page.waitForTimeout(900);
   assert.equal(await finalChoiceExit.page.locator("#leaveDialog").getAttribute("open"), "", "the final-chapter confirmation remains open past the completion delay");
@@ -594,7 +594,7 @@ try {
   await pattern.page.screenshot({ path: resolve(output, "pattern-celebration-375x812.png"), fullPage: true });
   await pattern.page.waitForFunction(() => window.__house.active?.chapter === 1);
   for (let chapter = 1; chapter < 5; chapter += 1) {
-    await solvePatternChapter(pattern.page, chapter);
+    await reachPatternCelebration(pattern.page, chapter);
     assert.equal(await pattern.page.locator("#celebration").isVisible(), true);
     if (chapter < 4) await pattern.page.waitForFunction((next) => window.__house.active?.chapter === next, chapter + 1);
   }
@@ -622,17 +622,14 @@ try {
       return new Set([...range.getClientRects()].filter((rect) => rect.width > 0).map((rect) => Math.round(rect.top))).size;
     });
     assert.equal(mastheadLines, 1, `${viewport.width}px keeps the full game destination on one visible line`);
-    await solvePatternChapter(patternBounds.page, 0);
-    await patternBounds.page.waitForFunction(() => window.__house.active?.chapter === 1);
+    await finishPatternChapter(patternBounds.page, 0);
     await assertPatternBoardFits(`${viewport.width}px chapter 2`);
     await patternBounds.page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
     assert.equal(await patternBounds.page.evaluate(() => document.documentElement.scrollWidth), viewport.width, `${viewport.width}px Pattern Court reflows at 200% text scaling`);
     await assertPatternBoardFits(`${viewport.width}px chapter 2 at 200% text scaling`);
     await patternBounds.page.evaluate(() => { document.documentElement.style.fontSize = ""; });
-    await solvePatternChapter(patternBounds.page, 1);
-    await patternBounds.page.waitForFunction(() => window.__house.active?.chapter === 2);
-    await solvePatternChapter(patternBounds.page, 2);
-    await patternBounds.page.waitForFunction(() => window.__house.active?.chapter === 3);
+    await finishPatternChapter(patternBounds.page, 1);
+    await finishPatternChapter(patternBounds.page, 2);
     await assertPatternBoardFits(`${viewport.width}px chapter 4`);
     await patternBounds.page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
     assert.equal(await patternBounds.page.evaluate(() => document.documentElement.scrollWidth), viewport.width, `${viewport.width}px chapter 4 reflows at 200% text scaling`);
@@ -949,14 +946,12 @@ try {
 
   const sound = await openHouse({ width: 375, height: 812 }, { reducedMotion: "reduce" }, { audioProbe: true });
   await sound.page.evaluate(() => window.__house.start("pattern-court"));
-  await solvePatternChapter(sound.page, 0);
-  await sound.page.waitForFunction(() => window.__house.active?.chapter === 1);
+  await finishPatternChapter(sound.page, 0);
   assert.equal(await sound.page.evaluate(() => globalThis.__houseAudioContexts), 0);
   await sound.page.click("#soundButton");
   assert.equal(await sound.page.locator("#soundButton").getAttribute("aria-pressed"), "true");
   assert.equal((await sound.page.locator("#soundButton").innerText()).trim(), "Sound on");
-  await solvePatternChapter(sound.page, 1);
-  await sound.page.waitForFunction(() => window.__house.active?.chapter === 2);
+  await finishPatternChapter(sound.page, 1);
   assert.equal(await sound.page.evaluate(() => globalThis.__houseAudioContexts), 1);
   await sound.page.click("#soundButton");
   assert.equal(await sound.page.locator("#soundButton").getAttribute("aria-pressed"), "false");
@@ -966,8 +961,7 @@ try {
   const deniedSound = await openHouse({ width: 375, height: 812 }, { reducedMotion: "reduce" }, { audioDenied: true });
   await deniedSound.page.click("#soundButton");
   await deniedSound.page.evaluate(() => window.__house.start("pattern-court"));
-  await solvePatternChapter(deniedSound.page, 0);
-  await deniedSound.page.waitForFunction(() => window.__house.active?.chapter === 1);
+  await finishPatternChapter(deniedSound.page, 0);
   assert.equal(await deniedSound.page.evaluate(() => window.__house.active?.resolving), false, "denied audio cannot stall chapter progression");
   await deniedSound.context.close();
 
