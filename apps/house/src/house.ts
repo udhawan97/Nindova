@@ -77,7 +77,6 @@ const leaveDialog = requiredElement<HTMLDialogElement>("#leaveDialog");
 const keepPlayingButton = requiredElement<HTMLButtonElement>("#keepPlayingButton");
 const leaveTableButton = requiredElement<HTMLButtonElement>("#leaveTableButton");
 const galleryClearDialog = requiredElement<HTMLDialogElement>("#galleryClearDialog");
-const galleryClearCount = requiredElement<HTMLElement>("#galleryClearCount");
 const cancelGalleryClearButton = requiredElement<HTMLButtonElement>("#cancelGalleryClearButton");
 const confirmGalleryClearButton = requiredElement<HTMLButtonElement>("#confirmGalleryClearButton");
 const celebration = requiredElement<HTMLElement>("#celebration");
@@ -1065,7 +1064,6 @@ document.addEventListener("click", (event) => {
     const completedCount = Object.keys(memory.latestByGame).length;
     if (completedCount === 0) return;
     galleryClearReturnFocus = target.closest<HTMLElement>("[data-clear-gallery]");
-    galleryClearCount.textContent = `${completedCount} saved ${completedCount === 1 ? "reading" : "readings"}`;
     galleryClearDialog.showModal();
     requestAnimationFrame(() => cancelGalleryClearButton.focus({ preventScroll: true }));
     return;

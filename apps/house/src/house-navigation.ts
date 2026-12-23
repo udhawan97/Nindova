@@ -176,7 +176,8 @@ export function createHouseNavigation(options: NavigationOptions) {
   }
 
   function back(fallback: HouseDestination, invoker: HTMLElement): void {
-    if (currentHistoryDepth() > 0 && history.state?.nindovaHouseParentView === fallback.view) history.back();
+    // A cancelled Back can replace the parent entry with this game.
+    if (!cancelledExitDestination && currentHistoryDepth() > 0 && history.state?.nindovaHouseParentView === fallback.view) history.back();
     else request(fallback, invoker);
   }
 

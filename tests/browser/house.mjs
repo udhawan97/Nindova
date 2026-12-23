@@ -199,13 +199,15 @@ async function completePatternGame(page, { start = true } = {}) {
 
 async function solvePatternChapterKeyboard(page, chapter) {
   for (let placement = 0; placement < 9; placement += 1) {
-    if (await page.evaluate(() => Boolean(window.__house.active?.resolving))) break;
+    // Reduced motion can finish the transition within a single keyboard action.
+    if (await page.evaluate((expected) => {
+      const active = window.__house.active;
+      return active?.chapter !== expected || active.resolving;
+    }, chapter)) break;
     await keyboardActivate(page, "[data-pattern-assist]");
   }
-  await page.waitForFunction(
-    (expected) => window.__house.active?.chapter === expected && window.__house.active?.resolving,
-    chapter,
-  );
+  if (chapter < 4) await page.waitForFunction((next) => window.__house.active?.chapter === next, chapter + 1);
+  else await page.waitForSelector(".curtain-call");
 }
 
 function hanoiMoves(discCount, from = 0, to = 2, spare = 1, moves = []) {
@@ -806,8 +808,6 @@ try {
   await keyboardActivate(keyboard.page, '.pattern-cell.is-open');
   for (let chapter = 0; chapter < 5; chapter += 1) {
     await solvePatternChapterKeyboard(keyboard.page, chapter);
-    if (chapter < 4) await keyboard.page.waitForFunction((next) => window.__house.active?.chapter === next, chapter + 1);
-    else await keyboard.page.waitForSelector(".curtain-call");
   }
   await keyboard.page.waitForFunction(() => document.activeElement?.matches('[data-route="category"]'));
   await keyboardActivate(keyboard.page, '[data-route="category"]');

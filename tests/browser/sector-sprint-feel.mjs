@@ -340,6 +340,9 @@ async function recovery() {
       "Forward keeps the live renderer",
     );
     assert.equal((await snapshot()).phase, "retry");
+    await page.tap(".game-masthead [data-history-back]");
+    await page.waitForSelector("#leaveDialog[open]");
+    await page.tap("#keepPlayingButton");
     await page.tap("[data-retry]");
     const replay = await snapshot();
     assert.equal(replay.index, miss.index);

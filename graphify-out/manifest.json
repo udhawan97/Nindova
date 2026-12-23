@@ -790,8 +790,8 @@
     "semantic_hash": ""
   },
   "apps/house/src/house.ts": {
-    "mtime": 1798050521.1146867,
-    "ast_hash": "1a4a1ee3b21a5aa62491e2c675306960",
+    "mtime": 1798050691.8531656,
+    "ast_hash": "71e608b6c0a3f7f1de895fe61381f3da",
     "semantic_hash": ""
   },
   "apps/house/src/vite-env.d.ts": {
@@ -810,14 +810,14 @@
     "semantic_hash": ""
   },
   "tests/browser/house.mjs": {
-    "mtime": 1798050521.1154692,
-    "ast_hash": "d8a00794153ec8241acde646de290243",
+    "mtime": 1798050691.852315,
+    "ast_hash": "f8ca84d668e8f4a4862015858290a6cf",
     "semantic_hash": ""
   },
   "apps/house/index.html": {
-    "mtime": 1789105549.9385014,
-    "ast_hash": "14414de45f35ea7d3c4a068f8a6cf74c",
-    "semantic_hash": "14414de45f35ea7d3c4a068f8a6cf74c"
+    "mtime": 1798050691.8538365,
+    "ast_hash": "d45fa6e5f1161f8b85aa611d85ab74b7",
+    "semantic_hash": ""
   },
   "docs/adr/0013-add-the-adult-nindova-house.md": {
     "mtime": 1785878394.5414023,
@@ -875,8 +875,8 @@
     "semantic_hash": ""
   },
   "tests/browser/sector-sprint-feel.mjs": {
-    "mtime": 1798050469.4921966,
-    "ast_hash": "75d06f9ddae52cb7f970471f915e9fe3",
+    "mtime": 1798050691.8514137,
+    "ast_hash": "6838a35b26c45dc7b38515ef003c2724",
     "semantic_hash": ""
   },
   "docs/testing/sector-sprint-game-feel.md": {
@@ -985,8 +985,8 @@
     "semantic_hash": "47fae268c9ec3ff63601460ba65e9dcb"
   },
   "apps/house/src/house-navigation.ts": {
-    "mtime": 1798050446.1339092,
-    "ast_hash": "84a40586aacf15afb6993c4435713186",
+    "mtime": 1798050691.8505294,
+    "ast_hash": "02b8cda262f6cc015ad5dfb11ac2d77d",
     "semantic_hash": ""
   },
   "apps/house/src/salon-table-lifecycle.ts": {
