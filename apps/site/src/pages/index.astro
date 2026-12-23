@@ -1,5 +1,8 @@
 ---
 import "../styles/global.css";
+import "../../../house/src/quick-play.css";
+import { quickPlay } from "../../../house/src/quick-play";
+import { GRAND_SALON } from "../../../house/src/salon-catalog";
 import publicFacts from "../../../../public-facts.json";
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -11,12 +14,11 @@ const {
   latestRelease,
 } = publicFacts;
 const socialImageUrl = new URL("brand/nindova-og.png", canonicalSiteUrl).href;
-const tables = [
-  ["I", "Pattern & Line", "Pattern Court · Navakankari", "pattern-line"],
-  ["II", "Turn & Trap", "Mirror Forge · Aadu Puli Aattam", "turn-trap"],
-  ["III", "Count & Carry", "Stack Architect · Pallanguzhi", "count-carry"],
-  ["IV", "Memory & Sequence", "Lantern Ledger", "memory-sequence"],
-  ["V", "Motion & Route", "Chandigarh: Diamond Run", "motion-route"],
+const pages = [
+  ["Games", "#quick-play"],
+  ["Categories", "#inside"],
+  ["Downloads", "#downloads"],
+  ["Docs", href("/docs/")],
 ];
 ---
 
@@ -45,160 +47,57 @@ const tables = [
     <title>Nindova — Every room knows when to close</title>
   </head>
   <body class="landing">
-    <a class="skip-link" href="#main">Skip to Nindova</a>
-    <header class="site-nav" aria-label="Primary navigation">
+    <a class="skip-link" href="#main">Skip to games</a>
+    <header class="site-nav">
       <a class="brand" href={href("/")} aria-label="Nindova home">
         <picture class="brand-lockup-picture">
           <source media="(prefers-reduced-motion: reduce)" srcset={href("/brand/nindova-logo-horizontal.svg")} />
           <img class="brand-lockup" src={href("/brand/nindova-logo-horizontal-animated.svg")} alt="" width="202" height="64" />
         </picture>
       </a>
-      <nav class="nav-links" aria-label="Site">
-        <a href="#inside">Inside</a>
-        <a href="#night-room">Night Room</a>
-        <a href="#downloads">Downloads</a>
-        <a href={href("/docs/")}>Docs</a>
-        <a class="nav-enter" href={href("/house/")}>Enter the House</a>
+      <nav class="nav-pages" aria-label="Explore">
+        {pages.map(([label, url]) => <a href={url}>{label}</a>)}
       </nav>
+      <nav class="nav-links" aria-label="Rooms">
+        <a class="button-secondary" href={href("/play/")} aria-label="Night Room">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.8 14.7A9.3 9.3 0 0 1 9.3 3.2a9.2 9.2 0 1 0 11.5 11.5Z" />
+          </svg>
+          <span>Night<span class="room-label"> Room</span></span>
+        </a>
+        <a class="nav-enter button-primary" href={href("/house/")} aria-label="Nindova House">
+          House <span aria-hidden="true">→</span>
+        </a>
+      </nav>
+      <details class="mobile-nav">
+        <summary aria-label="Site menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 6h18M3 12h18M3 18h18" />
+          </svg>
+        </summary>
+        <nav class="nav-pages" aria-label="Explore">
+          {pages.map(([label, url]) => <a href={url}>{label}</a>)}
+        </nav>
+      </details>
     </header>
 
     <main id="main">
-      <section class="house-hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <p class="eyebrow">Private · offline-ready · adults 18+</p>
-          <h1 id="hero-title">Every room<br /><em>knows when to close.</em></h1>
-          <p class="hero-lede">
-            Enter the Grand Salon for eight finite authored games, or cross into the deliberately separate Night Room
-            for one bounded Masala Mound Session. There is no feed waiting on the other side.
-          </p>
-          <div class="hero-actions">
-            <a class="button-primary" href={href("/house/")}>Enter Nindova House</a>
-            <a class="button-secondary" href={href("/play/")}>Visit the Night Room</a>
-          </div>
-          <p class="source-note">Static same-origin runtime · no account · no comparison · no app telemetry</p>
-        </div>
+      <div class="play-shelf">
+        <Fragment set:html={quickPlay(href("/house/"))} />
+      </div>
 
-        <div class="house-stage">
-          <dl class="proof-census" aria-label="Current House facts">
-            <div><dt>5</dt><dd>category doors</dd></div>
-            <div><dt>8</dt><dd>authored endings</dd></div>
-            <div><dt>0</dt><dd>accounts</dd></div>
-          </dl>
-
-          <figure class="house-proof">
-            <div class="proof-frame">
-              <img
-                src={href("/media/nindova-house.png")}
-                width="1440"
-                height="937"
-                alt="The real Nindova House floor plan, with the Night Room, five Grand Salon category doors, and local Gallery."
-              />
-            </div>
-            <figcaption>Current House floor plan · source-rendered · not a mockup</figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <nav class="house-guide" aria-label="Explore Nindova">
-        <p class="guide-intro"><span>Read the floor plan</span> Four stops, two separate loops, and no hidden return path.</p>
-        <ol>
-          <li>
-            <a href="#inside">
-              <img src={href("/brand/favicon.svg")} width="34" height="34" alt="" />
-              <span><small>01 · Grand Salon</small><strong>Open five doors to eight games</strong></span>
-            </a>
-          </li>
-          <li>
-            <a href="#night-room">
-              <img src={href("/brand/motifs/chai.svg")} width="34" height="34" alt="" />
-              <span><small>02 · Separate loop</small><strong>Visit the bounded Night Room</strong></span>
-            </a>
-          </li>
-          <li>
-            <a href="#trust">
-              <img src={href("/brand/nindova-mark-monochrome.svg")} width="34" height="34" alt="" />
-              <span><small>03 · House rules</small><strong>See the privacy and limits</strong></span>
-            </a>
-          </li>
-          <li>
-            <a href="#downloads">
-              <img src={href("/brand/motifs/tiffin.svg")} width="34" height="34" alt="" />
-              <span><small>04 · Start your way</small><strong>Open live or keep a file</strong></span>
-            </a>
-          </li>
-        </ol>
-      </nav>
-
-      <section id="inside" class="salon-section" aria-labelledby="salon-title">
-        <header class="section-heading">
-          <div>
-            <p class="eyebrow">The centre of the House</p>
-            <h2 id="salon-title">Five doors.<br />Eight authored endings.</h2>
-          </div>
+      <section id="night-room" class="feature night-section" aria-labelledby="night-title">
+        <div>
+          <p class="eyebrow">Night Room</p>
+          <h2 id="night-title">Rasoi Pairs</h2>
           <p>
-            Every table unfolds across five fixed chapters, studies, or Acts. Challenge can deepen inside;
-            nothing escapes as a public ranking, streak, randomized prize, or population comparison.
+            Match the kitchen tiles on a brass tray. Choose a gentle stack or a deeper one.
+            A tile is free when nothing covers it and its left or right side is open.
           </p>
-        </header>
-
-        <ol class="table-directory">
-          {tables.map(([number, title, line, categoryId]) => (
-            <li>
-              <span class="table-number">{number}</span>
-              <h3>{title}</h3>
-              <p>{line}</p>
-              <a class="table-action" href={`${href("/house/")}#door/${categoryId}`} aria-label={`Open ${title} in Nindova House`}>
-                Open this door
-              </a>
-            </li>
-          ))}
-        </ol>
-
-        <p class="salon-study-note">
-          Navakankari, Aadu Puli Aattam, and Pallanguzhi are clearly labeled authored tactical rule studies.
-          Each table names its source and documented scope, then discloses the full-match rules it intentionally omits.
-        </p>
-
-        <article class="sector-proof">
-          <figure>
-            <img
-              src={href("/media/sector-sprint.png")}
-              width="1440"
-              height="848"
-              alt="Third-person view of Gurpreet running through Chandigarh in Diamond Run."
-              loading="lazy"
-            />
-            <figcaption>Chandigarh · Diamond Run</figcaption>
-          </figure>
-          <div>
-            <p class="eyebrow">Table V · Chandigarh</p>
-            <h3>Run from Sector 8 to Sukhna Lake.</h3>
-            <p>
-              Dodge market carts under the trees. Jump the Sector 17 fountains and weave through
-              the concrete fins of the Capitol Complex. Follow the diamonds through Mohali and
-              Panchkula, then head for the water. Choose City Run at sunset or face zombies
-              with a pulse gun after dark.
-            </p>
-            <a class="text-link" href={`${href("/house/")}#game/sector-sprint`}>Play Diamond Run <span aria-hidden="true">→</span></a>
-            <p class="honesty-note">Try either course pattern or practise a district. Both modes include a text route. Distances are compressed for play.</p>
-          </div>
-        </article>
-      </section>
-
-      <section id="night-room" class="night-section" aria-labelledby="night-title">
-        <div class="night-copy">
-          <p class="eyebrow">The north wing · a deliberately separate loop</p>
-          <h2 id="night-title">A separate room<br />for goodnight.</h2>
           <p>
-            Pair matching kitchen Tiles only when nothing covers them and one side is open. Gentle and Deeper
-            are equal tonight-only preferences. Every legal choice keeps a path to the ending, and help points
-            to a safe pair without playing it.
+            The room closes on its own within 15 minutes, even if you leave pairs on the tray.
+            Return in the morning to see the same kitchen at first light.
           </p>
-          <ul>
-            <li>No score, visible timer, streak, grade, collection, or randomized reward.</li>
-            <li>The Session settles itself before its hidden fifteen-minute ceiling.</li>
-            <li>Dawn returns locally in the morning only if the person comes back.</li>
-          </ul>
           <a class="text-link" href={href("/play/")}>Enter the Night Room <span aria-hidden="true">→</span></a>
         </div>
         <div class="night-proof">
@@ -207,100 +106,145 @@ const tables = [
               src={href("/media/rasoi-board.png")}
               width="840"
               height="476"
-              alt="The real Deeper Masala Mound board with four overlapping layers of labeled Indian kitchen Tiles."
+              alt="Overlapping layers of kitchen tiles with a frying pan, rolling pin and spice box free to match."
               loading="lazy"
             />
-            <figcaption>Masala Mound · real Deeper board</figcaption>
+            <figcaption>Masala Mound</figcaption>
           </figure>
           <figure class="dawn-proof">
             <img
               src={href("/media/rasoi-dawn.png")}
               width="1200"
               height="750"
-              alt="The real Dawn canvas, with nine kitchen forms resting on brass plates in first light."
+              alt="The kitchen utensils resting on brass plates in the morning light."
               loading="lazy"
             />
-            <figcaption>Dawn · local first-light keepsake</figcaption>
+            <figcaption>Dawn</figcaption>
           </figure>
         </div>
       </section>
 
-      <section id="trust" class="trust-section" aria-labelledby="trust-title">
-        <header>
-          <p class="eyebrow">The House rules</p>
-          <h2 id="trust-title">No invisible<br />House business.</h2>
-        </header>
-        <dl class="trust-ledger">
-          <div><dt>Authored</dt><dd>Every chapter, Act, and outcome is fixed by design. There are no random prizes.</dd></div>
-          <div><dt>Private</dt><dd>House and Night data stay in separate local browser records. Nothing is sent by the app.</dd></div>
-          <div><dt>Honest</dt><dd>Entertainment play is not presented as a cognitive, educational, sleep, or clinical assessment.</dd></div>
-          <div><dt>Accessible</dt><dd>Native controls, visible text, keyboard paths, reduced motion, and alternate narration carry required actions.</dd></div>
-        </dl>
-        <p class="trust-limit">
-          The Punjabi-inspired art direction has not completed human cultural-authenticity review. Real-device
-          VoiceOver and TalkBack acceptance, broader installed Safari/Android proof, and human outcome testing remain open.
-        </p>
+      <section id="inside" class="feature salon-section" aria-labelledby="salon-title">
+        <div>
+          <p class="eyebrow">Grand Salon</p>
+          <h2 id="salon-title">Five doors. Eight authored endings.</h2>
+          <ol class="table-directory" role="list">
+            {GRAND_SALON.doors.map(({ id, number, title, gameIds }) => (
+              <li>
+                <a class="table-action" href={`${href("/house/")}#door/${id}`}>
+                  <span class="table-number" aria-hidden="true">{number}</span>
+                  <span>
+                    <strong>{title}</strong>
+                    <small>{gameIds.map((game) => GRAND_SALON.game(game).title).join(" · ")}</small>
+                  </span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+          <p class="study-note">
+            Navakankari, Aadu Puli Aattam and Pallanguzhi each explore one part of a traditional game.
+            Each study explains the rules it uses and what it leaves out.
+          </p>
+        </div>
+        <figure class="house-proof">
+          <img
+            src={href("/media/nindova-house.png")}
+            width="1440"
+            height="1014"
+            alt="House floor plan with the five Grand Salon doors beside the Night Room and Gallery."
+            loading="lazy"
+          />
+          <figcaption>
+            <a class="text-link" href={href("/house/")}>Enter Nindova House <span aria-hidden="true">→</span></a>
+            <a class="text-link" href={`${href("/house/")}#gallery`}>Visit the Gallery <span aria-hidden="true">→</span></a>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="feature sector-proof" aria-labelledby="diamond-title">
+        <div>
+          <p class="eyebrow">Chandigarh</p>
+          <h2 id="diamond-title">Diamond Run</h2>
+          <p>
+            Dodge market carts, jump the Sector 17 fountains and follow the diamonds to Sukhna Lake.
+            Run the streets at sunset in City Run or face zombies after dark in Zombie Run.
+          </p>
+          <p>Practise a district or take the full course. Both modes include a text route with no timed moves.</p>
+          <a class="text-link" href={`${href("/house/")}#game/sector-sprint`}>Play Diamond Run <span aria-hidden="true">→</span></a>
+        </div>
+        <figure>
+          <img
+            src={href("/media/sector-sprint.png")}
+            width="1440"
+            height="848"
+            alt="A runner approaching the fountains outside Neelam Cinema in Chandigarh’s Sector 17."
+            loading="lazy"
+          />
+        </figure>
       </section>
 
       <section id="downloads" class="download-section" aria-labelledby="download-title">
-        <header class="section-heading">
+        <header>
           <div>
-            <p class="eyebrow">Start your way</p>
-            <h2 id="download-title">Open live.<br />Keep a file. Check the proof.</h2>
+            <h2 id="download-title">Downloads</h2>
+            <p>
+              On a supported browser, install the House and Night Room separately for offline play.
+              For a single file, download the Night Room.
+            </p>
           </div>
-          <p>
-            The current House is live from <code>main</code>. The latest tagged release is {latestRelease.tag} — {latestRelease.name}{" "}
-            and packages the synchronized House, Night Room, landing page, documentation, and standalone Night file.
-          </p>
+          <figure class="night-qr">
+            <img src={href("/play-qr.svg")} alt="" width="112" height="112" loading="lazy" />
+            <figcaption>Scan to open the <a href={href("/play/")}>Night Room</a> on your phone.</figcaption>
+          </figure>
         </header>
-
         <div class="download-ledger">
           <a href={href("/house/")}>
-            <img src={href("/brand/favicon.svg")} width="40" height="40" alt="" />
-            <span><strong>Enter Nindova House</strong><small>Current live web app and installable PWA</small></span>
+            <span><strong>Nindova House</strong><small>Eight games and the Gallery</small></span>
             <em>Open</em>
           </a>
           <a href={href("/play/")}>
-            <img src={href("/brand/motifs/chai.svg")} width="40" height="40" alt="" />
-            <span><strong>Visit the Night Room</strong><small>Current live Masala Mound PWA</small></span>
+            <span><strong>Night Room</strong><small>Rasoi Pairs and Dawn</small></span>
             <em>Open</em>
           </a>
           <a href={href("/nindova.html")} download>
-            <img src={href("/brand/motifs/katori.svg")} width="40" height="40" alt="" />
-            <span><strong>Keep the current Night Room</strong><small>Source-built standalone HTML · no service worker</small></span>
+            <span><strong>Night Room file</strong><small>Current version, no installation needed</small></span>
             <em>HTML</em>
           </a>
           <a href={latestRelease.standaloneUrl}>
-            <img src={href("/brand/nindova-mark-monochrome.svg")} width="40" height="40" alt="" />
-            <span><strong>Download standalone {latestRelease.tag}</strong><small>Portable Night Room HTML · no service worker</small></span>
+            <span><strong>Night Room {latestRelease.tag}</strong><small>Standalone file from the tagged release</small></span>
             <em>HTML</em>
           </a>
           <a href={latestRelease.webBundleUrl}>
-            <img src={href("/brand/motifs/tiffin.svg")} width="40" height="40" alt="" />
-            <span><strong>Download static {latestRelease.tag} archive</strong><small>Landing, docs, House PWA, Night PWA, and standalone file</small></span>
+            <span><strong>Full site {latestRelease.tag}</strong><small>Both rooms, the site, docs and standalone file</small></span>
             <em>ZIP</em>
           </a>
           <a href={sourceUrl}>
-            <img src={href("/brand/nindova-mark.svg")} width="40" height="40" alt="" />
-            <span><strong>Build current source</strong><small>Node.js 24+ · House, Night, docs, and standalone output</small></span>
+            <span><strong>Source code</strong><small>Build the current version with Node.js 24+</small></span>
             <em>GitHub</em>
           </a>
         </div>
-        <p class="download-note">
-          <a href={latestRelease.checksumsUrl}>Verify tagged files with SHA-256</a> · HTML and ZIP files are not native signed or notarized apps ·
-          <a href={href("/docs/downloads/")}>Read the complete download guide</a>
-        </p>
+        <nav class="resource-links" aria-label="Download information">
+          <a href={href("/docs/downloads/")}>Download guide</a>
+          <a href={latestRelease.url}>{latestRelease.name} {latestRelease.tag}</a>
+          <a href={latestRelease.checksumsUrl}>SHA-256 checksums</a>
+        </nav>
       </section>
 
-      <section class="help-section" aria-labelledby="help-title">
-        <p class="eyebrow">Continue with confidence</p>
-        <h2 id="help-title">The limits are<br />part of the product.</h2>
-        <div class="help-links">
-          <a href={href("/docs/getting-started/")}><strong>Getting started</strong><span>Run the House, Night Room, docs, and standalone file.</span></a>
-          <a href={href("/docs/product-contract/")}><strong>Product contract</strong><span>The promises neither loop may weaken.</span></a>
-          <a href={href("/docs/privacy-local-state/")}><strong>Privacy and local state</strong><span>Exactly what stays in each browser record.</span></a>
-          <a href={href("/docs/known-limitations/")}><strong>Known limitations</strong><span>Human, device, cultural, and release gaps kept visible.</span></a>
-        </div>
+      <section id="trust" class="trust-section" aria-labelledby="trust-title">
+        <h2 id="trust-title">Every room knows when to close.</h2>
+        <p>
+          Games for adults 18+ · no account · no comparison · no app telemetry.
+          The House and Night Room save their data separately in this browser.
+          The Gallery keeps only your latest completion for each game.
+        </p>
+        <nav class="resource-links" aria-label="House guides">
+          <a href={href("/docs/getting-started/")}>Getting started</a>
+          <a href={href("/docs/product-contract/")}>Product contract</a>
+          <a href={href("/docs/accessibility/")}>Accessibility</a>
+          <a href={href("/docs/privacy-local-state/")}>Privacy and local state</a>
+          <a href={href("/docs/known-limitations/")}>Known limitations</a>
+        </nav>
       </section>
     </main>
 
@@ -309,12 +253,13 @@ const tables = [
         <img class="brand-lockup" src={href("/brand/nindova-logo-horizontal.svg")} alt="" width="202" height="64" />
       </a>
       <nav aria-label="Footer navigation">
+        <a href="#quick-play">Back to games <span aria-hidden="true">↑</span></a>
         <a href={href("/docs/")}>Documentation</a>
         <a href={sourceUrl}>Source</a>
         <a href={releaseHistoryUrl}>Release history</a>
         <a href={href("/licenses/geist-OFL-1.1.txt")}>Notices</a>
       </nav>
-      <p>Eight authored endings · one bounded Night Room · 18+ · Apache-2.0</p>
+      <p>18+ · Apache-2.0</p>
     </footer>
   </body>
 </html>

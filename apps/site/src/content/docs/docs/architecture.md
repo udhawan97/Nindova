@@ -46,6 +46,6 @@ The standalone Night HTML and installable Night PWA remain separate journeys. Ho
 
 ## Distribution boundary
 
-The `/house/` and `/play/` builds register separately scoped versioned workers. The House worker stores its hashed static files in `nindova-house-v17`. The 3D renderer and title artwork are precached for offline play. The Night standalone removes its manifest and worker registration during composition. None requires an account or third-party runtime service. A build-time QR generator still encodes the canonical direct `/play/` route and adds no runtime request.
+The `/house/` and `/play/` builds register separately scoped versioned workers. The House worker stores its hashed static files in `nindova-house-v18`. The 3D renderer and title artwork are precached for offline play. The Night standalone removes its manifest and worker registration during composition. None requires an account or third-party runtime service. A build-time QR generator still encodes the canonical direct `/play/` route and adds no runtime request.
 
 The deferred iOS Wall is a separate native boundary and is not implemented by the browser dismissal surface.

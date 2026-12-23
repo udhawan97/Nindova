@@ -11,9 +11,11 @@
 
 <p align="center"><strong>Every room knows when to close.</strong></p>
 
-Nindova is a private, offline-ready house of authored browser games for adults 18 and over. The Grand Salon has five category doors and eight finite games. A deliberately separate Night Room holds one self-ending Masala Mound Session. There are no accounts, public rankings, ads, or app telemetry.
+Nindova is a private, offline-ready house of authored browser games for adults 18 and over. Quick play puts all eight games on the first page. The five category doors let you browse by how you like to play. A deliberately separate Night Room holds one self-ending Masala Mound Session. There are no accounts, public rankings, ads, or app telemetry.
 
 <p align="center">
+  <a href="https://udhawan97.github.io/Nindova/#quick-play"><strong>Quick play</strong></a>
+  ·
   <a href="https://udhawan97.github.io/Nindova/house/"><strong>Enter the House</strong></a>
   ·
   <a href="https://udhawan97.github.io/Nindova/play/"><strong>Visit the Night Room</strong></a>
@@ -25,7 +27,7 @@ Nindova is a private, offline-ready house of authored browser games for adults 1
 
 ![The current Nindova House floor plan, with the separate Night Room, five Grand Salon doors, and local Gallery](./apps/site/public/media/nindova-house.png)
 
-## Start at the right threshold
+## Choose where to start
 
 | Start | Choose it for | Boundary |
 | --- | --- | --- |

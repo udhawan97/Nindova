@@ -1,5 +1,5 @@
 {
-  "0": "salon-table-lifecycle.ts",
+  "0": "finishCompletedGame",
   "1": "classic-studies.ts",
   "2": "house.ts",
   "3": "Rasoi Pairs Redesign Evidence",
@@ -125,7 +125,7 @@
   "123": "Bounded renderer",
   "124": "Q: How is Sector Sprint's runner state, input, Canvas renderer, audio loop, mobile performance, and reduced-motion route structured?",
   "125": "workspaces",
-  "126": "RasoiDebug",
+  "126": "quick-play.ts",
   "127": "assessment-readiness.test.mjs",
   "128": "diamond-performance.mjs",
   "129": "Chandigarh playground decision",
@@ -195,8 +195,9 @@
   "193": "svgo",
   "194": "Nindova v0.8.0 — Chandigarh Diamond Run",
   "195": "svg-optimizer.test.mjs",
-  "196": "0011-layer-rasoi-and-keep-replay-deliberate.md",
-  "197": "Board contract",
-  "198": "seed-asserted.mjs",
-  "199": "Board profiles"
+  "196": "house-navigation.ts",
+  "197": "renderCategory",
+  "198": "Conservative product constraints",
+  "199": "2. Evening light, arousal, and media displacement",
+  "200": "quick-play.mjs"
 }

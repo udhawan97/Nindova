@@ -5,7 +5,9 @@ description: Run, build, and verify the current Nindova House and Night Room sou
 
 ## Fastest path
 
-Use the [live Nindova House](https://udhawan97.github.io/Nindova/house/) for the current five-door/eight-game entertainment hub or the [live Night Room](https://udhawan97.github.io/Nindova/play/) for Masala Mound. The [Diamond Run guide](../sector-sprint/) covers City Run, Zombie Run and the runner wardrobe in Table V. The [Downloads guide](../downloads/) separates those live surfaces from the tagged v0.8.0 files and the current source build.
+Pick any of the eight illustrated games in [Quick play](https://udhawan97.github.io/Nindova/#quick-play). On your first visit, confirm you’re 18 or older. The game you chose opens directly. Use **How to play** for puzzle rules or choose City Run or Zombie Run in Diamond Run.
+
+In the [House](https://udhawan97.github.io/Nindova/house/), select **Rooms** to browse the five categories or **Gallery** to see your latest finishes. The [Night Room](https://udhawan97.github.io/Nindova/play/) stays separate. The [Diamond Run guide](../sector-sprint/) covers City Run, Zombie Run and the runner wardrobe in Table V. The [Downloads guide](../downloads/) separates those live surfaces from the tagged v0.8.0 files and the current source build.
 
 ## Run from source
 

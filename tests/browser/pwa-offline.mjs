@@ -79,6 +79,7 @@ try {
   const { page: housePage, errors: houseErrors, requests: houseRequests } = await harness.page(houseContext);
   await housePage.goto(prefix);
   await housePage.evaluate(async () => {
+    await caches.open("nindova-house-v17");
     const legacy = await caches.open("nindova-house-v13");
     await legacy.put(
       new Request(`${location.origin}/house/assets/sector-sprint-characters-legacy.png`),
@@ -93,12 +94,13 @@ try {
   const houseRegistration = await housePage.evaluate(async () => {
     const ready = await navigator.serviceWorker.ready;
     const keys = await caches.keys();
-    const cache = await caches.open("nindova-house-v17");
+    const cache = await caches.open("nindova-house-v18");
     return { scope: ready.scope, keys, entries: (await cache.keys()).map((request) => request.url) };
   });
   assert.equal(houseRegistration.scope, houseBase);
-  assert.ok(houseRegistration.keys.includes("nindova-house-v17"));
+  assert.ok(houseRegistration.keys.includes("nindova-house-v18"));
   assert.equal(houseRegistration.keys.includes("nindova-house-v13"), false);
+  assert.equal(houseRegistration.keys.includes("nindova-house-v17"), false);
   assert.ok(houseRegistration.entries.length > 0);
   for (const selector of ['.wordmark-logo', 'link[rel="apple-touch-icon"]']) {
     const iconUrl = await housePage.locator(selector).evaluate((element) => element.src || element.href);
@@ -120,7 +122,8 @@ try {
   assert.equal(await coldHouse.locator(".game-door").count(), 5);
   await coldHouse.locator('.wordmark-logo').evaluate((image) => image.decode());
   assert.equal(await coldHouse.locator('.wordmark-logo').evaluate((image) => image.naturalWidth > 0), true);
-  await coldHouse.evaluate(() => window.__house.start("sector-sprint"));
+  assert.equal(await coldHouse.locator("[data-quick-game]").count(), 8);
+  await coldHouse.click('[data-quick-game="sector-sprint"]');
   await coldHouse.click("[data-atlas]");
   await coldHouse.waitForSelector(".city-atlas canvas:visible");
   await coldHouse.selectOption("[data-atlas-place]", "8");

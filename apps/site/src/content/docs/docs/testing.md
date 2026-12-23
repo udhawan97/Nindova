@@ -17,6 +17,7 @@ Nindova distinguishes three evidence levels:
 - With Playwright WebKit installed and a root build available, `node tests/browser/diamond-webkit.mjs` checks repeated cold starts and practice in phone and desktop viewports.
 - Assessment-readiness unit coverage proves unsupported evidence leaves gates unmet, entertainment results are ineligible, and even a complete evidence fixture cannot authorize research collection or public cognitive output.
 - `test:public` covers the landing page and visual-identity docs at 320, 375, 414, 768, and 1440px, real image loading, 44px calls to action, 200% zoom, reduced motion, and horizontal overflow.
+- Quick play coverage in `test:public` opens all eight games from the site and from the House at 320, 375 and 1440px under both build paths. It checks the adult prompt, touch targets, keyboard launch, rules, unfinished play, reload, exit and the separate room path.
 - `test:arc` removes all 18 pairs through `window.__ct`, asserts `intake → play → settling → end`, immutable copy, local completion, screenshots, and zero browser errors.
 - `test:portrait` covers 320, 375, 414, 768, and 1440px surfaces, 44px targets, semantic labels, keyboard pairing, 200% zoom, reduced motion, and horizontal overflow.
 - `test:layered` proves real visual overlap and z-order, the structural Gentle/Deeper distinction, Deeper's one opening pair, covered/side-blocked semantics, synchronous pair removal, the paired bloom, qualitative path reflection, optional Image Drift, reduced-motion opacity, Rest, and deliberate same-night return.

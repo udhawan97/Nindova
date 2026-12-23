@@ -190,21 +190,18 @@ async function solvePatternChapter(page, chapter) {
 async function completePatternGame(page, { start = true } = {}) {
   if (start) await page.evaluate(() => window.__house.start("pattern-court"));
   for (let chapter = 0; chapter < 5; chapter += 1) {
-    await solvePatternChapter(page, chapter);
-    if (chapter < 4)
-      await page.waitForFunction((next) => window.__house.active?.chapter === next, chapter + 1);
-    else await page.waitForSelector(".curtain-call");
+    await finishPatternChapter(page, chapter, (page, selector) => page.click(selector));
   }
 }
 
-async function solvePatternChapterKeyboard(page, chapter) {
+async function finishPatternChapter(page, chapter, activate) {
   for (let placement = 0; placement < 9; placement += 1) {
-    // Reduced motion can finish the transition within a single keyboard action.
+    // Reduced motion can finish the transition within a single action.
     if (await page.evaluate((expected) => {
       const active = window.__house.active;
       return active?.chapter !== expected || active.resolving;
     }, chapter)) break;
-    await keyboardActivate(page, "[data-pattern-assist]");
+    await activate(page, "[data-pattern-assist]");
   }
   if (chapter < 4) await page.waitForFunction((next) => window.__house.active?.chapter === next, chapter + 1);
   else await page.waitForSelector(".curtain-call");
@@ -344,7 +341,7 @@ try {
   await navigation.page.waitForSelector(".floor-plan");
   await navigation.page.waitForFunction((expected) => Math.abs(window.scrollY - expected) <= 2, rememberedHomeScroll);
   await navigation.page.click('[data-category="pattern-line"]');
-  await navigation.page.locator('[data-game="pattern-court"]').scrollIntoViewIfNeeded();
+  await navigation.page.locator('[data-game="pattern-court"]').evaluate((button) => button.scrollIntoView({ block: "center" }));
   const rememberedCategoryScroll = await navigation.page.evaluate(() => window.scrollY);
   assert.ok(rememberedCategoryScroll > 0, "the category has a meaningful table position to restore");
   await navigation.page.click('[data-game="pattern-court"]');
@@ -362,7 +359,7 @@ try {
   for (const backMethod of ["browser", "visible"]) {
     const confirmedBack = await openHouse({ width: 320, height: 568 }, { reducedMotion: "reduce" });
     await confirmedBack.page.click('[data-category="pattern-line"]');
-    await confirmedBack.page.locator('[data-game="pattern-court"]').scrollIntoViewIfNeeded();
+    await confirmedBack.page.locator('[data-game="pattern-court"]').evaluate((button) => button.scrollIntoView({ block: "center" }));
     const confirmedCategoryScroll = await confirmedBack.page.evaluate(() => window.scrollY);
     assert.ok(confirmedCategoryScroll > 0, `${backMethod} confirmation starts from a meaningful category position`);
     await confirmedBack.page.click('[data-game="pattern-court"]');
@@ -807,7 +804,7 @@ try {
   await keyboardActivate(keyboard.page, '[data-pattern-piece="0"]');
   await keyboardActivate(keyboard.page, '.pattern-cell.is-open');
   for (let chapter = 0; chapter < 5; chapter += 1) {
-    await solvePatternChapterKeyboard(keyboard.page, chapter);
+    await finishPatternChapter(keyboard.page, chapter, keyboardActivate);
   }
   await keyboard.page.waitForFunction(() => document.activeElement?.matches('[data-route="category"]'));
   await keyboardActivate(keyboard.page, '[data-route="category"]');

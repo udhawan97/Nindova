@@ -3,6 +3,8 @@ import "@fontsource-variable/geist/index.css";
 import "../../../tokens.css";
 import "./house.css";
 import "./diamond-run.css";
+import "./quick-play.css";
+import { quickPlay } from "./quick-play";
 import { courtyardArt, doorArt } from "./house-art";
 import {
   createHouseStateStore,
@@ -93,6 +95,7 @@ let runnerRestoreWasDiscarded = restoredActive.discardedRunner;
 let active: ActiveGame | null = restoredActive.active;
 let restoreDecisionPending = Boolean(active);
 let pendingRunnerChoice = false;
+let fromQuickPlay = Boolean(active) && history.state?.nindovaHouseParentView !== "category";
 let pendingCompletion: PendingCompletion | null = null;
 let galleryClearReturnFocus: HTMLElement | null = null;
 let exitConfirmationPending = false;
@@ -219,8 +222,9 @@ function openCategory(categoryId: DoorCategoryId) {
   navigation.commit({ view: "category", categoryId });
 }
 
-function startGame(gameId: GameId, options: ViewOptions = {}) {
+function startGame(gameId: GameId, options: ViewOptions = {}, quick = false) {
   const game = getGame(gameId);
+  fromQuickPlay = quick || (options.historyMode === "none" && history.state?.nindovaHouseParentView !== "category");
   sectorTable.close();
   closeHouseAudio();
   clearChapterTransition();
@@ -314,14 +318,14 @@ function renderHome() {
         <p class="kicker">Route settled safely</p>
         <h2 id="runnerRestoreTitle">The Chandigarh outing closed on reload.</h2>
         <p>Its remaining boundary could not be extended, so no completion was recorded.</p>
-        <button class="primary-action" type="button" data-browse-salon>Browse five doors</button>
+        <button class="primary-action" type="button" data-dismiss-route>Choose a game</button>
       </section>
     ` : ""}
-    <section class="house-intro" aria-labelledby="houseTitle">
-      <div class="house-intro-copy"><p class="kicker">A private house of authored games</p>
-      <h1 id="houseTitle" tabindex="-1">Choose a room.<br><em>Stay for the pleasure of solving.</em></h1>
-      <button class="primary-action house-browse" type="button" data-browse-salon>Browse five doors</button>
-      <p class="house-lede">Five doors hold eight games, each arranged in five deliberate chapters or studies. Nothing is ranked, broadcast, or compared with other people.</p></div>
+    ${quickPlay()}
+    <section class="house-intro" aria-labelledby="roomsTitle">
+      <div class="house-intro-copy"><p class="kicker">Explore the House</p>
+      <h2 id="roomsTitle" tabindex="-1">Find a room.</h2>
+      <p class="house-lede">Browse by the way you like to play. Each door opens onto a different kind of game.</p></div>
       ${courtyardArt}
     </section>
     <section class="floor-plan" aria-label="Nindova House rooms">
@@ -334,7 +338,7 @@ function renderHome() {
       <div class="room room-salon">
         <header class="salon-heading">
           <div><span class="room-number">The centre of the House</span><h2>The Grand Salon</h2></div>
-          <p>Entertainment first. Every table is authored, finite, and replayable by choice.</p>
+          <p>Five doors, eight games. Choose a door for a closer look.</p>
         </header>
         <div class="salon-plan">
           ${DOOR_CATEGORIES.map((category) => `
@@ -351,7 +355,7 @@ function renderHome() {
       <button class="room room-gallery" type="button" data-route="gallery">
         <span class="room-number">West gallery</span>
         <span class="room-title">The Gallery</span>
-        <span class="room-copy">See the most recent completed reading kept on this device—never a rank or comparison.</span>
+        <span class="room-copy">Revisit the last reading you saved for each game on this device.</span>
         <span class="room-enter">Visit the Gallery <span aria-hidden="true">→</span></span>
       </button>
     </section>
@@ -374,11 +378,11 @@ function renderCategory() {
   main.innerHTML = `
     <section class="category-view category-view-${category.id}" aria-labelledby="categoryTitle">
       <header class="game-masthead">
-        <button class="back-link" type="button" data-history-back="home"><span aria-hidden="true">←</span> Grand Salon</button>
+        <button class="back-link" type="button" data-history-back="home"><span aria-hidden="true">←</span> Quick play</button>
         <span class="category-door-mark">Door ${category.number}</span>
       </header>
       <div class="category-heading">
-        <div class="category-heading-copy"><p class="kicker">Door ${category.number}</p>
+        <div class="category-heading-copy">
         <h1 id="categoryTitle" tabindex="-1">${escape(category.title)}</h1>
         <p class="house-lede">${escape(category.description)}</p></div>
         <div class="category-portrait" aria-hidden="true">${doorArt(category.id)}</div>
@@ -391,7 +395,7 @@ function renderCategory() {
             <h2>${escape(game.title)}</h2>
             <p>${escape(game.description)}</p>
             ${game.format === "authored-rule-study" ? '<p class="study-mark">Authored tactical rule study</p>' : '<p class="study-mark">Nindova House original</p>'}
-            <button class="primary-action" type="button" data-game="${game.id}">Open table</button>
+            <button class="primary-action" type="button" data-game="${game.id}" aria-label="Play ${escape(game.title)}">Play now <span aria-hidden="true">→</span></button>
           </article>
         `).join("")}
       </div>
@@ -405,17 +409,17 @@ function renderGallery() {
   const completedCount = entries.filter(({ result }) => Boolean(result)).length;
   main.innerHTML = `
     <section class="gallery-view" aria-labelledby="galleryTitle">
-      <button class="back-link" type="button" data-history-back="home"><span aria-hidden="true">←</span> House plan</button>
+      <button class="back-link" type="button" data-history-back="home"><span aria-hidden="true">←</span> Quick play</button>
       <p class="kicker">The west gallery</p>
-      <h1 id="galleryTitle" tabindex="-1">Recent readings,<br><em>kept without judgment.</em></h1>
-      <p class="house-lede">This is a local continuity ledger, not a profile. Each game replaces its own previous entry.</p>
+      <h1 id="galleryTitle" tabindex="-1">The Gallery</h1>
+      <p class="house-lede">Your most recent finish for each game stays in this browser.</p>
       ${statusMessage ? `<p class="gallery-status" role="status" aria-live="polite">${escape(statusMessage)}</p>` : ""}
       <div class="gallery-ledger">
         ${entries.map(({ game, result }) => `
           <article>
             <span class="game-number">${game.number}</span>
-            <div><h2>${escape(game.title)}</h2><p>${result ? `${result.completionFacts.authoredChapters} authored ${game.kind === "runner" ? "Acts" : game.kind === "classic" ? "studies" : "chapters"} completed · ${escape(result.completionFacts.finalChapter)}${game.kind === "runner" && result.gameVersion !== "4.0.0" ? ` · Earlier Chandigarh edition ${escape(result.gameVersion)}` : ""}` : "No completed reading is kept."}</p></div>
-            <button type="button" data-game="${game.id}">${result ? "Visit again" : "Open table"}</button>
+            <div><h2>${escape(game.title)}</h2><p>${result ? `${result.completionFacts.authoredChapters} authored ${game.kind === "runner" ? "Acts" : game.kind === "classic" ? "studies" : "chapters"} completed · ${escape(result.completionFacts.finalChapter)}${game.kind === "runner" && result.gameVersion !== "4.0.0" ? ` · Earlier Chandigarh edition ${escape(result.gameVersion)}` : ""}` : "No finished game yet."}</p></div>
+            <button type="button" data-game="${game.id}">${result ? "Play again" : "Play"}</button>
           </article>
         `).join("")}
       </div>
@@ -437,13 +441,13 @@ function renderGame() {
   main.innerHTML = `
     <section class="game-view game-view-${game.id}" aria-labelledby="gameTitle">
       <header class="game-masthead">
-        <button class="back-link" type="button" data-history-back="category"><span aria-hidden="true">←</span> ${escape(getDoorCategory(game.categoryId).title)}</button>
+        <button class="back-link" type="button" data-history-back="${fromQuickPlay ? "home" : "category"}"><span aria-hidden="true">←</span> ${fromQuickPlay ? "Quick play" : escape(getDoorCategory(game.categoryId).title)}</button>
         <div class="chapter-mark" ${game.kind === "runner" ? 'hidden' : ''}><span>${pendingRunnerChoice ? "Before Act I" : `${authoredUnit} ${chapter + 1}`}</span><i aria-hidden="true"></i><span>${pendingRunnerChoice ? "Route choice" : "of 5"}</span></div>
       </header>
       <div class="game-title-block ${game.kind === "runner" ? "sr-only" : ""}">
         <p class="kicker">Table ${game.number} · ${escape(chapterTitle ?? authoredUnit)}</p>
         <h1 id="gameTitle" tabindex="-1">${escape(game.title)}</h1>
-        <p>${escape(game.description)}</p>
+        ${game.kind === "runner" ? `<p>${escape(game.description)}</p>` : ""}
       </div>
       ${game.kind === "runner" || restoreDecisionPending ? "" : renderTableGuide(game)}
       <div class="game-chamber game-chamber-${game.id}">
@@ -472,6 +476,7 @@ function renderTableGuide(game: GameDefinition): string {
     <div><span>Goal</span><strong>${escape(game.goal)}</strong></div>
     <details>
       <summary>How to play</summary>
+      <p>${escape(game.description)}</p>
       <ol>${game.howToPlay.map((step) => `<li>${escape(step)}</li>`).join("")}</ol>
     </details>
   </aside>`;
@@ -489,7 +494,7 @@ function renderRestoreGate(game: GameDefinition): string {
       <div class="gate-actions">
         <button class="primary-action" type="button" data-restore="continue">Continue ${unit.toLowerCase()}</button>
         <button class="quiet-action" type="button" data-restore="restart">Start over</button>
-        <button class="text-action" type="button" data-restore="exit">Exit to the Salon</button>
+        <button class="text-action" type="button" data-restore="exit">Exit to ${fromQuickPlay ? "Quick play" : "the Salon"}</button>
       </div>
       <p class="gate-note">Nothing is recorded until the fifth ${unit.toLowerCase()} closes.</p>
     </section>
@@ -539,15 +544,15 @@ function renderPatternCourt(): string {
       </div>
     </div>
     <div class="pattern-construction">
+      <div class="pattern-tray" aria-label="Loose inlay pieces">
+        <span>Choose a piece</span>
+        <div>${pattern.tray.map((value, index) => `<button type="button" data-pattern-piece="${index}" data-mark="${value}" aria-pressed="${pattern.selected === index}" aria-label="${patternMarkLabel(value)} piece${pattern.selected === index ? ", selected" : ""}"><i aria-hidden="true">${mark(value)}</i><small>${patternMarkLabel(value)}</small></button>`).join("")}</div>
+        ${pattern.tray.length ? "" : '<p>Every loose piece is on the court. Resolve any glowing conflict.</p>'}
+      </div>
       <div class="pattern-court-grid" role="group" aria-label="Nine-cell inlay court">
         ${pattern.board.map((value, index) => fixed.has(index)
           ? `<span class="pattern-cell is-fixed" data-mark="${value}" aria-label="Fixed ${patternMarkLabel(value!)}"><i aria-hidden="true">${mark(value!)}</i><small>Fixed</small></span>`
           : `<button class="pattern-cell ${value ? "has-piece" : "is-open"} ${conflicts.has(index) ? "is-conflict" : ""}" type="button" data-pattern-cell="${index}" data-mark="${value ?? "open"}" aria-label="${value ? `${patternMarkLabel(value)} in changeable cell${conflicts.has(index) ? ", breaks the current rule" : ""}` : "Open changeable cell"}"><i aria-hidden="true">${value ? mark(value) : "+"}</i><small>${value ? "Change" : "Place"}</small></button>`).join("")}
-      </div>
-      <div class="pattern-tray" aria-label="Loose inlay pieces">
-        <span>Loose pieces</span>
-        <div>${pattern.tray.map((value, index) => `<button type="button" data-pattern-piece="${index}" data-mark="${value}" aria-pressed="${pattern.selected === index}" aria-label="${patternMarkLabel(value)} piece${pattern.selected === index ? ", selected" : ""}"><i aria-hidden="true">${mark(value)}</i><small>${patternMarkLabel(value)}</small></button>`).join("")}</div>
-        ${pattern.tray.length ? "" : '<p>Every loose piece is on the court. Resolve any glowing conflict.</p>'}
       </div>
     </div>
   </section>`;
@@ -692,7 +697,7 @@ function renderStack(game: StackGameDefinition): string {
   const traceDiscWidth = lastStackMove ? (18 + lastStackMove.disk * 11) / 3 : 0;
   return `
     <div class="stack-instruction">
-      <div class="stack-brief"><p>Move every disc from the first plinth to the third.</p><p>Only the top disc may move. A larger disc may never rest on a smaller one.</p></div>
+      <p>Move the top disc to an empty plinth or onto a larger disc.</p>
       <span class="stack-action-rhythm" aria-hidden="true"><i>Lift</i><b></b><i>Traverse</i><b></b><i>Settle</i></span>
       <button class="quiet-action reset-stack" type="button" data-reset-stack>Reset this tower</button>
     </div>
@@ -795,15 +800,15 @@ function finishCompletedGame(gameId: GameId, runId: string, completedAt = new Da
         : `<p class="result-boundary result-boundary-warning" role="status">Completion is safe on this screen, but it could not be stored in the Gallery.</p>`}
       <div class="curtain-actions">
         ${completed.persisted
-          ? `<button class="primary-action" type="button" data-route="category">Return to ${escape(getDoorCategory(game.categoryId).title)}</button>`
+          ? `<button class="primary-action" type="button" data-route="${fromQuickPlay ? "home" : "category"}">${fromQuickPlay ? "Quick play" : "Return to " + escape(getDoorCategory(game.categoryId).title)}</button>`
           : '<button class="primary-action" type="button" data-retry-completion>Try saving again</button>'}
         ${completed.persisted ? "" : `<button class="quiet-action" type="button" data-route="category">Continue without saving</button>`}
-        <button class="quiet-action" type="button" data-route="home">Grand Salon</button>
+        ${completed.persisted && fromQuickPlay ? "" : '<button class="quiet-action" type="button" data-route="home">Quick play</button>'}
         ${completed.persisted ? '<button class="quiet-action" type="button" data-route="gallery">Visit the Gallery</button>' : ""}
       </div>
     </section>
   `;
-  navigation.settle({ focusSelector: completed.persisted ? '[data-route="category"]' : "[data-retry-completion]" });
+  navigation.settle({ focusSelector: ".curtain-actions .primary-action" });
 }
 
 function renderRunnerBoundary() {
@@ -819,7 +824,7 @@ function renderRunnerBoundary() {
       <p>The route has closed. The rest of the city can wait. No completed journey was added to the Gallery.</p>
       <p class="result-boundary">Entertainment boundary · private by design · nothing added to the Gallery</p>
       <div class="curtain-actions">
-        <button class="primary-action" type="button" data-route="home">Return to the Grand Salon</button>
+        <button class="primary-action" type="button" data-route="home">Quick play</button>
         <button class="quiet-action" type="button" data-route="gallery">Visit the Gallery</button>
       </div>
     </section>
@@ -966,6 +971,12 @@ document.addEventListener("click", (event) => {
     navigation.back(destinationForView(fallback), backButton);
     return;
   }
+  if (target.closest("[data-dismiss-route]")) {
+    runnerRestoreWasDiscarded = false;
+    renderHome();
+    focusElement("#houseTitle");
+    return;
+  }
   const routeButton = target.closest<HTMLElement>("[data-route]");
   if (routeButton) {
     requestRoute(routeButton.dataset.route as View, routeButton);
@@ -980,6 +991,11 @@ document.addEventListener("click", (event) => {
     const firstDoor = document.querySelector<HTMLElement>(".category-door");
     firstDoor?.scrollIntoView({ block: "start", behavior: "auto" });
     requestAnimationFrame(() => firstDoor?.focus({ preventScroll: true }));
+    return;
+  }
+  const quickButton = target.closest<HTMLElement>("[data-quick-game]");
+  if (quickButton) {
+    startGame(quickButton.dataset.quickGame as GameId, {}, true);
     return;
   }
   const gameButton = target.closest<HTMLElement>("[data-game]");
@@ -1001,7 +1017,7 @@ document.addEventListener("click", (event) => {
       const gameId = active.gameId;
       startGame(gameId, { historyMode: "none" });
     } else if (choice === "exit") {
-      discardActiveGame();
+      route(fromQuickPlay ? "home" : "category");
     }
     return;
   }
@@ -1157,8 +1173,6 @@ leaveDialog.addEventListener("cancel", (event) => {
   navigation.cancelExit(false);
 });
 
-if (!houseStateStore.audienceAcknowledged()) audienceDialog.showModal();
-
 window.__house = {
   get view() { return view; },
   get active() { return active ? structuredClone(active) : null; },
@@ -1174,3 +1188,8 @@ if ("serviceWorker" in navigator) {
 }
 
 navigation.start();
+if (!houseStateStore.audienceAcknowledged()) {
+  const title = document.getElementById("gameTitle")?.textContent;
+  if (title) requiredElement("#audienceTitle").textContent = title;
+  audienceDialog.showModal();
+}

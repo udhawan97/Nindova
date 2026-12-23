@@ -36,7 +36,7 @@
     "test:self-closing": "npm run build:session && node tests/browser/self-closing.mjs",
     "test:night": "npm run build:session && node tests/browser/night-memory.mjs",
     "test:pwa": "NINDOVA_BASE_PATH=/Nindova npm run build && NINDOVA_PREVIEW_BASE=/Nindova node tests/browser/pwa-offline.mjs",
-    "test:public": "npm run build && node tests/browser/public-surface.mjs && NINDOVA_BASE_PATH=/Nindova npm run build && NINDOVA_PREVIEW_BASE=/Nindova node tests/browser/public-surface.mjs",
+    "test:public": "npm run build && node tests/browser/public-surface.mjs && node tests/browser/quick-play.mjs && NINDOVA_BASE_PATH=/Nindova npm run build && NINDOVA_PREVIEW_BASE=/Nindova node tests/browser/public-surface.mjs && NINDOVA_PREVIEW_BASE=/Nindova node tests/browser/quick-play.mjs",
     "test:dawn": "npm run build && node tests/browser/dawn.mjs",
     "test:seed:observe": "node scripts/run-seed-observational.mjs",
     "test:unit": "npm run build:session && npm run build:house && node --test tests/unit/*.test.mjs",

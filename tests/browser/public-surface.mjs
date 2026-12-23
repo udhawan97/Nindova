@@ -31,12 +31,27 @@ try {
     const { context, page } = await open(viewport);
     assert.match(await page.locator("header .brand-lockup").evaluate((image) => image.currentSrc), /nindova-logo-horizontal-animated\.svg$/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), viewport.width);
-    for (const selector of [".nav-enter", ".button-primary", ".button-secondary"]) {
-      const box = await page.locator(selector).first().boundingBox();
-      assert.ok(box && box.width >= 44 && box.height >= 44, `${selector} target at ${viewport.width}px`);
+    assert.equal(await page.locator("h1").count(), 1);
+    assert.equal(await page.locator("#quick-play h1").innerText(), "Quick play");
+    for (const [selector, path] of [[".nav-enter.button-primary", "house/"], [".button-secondary", "play/"]]) {
+      const action = page.locator(`.site-nav ${selector}`);
+      assert.equal(await action.getAttribute("href"), `${prefix}${path}`);
+      const box = await action.boundingBox();
+      assert.ok(box && box.width >= 44 && box.height >= 44 && box.x >= 0 && box.x + box.width <= viewport.width,
+        `${selector} target at ${viewport.width}px`);
+    }
+    const menu = page.locator(".mobile-nav summary");
+    if (viewport.width <= 768) await menu.click();
+    assert.equal(await page.locator(".site-nav .nav-pages a:visible").count(), 4);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), viewport.width);
+    if (viewport.width <= 768) {
+      await menu.press("Enter");
+      assert.equal(await page.locator(".site-nav .nav-pages a:visible").count(), 0);
     }
     assert.equal(await page.locator(".table-directory li").count(), 5);
     assert.equal(await page.locator(".table-directory a.table-action").count(), 5);
+    assert.ok(await page.locator(".table-directory a.table-action").evaluateAll((links) =>
+      links.every((link) => link.offsetWidth >= 44 && link.offsetHeight >= 44)), "category links remain tappable");
     assert.deepEqual(
       await page.locator(".table-directory a.table-action").evaluateAll((links) => links.map((link) => new URL(link.href).pathname)),
       Array(5).fill(`${prefix}house/`.replace(/\/+/g, "/")),
