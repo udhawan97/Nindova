@@ -44,6 +44,8 @@
 .invite-line strong { display: block; letter-spacing: .06em; font: 560 clamp(1.65rem, 2.5vw, 2.35rem)/1 var(--font-mono); color: var(--cream); }
 .invite-line a { display: inline-flex; align-items: center; min-height: 44px; font-size: .9rem; color: var(--gold); overflow-wrap: anywhere; max-width: 100%; }
 .waiting h2 { display: flex; align-items: center; justify-content: space-between; }
+.last-winner { color: var(--gold); overflow-wrap: anywhere; }
+.room-result h1 { overflow-wrap: anywhere; }
 .waiting h2 span { color: var(--color-muted); font: 500 .86rem var(--font-mono); }
 .seat-list { padding: 0; margin: 0; list-style: none; }
 .seat-list li { padding-block: .6rem; border-block-start: 1px solid var(--line); display: flex; gap: .6rem; align-items: center; }

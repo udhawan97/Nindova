@@ -34,6 +34,7 @@ export function createRoom(code, createdAt = Date.now()) {
   let host;
   let game;
   let phase = "lobby";
+  let lobbyId = 0;
   let round = 0;
   let winner = null;
   let opensAt = 0;
@@ -43,6 +44,7 @@ export function createRoom(code, createdAt = Date.now()) {
   }
 
   function lobby() {
+    lobbyId++;
     phase = "lobby";
     winner = null;
     for (const player of players) {
@@ -70,7 +72,8 @@ export function createRoom(code, createdAt = Date.now()) {
   function snapshot(me, now, message) {
     const readyIn = phase === "playing" ? Math.max(0, opensAt - now) : 0;
     return {
-      code, token: me.token, me: me.id, host: host.id, game, phase, round, winner, seq: me.seq,
+      code, token: me.token, me: me.id, host: host.id, game, phase, lobbyId, round, winner, seq: me.seq,
+      ...(me.winnerName && { winnerName: me.winnerName }),
       players: players.map((p) => ({
         id: p.id, name: p.name, ready: p.ready, part: (p.table.view().active?.chapter ?? 0) + 1, online: online(p, now),
       })),
@@ -119,6 +122,8 @@ export function createRoom(code, createdAt = Date.now()) {
         if (effect.completedChapter + 1 === 3) {
           phase = "finished";
           winner = me.id;
+          // The host can reopen the lobby before another participant polls.
+          for (const player of players) player.winnerName = me.name;
         } else {
           me.table.finishChapter(effect.completedChapter);
         }
@@ -127,6 +132,7 @@ export function createRoom(code, createdAt = Date.now()) {
     }
     if (op === "ready") {
       if (phase !== "lobby" || me === host) return fail(409, "Only guests in the lobby can change readiness.");
+      if (payload.lobbyId !== lobbyId) return fail(409, "The game changed. Check the new choice before you’re ready.");
       if (typeof payload.ready !== "boolean") return fail(400, "Choose whether you are ready.");
       me.ready = payload.ready;
       return snapshot(me, now);
@@ -144,7 +150,10 @@ export function createRoom(code, createdAt = Date.now()) {
       phase = "playing";
       // Allow a lobby poll to reach every guest before revealing any player's board.
       opensAt = now + 2200;
-      for (const player of players) player.table.open(game);
+      for (const player of players) {
+        player.winnerName = null;
+        player.table.open(game);
+      }
     } else if (op === "rematch") {
       if (phase !== "finished") return fail(409, "Finish this game first.");
       lobby();

@@ -1,16 +1,16 @@
 # Graph Report - Nindova  (2026-12-23)
 
 ## Corpus Check
-- 220 files · ~309,171 words
+- 220 files · ~309,435 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1725 nodes · 2381 edges · 203 communities (133 shown, 70 thin omitted)
+- 1725 nodes · 2381 edges · 202 communities (132 shown, 70 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 107 edges (avg confidence: 0.66)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7bff23d4`
+- Built from commit: `666a41f0`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -200,8 +200,7 @@
 - street-life.ts
 - svgo
 - Nindova v0.8.0 — Chandigarh Diamond Run
-- house-navigation.ts
-- clearActiveSession
+- salon-catalog.ts
 - 0011-layer-rasoi-and-keep-replay-deliberate.md
 - Board contract
 - quick-play.mjs
@@ -246,7 +245,7 @@
 - **Rasoi Dawn Visual Composition** — apps_site_public_media_rasoi_dawn_rasoi_dawn_image, apps_site_public_media_rasoi_dawn_first_light_kitchen, apps_site_public_media_rasoi_dawn_brass_plate_arrangement, apps_site_public_media_rasoi_dawn_warm_dawn_palette [INFERRED 0.95]
 - **Bounded Session Decision and Proof** — reference_nindova_master_brief_two_loop_law, reference_nindova_demo_fixed_session_state_arc, docs_adr_0005_cap_the_real_session_at_fifteen_minutes_fifteen_minute_session_cap [INFERRED 0.95]
 
-## Communities (203 total, 70 thin omitted)
+## Communities (202 total, 70 thin omitted)
 
 ### Community 0 - "host.mjs"
 Cohesion: 0.11
@@ -258,7 +257,7 @@ Nodes (40): AADU_CHAPTERS, AADU_LINES, AADU_POINTS, AaduBoardView, AaduChapter, 
 
 ### Community 2 - "house.ts"
 Cohesion: 0.05
-Nodes (67): answerChoice(), doorArt(), audienceDialog, beginRunnerRoute(), cancelGalleryClearButton, celebration, clearChapterTransition(), clearStackMove() (+59 more)
+Nodes (66): answerChoice(), doorArt(), audienceDialog, beginRunnerRoute(), cancelGalleryClearButton, celebration, clearChapterTransition(), clearStackMove() (+58 more)
 
 ### Community 3 - "Rasoi Pairs Redesign Evidence"
 Cohesion: 0.05
@@ -313,8 +312,8 @@ Cohesion: 0.10
 Nodes (20): 1. Input and motion, 2. Visual hierarchy, 3. Intrinsic feedback, 4. Character and world, 5. Sound and tactility, Full-roadmap definition of done, Nindova game quality plan, North star (+12 more)
 
 ### Community 16 - "salon-board.ts"
-Cohesion: 0.09
-Nodes (34): ClassicChapterView, patternConflicts(), patternMarkLabel(), boardAction(), describePeg(), escape(), renderAaduStudy(), renderBoardLines() (+26 more)
+Cohesion: 0.18
+Nodes (21): ClassicChapterView, patternConflicts(), patternMarkLabel(), boardAction(), describePeg(), escape(), renderAaduStudy(), renderBoardLines() (+13 more)
 
 ### Community 18 - "house/package.json"
 Cohesion: 0.09
@@ -421,8 +420,8 @@ Cohesion: 0.12
 Nodes (9): RasoiDebug, RasoiTileSnapshot, SessionState, Window, RasoiMotifId, BoundaryOutcome, BoundaryThresholds, NindovaBoundary (+1 more)
 
 ### Community 47 - "beginSession"
-Cohesion: 0.33
-Nodes (14): NindovaRasoi, anchorSessionClock(), animatePair(), beginSession(), createBoardDom(), hint(), persistActiveSession(), restoreActiveSession() (+6 more)
+Cohesion: 0.24
+Nodes (18): NindovaRasoi, anchorSessionClock(), animatePair(), beginSession(), clearActiveSession(), createBoardDom(), hint(), LEGACY_ACTIVE_SESSION_KEYS (+10 more)
 
 ### Community 48 - "Layered kitchen tile capture"
 Cohesion: 0.20
@@ -686,7 +685,7 @@ Nodes (4): Hosting and data, Multiplayer rooms for seven Salon games, Rules, Sco
 
 ### Community 126 - "rooms.ts"
 Cohesion: 0.08
-Nodes (35): validBase(), completeEntertainmentGame(), brass, quickArt(), scenes, quickPlay(), enter(), entry (+27 more)
+Nodes (37): createHouseNavigation(), validBase(), completeEntertainmentGame(), brass, quickArt(), scenes, quickPlay(), enter() (+29 more)
 
 ### Community 128 - "diamond-performance.mjs"
 Cohesion: 0.40
@@ -712,13 +711,9 @@ Nodes (4): overrides, svgo, css-select, css-what
 Cohesion: 0.40
 Nodes (4): Chandigarh Diamond Run, Downloads, Multiplayer for 2–6 players, Nindova v0.8.0 — Chandigarh Diamond Run
 
-### Community 196 - "house-navigation.ts"
-Cohesion: 0.18
-Nodes (9): createHouseNavigation(), HistoryMode, HouseDestination, HouseNavigationState, HouseView, HouseViewOptions, NavigationOptions, PendingDestination (+1 more)
-
-### Community 197 - "clearActiveSession"
-Cohesion: 0.50
-Nodes (4): clearActiveSession(), LEGACY_ACTIVE_SESSION_KEYS, readActiveSessionRaw(), safeStorage()
+### Community 196 - "salon-catalog.ts"
+Cohesion: 0.09
+Nodes (21): HistoryMode, HouseDestination, HouseNavigationState, HouseView, HouseViewOptions, NavigationOptions, PendingDestination, ChoiceChapter (+13 more)
 
 ### Community 199 - "Board contract"
 Cohesion: 0.50
@@ -758,11 +753,11 @@ Nodes (3): output, root, states
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `createHouseNavigation()` connect `house-navigation.ts` to `state`, `house.ts`, `rooms.ts`, `beginSession`?**
+- **Why does `createHouseNavigation()` connect `rooms.ts` to `state`, `house.ts`, `salon-catalog.ts`, `beginSession`?**
   _High betweenness centrality (0.074) - this node is a cross-community bridge._
-- **Why does `settle()` connect `beginSession` to `house-navigation.ts`, `finishSession`, `session.ts`?**
+- **Why does `settle()` connect `beginSession` to `finishSession`, `rooms.ts`, `session.ts`?**
   _High betweenness centrality (0.066) - this node is a cross-community bridge._
-- **Why does `GRAND_SALON` connect `rooms.ts` to `host.mjs`, `house.ts`, `house-navigation.ts`, `house-state.ts`, `salon-board.ts`, `salon-table-lifecycle.ts`?**
+- **Why does `GRAND_SALON` connect `rooms.ts` to `host.mjs`, `house.ts`, `salon-catalog.ts`, `house-state.ts`, `salon-board.ts`, `salon-table-lifecycle.ts`?**
   _High betweenness centrality (0.031) - this node is a cross-community bridge._
 - **What connects `name`, `version`, `license` to the rest of the system?**
   _817 weakly-connected nodes found - possible documentation gaps or missing edges._
@@ -771,4 +766,4 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `classic-studies.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.07549361207897794 - nodes in this community are weakly interconnected._
 - **Should `house.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.04936936936936937 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05060882800608828 - nodes in this community are weakly interconnected._

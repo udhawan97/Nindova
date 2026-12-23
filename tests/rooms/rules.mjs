@@ -10,7 +10,7 @@ function lobby(game = "mirror-forge") {
   const room = createRoom(code, 0);
   let time = 0;
   function send(op, seat, fields = {}, now = time) {
-    const result = room.dispatch({ code, op, token: seat?.token, round: seat?.round, seq: seat?.seq, ...fields }, now);
+    const result = room.dispatch({ code, op, token: seat?.token, round: seat?.round, lobbyId: seat?.lobbyId, seq: seat?.seq, ...fields }, now);
     time = now + (op === "start" ? result.readyIn ?? 0 : 0);
     return result;
   }
@@ -45,7 +45,9 @@ test("only the host can start, with two to six ready players and a supported gam
     send("ready", seat, { ready: true });
   }
   assert.equal(send("join", null, { name: "E" }).status, 409);
-  send("ready", guest, { ready: true });
+  assert.equal(send("ready", guest, { ready: true }).status, 409);
+  assert.equal(send("start", host).status, 409);
+  send("ready", send("poll", guest), { ready: true });
   const started = send("start", host);
   assert.equal(started.players.length, 6);
   assert.equal(started.phase, "playing");
@@ -92,15 +94,21 @@ test("only current moves change a private board, and the first to finish wins ex
   assert.equal(won.phase, "finished");
   assert.equal(won.winner, host.me);
   assert.equal(send("move", other, { action: answer(1) }).status, 409);
-  assert.equal(send("poll", guest).winner, host.me);
   assert.equal(send("rematch", guest).status, 403);
   const reset = send("rematch", host);
   assert.equal(reset.phase, "lobby");
   assert.equal(reset.board, null);
   assert.equal(reset.winner, null);
+  const returned = send("poll", guest);
+  assert.equal(returned.winnerName, "Jas");
+  const newcomer = send("join", null, { name: "New" });
+  assert.equal(newcomer.winnerName, undefined);
+  send("leave", newcomer);
   assert.equal(send("start", host).status, 409);
-  send("ready", guest, { ready: true });
+  assert.equal(send("ready", guest, { ready: true }).status, 409);
+  send("ready", returned, { ready: true });
   assert.equal(send("start", host).round, 2);
+  assert.equal(send("poll", guest).winnerName, undefined);
   assert.equal(send("move", first, { action: answer(1) }).status, 409);
 });
 
@@ -156,6 +164,18 @@ for (const game of ["navakankari", "aadu-puli-attam", "pallanguzhi", "lantern-le
     assert.equal(send("poll", host).winner, guest.me);
   });
 }
+
+test("the result reaches the other participant even if the winner leaves before the next poll", () => {
+  const { send, host, guest } = lobby();
+  send("ready", guest, { ready: true });
+  send("start", host);
+  let seat = send("poll", guest);
+  for (const choice of [1, 0, 0]) seat = send("move", seat, { action: answer(choice) });
+  send("leave", guest);
+  const finished = send("poll", host);
+  assert.equal(finished.phase, "finished");
+  assert.equal(finished.winnerName, "Kiran");
+});
 
 test("disconnects preserve moves briefly, then transfer the host and reopen a lone player's lobby", () => {
   const { room, send, host, guest } = lobby();

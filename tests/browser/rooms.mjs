@@ -82,6 +82,7 @@ try {
       await host.locator(`[data-select-game="${id}"]`).click();
     }
     for (const page of players) await page.locator(`[data-phase="lobby"][data-game="${id}"]`).waitFor();
+    if (winner === guest) await expect(guest.locator(".last-winner")).toHaveText("Aman won the last round.");
     await expect(host.locator("[data-start]")).toBeDisabled();
     await guest.locator("[data-ready]").tap();
     await host.locator("[data-start]").click();

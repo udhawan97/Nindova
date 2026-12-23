@@ -11,7 +11,7 @@ Solo House games and the Night Room make same-origin static requests only. Multi
 
 Use a nickname you are happy to share. Anyone with the invite or code can join an open lobby with space. Use a trusted network for LAN play, which sends data over plain HTTP. For Internet play, open an HTTPS invite.
 
-- **Other players** see your nickname, readiness, connection status, current puzzle and who won. Each player receives their own board and private reconnect token.
+- **Other players** see your nickname, readiness, connection status, current puzzle and who won. Each player receives their own board and private reconnect token. The last winner’s nickname remains visible to that round’s players in the lobby until the next start.
 - **The room server** receives your nickname, room code, credentials, readiness changes, game actions and update requests. It can read individual moves. It holds player IDs, tokens, last contact, boards, progress and the winner in memory. The app saves no match history, scores or Gallery entries.
 - **Your tab** can keep the code and token in `sessionStorage` under `nindova:room:v1` to reconnect on reload. Leaving or receiving an expiry response clears the ticket. With storage blocked, reloading can lose your place. The invite link and QR code contain the room address and code only.
 

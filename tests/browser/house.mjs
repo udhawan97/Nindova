@@ -572,6 +572,8 @@ try {
   assert.equal(await pattern.page.locator(".pattern-court-grid .pattern-cell").count(), 9, "Pattern Court presents a complete nine-cell construction board");
   assert.ok(await pattern.page.locator("[data-pattern-piece]").count() >= 5, "loose pieces make the rule playable rather than a multiple-choice prompt");
   await pattern.page.locator('[data-pattern-piece][data-mark="sun"]').first().click();
+  assert.equal(await pattern.page.getByRole("img", { name: /Row 1, column 1, fixed diamond/i }).count(), 1);
+  assert.equal(await pattern.page.getByRole("button", { name: /Row 1, column 3, Open changeable cell/i }).count(), 1);
   await pattern.page.click('[data-pattern-cell="2"]');
   assert.equal(await pattern.page.locator('[data-pattern-cell="2"]').getAttribute("data-mark"), "sun");
   assert.equal(await pattern.page.locator('[data-pattern-cell="2"]').getAttribute("class").then((value) => value.includes("is-conflict")), true, "a wrong manual placement gets clear conflict feedback");
@@ -643,6 +645,7 @@ try {
 
   const mirror = await openHouse({ width: 414, height: 896 });
   await mirror.page.evaluate(() => window.__house.start("mirror-forge"));
+  assert.equal(await mirror.page.getByRole("img", { name: "↑", exact: true }).count(), 1);
   assert.notEqual(await mirror.page.locator(".mirror-ring-outer").evaluate((element) => getComputedStyle(element).animationName), "none", "Mirror Forge has an enabled-motion compass entrance");
   assert.notEqual(
     await mirror.page.locator(".mirror-stage").evaluate((element) => getComputedStyle(element, "::before").backgroundImage),
@@ -659,6 +662,8 @@ try {
   await memory.page.evaluate(() => window.__house.start("lantern-ledger"));
   assert.equal(await memory.page.locator(".answer-list button").first().isDisabled(), true);
   const processionLabel = await memory.page.locator(".inscription").getAttribute("aria-label");
+  assert.ok(processionLabel);
+  assert.equal(await memory.page.getByRole("img", { name: processionLabel, exact: true }).count(), 1);
   assert.deepEqual(await memory.page.locator(".lantern").evaluateAll((lanterns) => lanterns.map((lantern) => ({ position: lantern.getAttribute("data-lantern-position"), order: lantern.querySelector(".lantern-order")?.textContent }))), [
     { position: "1", order: "I" }, { position: "2", order: "II" }, { position: "3", order: "III" },
   ], "Lantern positions encode the authored left-to-right order");

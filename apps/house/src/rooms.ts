@@ -7,9 +7,9 @@ import { quickArt } from "./quick-art";
 type Player = { id: string; name: string; ready: boolean; part: number; online: boolean };
 type Ticket = { code: string; token: string };
 type Room = Ticket & {
-  me: string; host: string; game: GameId; round: number; seq: number;
+  me: string; host: string; game: GameId; lobbyId: number; round: number; seq: number;
   phase: "lobby" | "playing" | "finished"; players: Player[];
-  board: ActiveGame | null; readyIn?: number; message?: string; winner: string | null;
+  board: ActiveGame | null; readyIn?: number; message?: string; winnerName?: string;
 };
 const ticketKey = "nindova:room:v1";
 const codePattern = /^[A-HJ-NP-Z2-9]{6}$/;
@@ -75,6 +75,7 @@ function lobby(room: Room) {
         <img width="128" height="128" data-qr alt="Scan to join this room">
       </div>
       <p class="room-note">Friends can scan this code or enter it under Multiplayer on the same site.</p>
+      ${room.winnerName ? `<p class="last-winner" role="status">${escape(room.winnerName)} won the last round.</p>` : ""}
       <h2>Players <span data-count></span></h2>
       <ul class="seat-list" data-players aria-live="polite"></ul>
       <button type="button" class="primary-action" ${host ? "data-start" : "data-ready"}></button>
@@ -109,11 +110,11 @@ function playing(room: Room) {
 }
 
 function finish(room: Room) {
-  const winner = room.players.find(p => p.id === room.winner);
+  const winner = room.winnerName;
   return `<div class="room-panel room-result"><div class="room-poster">${quickArt(room.game)}</div>
     <p class="kicker">${escape(GRAND_SALON.game(room.game).title)} · Round complete</p>
-    <h1 tabindex="-1" data-winner>${winner ? escape(winner.name) + " wins!" : "Round complete"}</h1>
-    <p>${winner ? "All three puzzles solved." : "The winner has left the room."}</p>
+    <h1 tabindex="-1" data-winner>${winner ? escape(winner) + " wins!" : "Round complete"}</h1>
+    <p>All three puzzles solved.</p>
     ${room.me === room.host ? '<button type="button" class="primary-action" data-rematch>Play another game →</button>'
       : '<p class="room-note">Your host can choose another game.</p>'}
     <button type="button" class="text-action" data-finish-leave>Leave room</button>
@@ -189,6 +190,7 @@ async function request(op: string, fields: Record<string, unknown> = {}) {
   clearTimeout(timer);
   const id = ++requestId;
   busy = op !== "poll";
+  let refresh = false;
   try {
     const response = await fetch("./session", {
       method: "POST", headers: { "Content-Type": "application/json" },
@@ -197,6 +199,7 @@ async function request(op: string, fields: Record<string, unknown> = {}) {
     const result = await response.json();
     if (id !== requestId) return;
     if (!response.ok) {
+      refresh = response.status === 409;
       if (response.status === 410 && ticket) showEntry(result.error);
       else status.textContent = result.error || "Try again.";
       return;
@@ -216,7 +219,7 @@ async function request(op: string, fields: Record<string, unknown> = {}) {
       busy = false;
       if (ticket) {
         const interval = current?.phase === "playing" ? current.readyIn ?? 1100 : 1700;
-        timer = window.setTimeout(() => request("poll"), interval);
+        timer = window.setTimeout(() => request("poll"), refresh ? 0 : interval);
       }
     }
   }
@@ -261,7 +264,7 @@ view.addEventListener("click", async event => {
   if (data.selectGame) {
     if (data.selectGame !== current.game) await request("set-game", { game: data.selectGame });
   } else if (data.ready !== undefined) {
-    await request("ready", { ready: !current.players.find(p => p.id === current?.me)?.ready });
+    await request("ready", { lobbyId: current.lobbyId, ready: !current.players.find(p => p.id === current?.me)?.ready });
   } else if (data.start !== undefined) await request("start");
   else if (data.rematch !== undefined) await request("rematch");
   else if (data.finishLeave !== undefined) await request("leave");

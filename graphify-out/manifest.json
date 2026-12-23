@@ -200,8 +200,8 @@
     "semantic_hash": "9251370f0ad526545ecb97bc10a90ad8"
   },
   "apps/site/src/content/docs/docs/privacy-local-state.md": {
-    "mtime": 1798055037.1048427,
-    "ast_hash": "cc98aa62f4859a3b13151b2e4cfd03d3",
+    "mtime": 1798055797.8572094,
+    "ast_hash": "5742f24ccd17122326adca731d5631cb",
     "semantic_hash": ""
   },
   "apps/site/src/content/docs/docs/product-contract.md": {
@@ -810,8 +810,8 @@
     "semantic_hash": ""
   },
   "tests/browser/house.mjs": {
-    "mtime": 1798055581.0896232,
-    "ast_hash": "afbde37df48b5428fd3a6d0e0ff737c8",
+    "mtime": 1798055797.856984,
+    "ast_hash": "d80635e86cf7b57e76f567be16b55bd0",
     "semantic_hash": ""
   },
   "apps/house/index.html": {
@@ -1375,18 +1375,18 @@
     "semantic_hash": ""
   },
   "apps/house/src/rooms.ts": {
-    "mtime": 1798054975.8300169,
-    "ast_hash": "ce758efd1715237db30683b185343356",
+    "mtime": 1798055760.9072313,
+    "ast_hash": "0e10e9d56dd76f3535d4913d92787933",
     "semantic_hash": ""
   },
   "apps/house/src/salon-board.ts": {
-    "mtime": 1798054203.0749247,
-    "ast_hash": "ba3bc14b7eadc875a0b65d09f08c2f59",
+    "mtime": 1798055797.8565538,
+    "ast_hash": "cd8b9e317423583181b16fbeefc25ba2",
     "semantic_hash": ""
   },
   "apps/rooms/engine.mjs": {
-    "mtime": 1798054947.0428457,
-    "ast_hash": "3db474f84429b2a38128bd072383c816",
+    "mtime": 1798055760.9066753,
+    "ast_hash": "17b30b10b9e564cc4521f2f361a65765",
     "semantic_hash": ""
   },
   "apps/rooms/host.mjs": {
@@ -1415,13 +1415,13 @@
     "semantic_hash": ""
   },
   "tests/browser/rooms.mjs": {
-    "mtime": 1798055369.431139,
-    "ast_hash": "fe18debccfb3261d8ddcea63ceb497cb",
+    "mtime": 1798055760.908647,
+    "ast_hash": "188cf6d8df37462b96ae856a0b23f416",
     "semantic_hash": ""
   },
   "tests/rooms/rules.mjs": {
-    "mtime": 1798054985.5886745,
-    "ast_hash": "ce7ed4aa7dd17126d3692da6ea29c5f5",
+    "mtime": 1798055797.857413,
+    "ast_hash": "bfa8ad3dfe14f0e7f11a81dcb2343cd9",
     "semantic_hash": ""
   },
   "tests/rooms/service.mjs": {

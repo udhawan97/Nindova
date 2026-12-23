@@ -52,7 +52,7 @@ function renderChoice(active: ActiveGame, game: ChoiceGameDefinition | MemoryGam
   return `
     <div class="prompt-column">
       <span class="prompt-label">${game.kind === "memory" ? "The procession" : "The inscription"}</span>
-      <div class="inscription inscription-${game.id} ${covered ? "is-covered" : ""}" aria-label="${covered ? "Sequence covered" : escape(chapter.display.replaceAll("\n", ", "))}">
+      <div role="img" class="inscription inscription-${game.id} ${covered ? "is-covered" : ""}" aria-label="${covered ? "Sequence covered" : escape(chapter.display.replaceAll("\n", ", "))}">
         ${renderChoiceVisual(game, chapter.display, covered)}
       </div>
       ${game.kind === "memory" && !covered ? `<button class="primary-action seal-action" type="button" data-cover-memory>Cover the procession</button>` : ""}
@@ -73,6 +73,7 @@ function renderPatternCourt(active: ActiveGame, competitive: boolean): string {
   const puzzle = PATTERN_PUZZLES[active.chapter] ?? PATTERN_PUZZLES[0];
   const conflicts = new Set(patternConflicts(pattern, active.chapter));
   const fixed = new Set(puzzle.fixed);
+  const position = (index: number) => `Row ${Math.floor(index / 3) + 1}, column ${index % 3 + 1}`;
   const mark = (value: string) => ({ diamond: "◇", sun: "☀", leaf: "❧", arch: "⌒" } as Record<string, string>)[value] ?? "";
   return `<section class="pattern-workbench" aria-labelledby="patternGoal">
     <div class="pattern-brief">
@@ -93,8 +94,8 @@ function renderPatternCourt(active: ActiveGame, competitive: boolean): string {
       </div>
       <div class="pattern-court-grid" role="group" aria-label="Nine-cell inlay court">
         ${pattern.board.map((value, index) => fixed.has(index)
-          ? `<span class="pattern-cell is-fixed" data-mark="${value}" aria-label="Fixed ${patternMarkLabel(value!)}"><i aria-hidden="true">${mark(value!)}</i><small>Fixed</small></span>`
-          : `<button class="pattern-cell ${value ? "has-piece" : "is-open"} ${conflicts.has(index) ? "is-conflict" : ""}" type="button" data-pattern-cell="${index}" data-mark="${value ?? "open"}" aria-label="${value ? `${patternMarkLabel(value)} in changeable cell${conflicts.has(index) ? ", breaks the current rule" : ""}` : "Open changeable cell"}"><i aria-hidden="true">${value ? mark(value) : "+"}</i><small>${value ? "Change" : "Place"}</small></button>`).join("")}
+          ? `<span role="img" class="pattern-cell is-fixed" data-mark="${value}" aria-label="${position(index)}, fixed ${patternMarkLabel(value!)}"><i aria-hidden="true">${mark(value!)}</i><small>Fixed</small></span>`
+          : `<button class="pattern-cell ${value ? "has-piece" : "is-open"} ${conflicts.has(index) ? "is-conflict" : ""}" type="button" data-pattern-cell="${index}" data-mark="${value ?? "open"}" aria-label="${position(index)}, ${value ? `${patternMarkLabel(value)} in changeable cell${conflicts.has(index) ? ", breaks the current rule" : ""}` : "Open changeable cell"}"><i aria-hidden="true">${value ? mark(value) : "+"}</i><small>${value ? "Change" : "Place"}</small></button>`).join("")}
       </div>
     </div>
   </section>`;
