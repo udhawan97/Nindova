@@ -97,19 +97,12 @@ export function createSalonTableLifecycle(options: LifecycleOptions) {
     options.changed(view());
   }
 
-  function open(gameId: GameId, reducedMotion: boolean): { readonly runnerRoute?: "narrated" } {
+  function open(gameId: GameId): void {
     const game = GRAND_SALON.game(gameId);
     restoreDecisionPending = false;
-    if (game.kind === "runner") {
-      active = null;
-      pendingRunnerChoice = true;
-      publish();
-      return reducedMotion ? { runnerRoute: "narrated" } : {};
-    }
-    pendingRunnerChoice = false;
-    active = initialSession(gameId, options.createRunId());
+    pendingRunnerChoice = game.kind === "runner";
+    active = pendingRunnerChoice ? null : initialSession(gameId, options.createRunId());
     publish();
-    return {};
   }
 
   function chooseRunnerRoute(): void {
@@ -136,7 +129,7 @@ export function createSalonTableLifecycle(options: LifecycleOptions) {
       return { focusSelector: preferredFocus(active, runnerFocus) };
     }
     if (choice === "restart") {
-      open(gameId, false);
+      open(gameId);
       return { gameId, focusSelector: preferredFocus(active, runnerFocus) };
     }
     clear();

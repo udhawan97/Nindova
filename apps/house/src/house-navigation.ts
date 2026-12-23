@@ -208,6 +208,8 @@ export function createHouseNavigation(options: NavigationOptions) {
     }
     if (!initial && destination.view === "game" && options.hasActiveTable() && options.hasMeaningfulProgress()) {
       writeRouteHash(destination, "replace");
+      // Forward after a cancelled Back can revisit this game. Keep its live canvas mounted.
+      if (next.view === "game" && next.gameId === destination.gameId) return;
       request(next, null, { scrollY: restoredScroll });
       return;
     }

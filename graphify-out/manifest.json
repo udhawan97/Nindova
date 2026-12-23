@@ -790,8 +790,8 @@
     "semantic_hash": ""
   },
   "apps/house/src/house.ts": {
-    "mtime": 1798050179.829148,
-    "ast_hash": "b9c5005f36d1ad40219d7c6594c0e684",
+    "mtime": 1798050482.2996383,
+    "ast_hash": "73c2191c1f8e4f1834f263789138d9cb",
     "semantic_hash": ""
   },
   "apps/house/src/vite-env.d.ts": {
@@ -810,8 +810,8 @@
     "semantic_hash": ""
   },
   "tests/browser/house.mjs": {
-    "mtime": 1798046480.6178982,
-    "ast_hash": "afe95b32557552d4987f6efb02e0d0fa",
+    "mtime": 1798050426.9526665,
+    "ast_hash": "f00a6088480a727e43267c9eec72a28d",
     "semantic_hash": ""
   },
   "apps/house/index.html": {
@@ -845,13 +845,13 @@
     "semantic_hash": "2b4fb1daaba81c59ee9c384430421c53"
   },
   "apps/house/src/sector-sprint.ts": {
-    "mtime": 1798049332.2053862,
-    "ast_hash": "069712cec9d0f687cd62890d76364b13",
+    "mtime": 1798050446.1344402,
+    "ast_hash": "ca3e73b039af01cb61248339fbac085b",
     "semantic_hash": ""
   },
   "tests/unit/sector-sprint.test.mjs": {
-    "mtime": 1798048970.5214953,
-    "ast_hash": "6f87ab370d831558596a0bcb409c84e2",
+    "mtime": 1798050446.134792,
+    "ast_hash": "cab4966bc770bffac0cd723d4e7a1510",
     "semantic_hash": ""
   },
   "docs/adr/0015-add-the-bounded-sector-sprint.md": {
@@ -875,13 +875,13 @@
     "semantic_hash": ""
   },
   "tests/browser/sector-sprint-feel.mjs": {
-    "mtime": 1798049523.3792598,
-    "ast_hash": "4137d2914c960d9e74c7c1c490859979",
+    "mtime": 1798050469.4921966,
+    "ast_hash": "75d06f9ddae52cb7f970471f915e9fe3",
     "semantic_hash": ""
   },
   "docs/testing/sector-sprint-game-feel.md": {
-    "mtime": 1798049659.1214018,
-    "ast_hash": "5cb388ec45ea40062ab2f778a3eddc75",
+    "mtime": 1798050451.8285573,
+    "ast_hash": "fc1e6394fd1884897902314f79b18cce",
     "semantic_hash": ""
   },
   "apps/house/src/assets/sector-sprint-characters.md": {
@@ -930,8 +930,8 @@
     "semantic_hash": ""
   },
   "apps/house/src/house-state.ts": {
-    "mtime": 1798046115.8550465,
-    "ast_hash": "8ed1def98ccb5d1ea242a2220544ff92",
+    "mtime": 1798050482.3002348,
+    "ast_hash": "b8c4efa3cbf64a9e3c76f85b4d4b577e",
     "semantic_hash": ""
   },
   "apps/house/src/salon-catalog.ts": {
@@ -945,8 +945,8 @@
     "semantic_hash": "9267e46e490001aa6b469546c75b61fd"
   },
   "apps/house/src/sector-sprint-table.ts": {
-    "mtime": 1798049482.014234,
-    "ast_hash": "46add6addfcd319db35dc5f9ae6694ed",
+    "mtime": 1798050458.5062196,
+    "ast_hash": "b83b02a638070c2384e7999204b1f0b1",
     "semantic_hash": ""
   },
   "apps/house/src/stack-architect.ts": {
@@ -960,8 +960,8 @@
     "semantic_hash": "50f49008d1ae449273005523e4bd57ec"
   },
   "tests/unit/house-state.test.mjs": {
-    "mtime": 1798046480.6302202,
-    "ast_hash": "76645b58f2db1fc70b022a0627676c12",
+    "mtime": 1798050499.0795121,
+    "ast_hash": "8cc57a2374352dd295dce2fcebb83cd1",
     "semantic_hash": ""
   },
   "tests/unit/stack-architect.test.mjs": {
@@ -985,13 +985,13 @@
     "semantic_hash": "47fae268c9ec3ff63601460ba65e9dcb"
   },
   "apps/house/src/house-navigation.ts": {
-    "mtime": 1786672861.0469878,
-    "ast_hash": "f992130da27a27925824b2f01736b34f",
-    "semantic_hash": "f992130da27a27925824b2f01736b34f"
+    "mtime": 1798050446.1339092,
+    "ast_hash": "84a40586aacf15afb6993c4435713186",
+    "semantic_hash": ""
   },
   "apps/house/src/salon-table-lifecycle.ts": {
-    "mtime": 1790414583.763044,
-    "ast_hash": "321399a745a5c2c741c5357a086f1a79",
+    "mtime": 1798050442.7114494,
+    "ast_hash": "01c6b1a4b974d179042f27b1a52ad63a",
     "semantic_hash": ""
   },
   "tests/browser/evidence-harness.mjs": {
@@ -1010,8 +1010,8 @@
     "semantic_hash": "3bc04f8c76fb714f27360626fa51c5f1"
   },
   "tests/unit/salon-table-lifecycle.test.mjs": {
-    "mtime": 1790414709.45145,
-    "ast_hash": "0679245add44da41596ebfc3741702c6",
+    "mtime": 1798050442.713047,
+    "ast_hash": "cc7b2949749d0966291fdb0763fbed15",
     "semantic_hash": ""
   },
   "docs/adr/0020-deepen-house-boundaries-and-browser-evidence.md": {
@@ -1290,8 +1290,8 @@
     "semantic_hash": ""
   },
   "tests/browser/diamond-access.mjs": {
-    "mtime": 1798049869.8941422,
-    "ast_hash": "fa2b836784ff60fdc9bc7e2506b56459",
+    "mtime": 1798050499.537028,
+    "ast_hash": "d771305b4115d97bbcbdeb9c21f6f9b6",
     "semantic_hash": ""
   },
   "apps/house/public/three-license.txt": {
@@ -1352,6 +1352,11 @@
   "docs/releases/v0.8.0.md": {
     "mtime": 1798050115.3578413,
     "ast_hash": "e5dcef1a1089c18e3431523f8666b916",
+    "semantic_hash": ""
+  },
+  "tests/browser/diamond-performance.mjs": {
+    "mtime": 1798050451.8282473,
+    "ast_hash": "0f2d746828cea7f7487247bbf95c0161",
     "semantic_hash": ""
   }
 }

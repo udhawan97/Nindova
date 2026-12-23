@@ -297,15 +297,17 @@ async function recovery() {
       () =>
         localStorage.setItem("nindova:house:adult-audience:v1", "acknowledged"),
     ],
-    target: harness.origin + "/house/#game/sector-sprint",
+    target: harness.origin + "/house/#door/motion-route",
     pageOptions: { errorPrefix: "recovery " },
   });
   const snapshot = () => page.evaluate(() => window.__house.runner);
   try {
+    await page.tap('[data-game="sector-sprint"]');
     await page.tap('[data-runner-route="action"]');
-    await page.waitForSelector('#runnerCanvas[data-art="webgl"]', {
-      timeout: 15000,
-    });
+    const canvas = await page.waitForSelector(
+      '#runnerCanvas[data-art="webgl"]',
+      { timeout: 15000 },
+    );
     assert.equal(
       await page.evaluate(() => document.documentElement.scrollWidth),
       320,
@@ -327,6 +329,17 @@ async function recovery() {
     assert.equal(miss.phase, "retry");
     assert.equal(miss.chapter, 0);
     await page.screenshot({ path: resolve(output, "retry-320.png") });
+    await page.goBack();
+    await page.tap("#keepPlayingButton");
+    await page.goForward();
+    await page.waitForFunction(
+      () => history.state?.nindovaHouseParentView === "category",
+    );
+    assert.ok(
+      await canvas.evaluate((node) => node.isConnected),
+      "Forward keeps the live renderer",
+    );
+    assert.equal((await snapshot()).phase, "retry");
     await page.tap("[data-retry]");
     const replay = await snapshot();
     assert.equal(replay.index, miss.index);

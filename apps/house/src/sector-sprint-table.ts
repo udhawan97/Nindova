@@ -101,7 +101,9 @@ const gem =
 const selectors = () => `<div class="run-config">
 <label>Course<select id="runCourse"><option value="classic">Classic</option><option value="switchback">Switchback</option></select></label>
 <label>Route<select id="runStart"><option value="">Full Tricity run</option>${PLACES.map((p, i) => `<option value="${i}">Practice · ${p.name}</option>`).join("")}</select></label></div>`;
-export function renderRunnerPrelude() {
+export function renderRunnerPrelude(reducedMotion: boolean) {
+  if (reducedMotion)
+    return `<section class="runner-story"><span class="run-tag">Chandigarh · Text route</span><h2>Diamond Run</h2><p>Guide <span data-name>${runners[selectedRunner.person].name}</span> from the Gedi Route to Sukhna Lake. Choose each action without timing a move. Pause during the run to read at your own pace.</p>${selectors()}${runnerButton()}<button data-atlas aria-haspopup="dialog">Tricity map</button><button data-read="city" data-runner-route="narrated">City Run</button><button data-read="zombie" data-runner-route="night-story">Zombie Run · Pulse gun</button><p>Ten active minutes · Fictional distances</p>${notes}</section>`;
   return `<section class="run-cover" aria-labelledby="runLogo">
  <div class="run-actions">${runnerButton()}<button type="button" data-atlas aria-haspopup="dialog"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg>Tricity map</button></div>
  <div class="run-intro">
@@ -207,7 +209,6 @@ export function createSectorSprintTable(options: TableOptions) {
     fallback = "",
     practiceEnd = Infinity,
     practicePlace = "",
-    welcome = false,
     done = false;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const isSuspended = () =>
@@ -222,15 +223,13 @@ export function createSectorSprintTable(options: TableOptions) {
   const focusSelector = () =>
     done
       ? "[data-finish]"
-      : welcome
-        ? "[data-read]"
-        : narrated
-          ? "[data-step]"
-          : paused
-            ? "[data-resume]"
-            : state?.phase === "retry"
-              ? "[data-retry]"
-              : "#runnerCanvas";
+      : narrated
+        ? "[data-step]"
+        : paused
+          ? "[data-resume]"
+          : state?.phase === "retry"
+            ? "[data-retry]"
+            : "#runnerCanvas";
   function settleClock() {
     if (clockStart !== null) {
       elapsedMs += Math.max(0, performance.now() - clockStart);
@@ -317,7 +316,6 @@ export function createSectorSprintTable(options: TableOptions) {
     destroy();
     narrated =
       route === "narrated" || route === "night-story" || reduced.matches;
-    welcome = reduced.matches && route === "narrated";
     configure(
       route === "zombie" || route === "night-story" ? "zombie" : "city",
     );
@@ -344,7 +342,7 @@ export function createSectorSprintTable(options: TableOptions) {
     session = null;
     state = null;
     terminalOutcome = null;
-    paused = exitSuspended = interrupted = narrated = welcome = done = false;
+    paused = exitSuspended = interrupted = narrated = done = false;
     clockStart = null;
     elapsedMs = 0;
     statusMessage = fallback = "";
@@ -629,8 +627,6 @@ export function createSectorSprintTable(options: TableOptions) {
     return "";
   }
   function textRoute(s: JourneyState) {
-    if (welcome)
-      return `<section class="runner-story"><span class="run-tag">Chandigarh · Text route</span><h2>Diamond Run</h2><p>Guide <span data-name>${runners[selectedRunner.person].name}</span> from the Gedi Route to Sukhna Lake. Choose each action without timing a move. Pause to read at your own pace.</p>${selectors()}${runnerButton()}<button data-atlas aria-haspopup="dialog">Tricity map</button><button data-read="city">City Run</button><button data-read="zombie">Zombie Run · Pulse gun</button><p>Ten active minutes · Fictional distances</p>${notes}</section>`;
     const b = currentBeat(s);
     const p = locationAt(b ? b.at - 0.001 : s.distance);
     const offer = upcomingPad(s);
@@ -669,14 +665,14 @@ export function createSectorSprintTable(options: TableOptions) {
     const picker = (e.target as Element).closest<HTMLButtonElement>(
       "[data-dress]",
     );
-    if (picker && (!state || welcome)) {
+    if (picker && !state) {
       openRunner(picker);
       return;
     }
     const cover = (e.target as Element)
       .closest("[data-atlas]")
       ?.closest(".run-cover,.runner-story");
-    if (cover && (!state || welcome)) {
+    if (cover && !state) {
       openAtlas(cover);
       return;
     }
@@ -686,12 +682,6 @@ export function createSectorSprintTable(options: TableOptions) {
       return;
     if (t.hasAttribute("data-finish") && done) {
       emitTerminal(completedJourney(state) ? "completed" : "abandoned");
-      return;
-    }
-    if (t.dataset.read && welcome) {
-      configure(t.dataset.read as Mode);
-      welcome = false;
-      publish();
       return;
     }
     if (t.matches("[data-runner-pause],[data-resume]") && !done) {

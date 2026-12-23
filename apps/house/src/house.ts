@@ -84,8 +84,9 @@ const celebration = requiredElement<HTMLElement>("#celebration");
 
 const runnerReviewMode = new URLSearchParams(location.search).get("review") === "1";
 const PRAISE = ["Well seen.", "Exact.", "Beautifully read.", "The order holds.", "A complete reading."] as const;
-const houseStateStore = createHouseStateStore({ galleryStorage: localStorage, activeStorage: sessionStorage, activeCodec: HOUSE_ACTIVE_SESSION_CODEC });
+const houseStateStore = createHouseStateStore({ get galleryStorage() { return localStorage; }, get activeStorage() { return sessionStorage; }, activeCodec: HOUSE_ACTIVE_SESSION_CODEC });
 const restoredActive = houseStateStore.restoreActive();
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let memory = houseStateStore.gallery();
 let view: View = "home";
 let selectedCategory: DoorCategoryId | null = null;
@@ -225,22 +226,15 @@ function startGame(gameId: GameId, options: ViewOptions = {}) {
   closeHouseAudio();
   clearChapterTransition();
   clearStackMove();
-  const opened = tableLifecycle.open(gameId, matchMedia("(prefers-reduced-motion: reduce)").matches);
+  tableLifecycle.open(gameId);
   navigation.commit(
     { view: "game", gameId, categoryId: game.categoryId },
-    game.kind === "runner" ? { ...options, focusSelector: '[data-runner-route="action"]' } : options,
+    game.kind === "runner" ? { ...options, focusSelector: "[data-runner-route]" } : options,
   );
-  if (game.kind === "runner") {
-    if (opened.runnerRoute) {
-      sectorTable.start(opened.runnerRoute, crypto.randomUUID());
-      navigation.settle({ focusSelector: sectorTable.view().focusSelector });
-    }
-    return;
-  }
 }
 
 function beginRunnerRoute(routeChoice: RouteChoice) {
-  if (!pendingRunnerChoice && active) return;
+  if (!pendingRunnerChoice) return;
   tableLifecycle.chooseRunnerRoute();
   sectorTable.start(routeChoice, crypto.randomUUID());
   navigation.settle({ focusSelector: sectorTable.view().focusSelector });
@@ -455,7 +449,7 @@ function renderGame() {
       ${game.kind === "runner" || restoreDecisionPending ? "" : renderTableGuide(game)}
       <div class="game-chamber game-chamber-${game.id}">
         ${pendingRunnerChoice
-          ? renderRunnerPrelude()
+          ? renderRunnerPrelude(reducedMotion.matches)
           : restoreDecisionPending
             ? renderRestoreGate(game)
             : game.kind === "runner"
@@ -765,7 +759,7 @@ function completeSalonChapter(effect: SalonTableEffect) {
   const completedChapter = effect.completedChapter;
   showCelebration(PRAISE[completedChapter]);
   playChime(completedChapter);
-  const baseDelay = matchMedia("(prefers-reduced-motion: reduce)").matches ? 20 : 720;
+  const baseDelay = reducedMotion.matches ? 20 : 720;
   const finishTransition = () => {
     const next = tableLifecycle.finishChapter(completedChapter);
     if (next.kind === "table-complete" && next.gameId && next.runId) {
@@ -1097,9 +1091,17 @@ window.addEventListener("focus", () => {
   resumeChapterTransition();
 });
 
-matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", (event) => {
-  if (!event.matches) return;
-  if (pendingRunnerChoice) beginRunnerRoute("narrated");
+reducedMotion.addEventListener("change", function refreshRunnerChoice() {
+  if (!pendingRunnerChoice) return;
+  const dialog = main.querySelector("dialog[open]");
+  if (dialog) {
+    dialog.addEventListener("close", refreshRunnerChoice, { once: true });
+    return;
+  }
+  const config = main.querySelector(".run-config");
+  renderGame();
+  if (config) main.querySelector(".run-config")?.replaceWith(config);
+  focusElement("[data-runner-route]");
 });
 
 soundButton.addEventListener("click", () => {

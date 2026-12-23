@@ -30,6 +30,18 @@ const gallery = (page) =>
 const step = "[data-step]";
 const finish = "[data-finish]";
 
+async function checkPendingChoice(page) {
+  assert.deepEqual(
+    await page.evaluate(() => [
+      window.__house.active,
+      window.__house.runner,
+      sessionStorage.getItem("nindova:house:active:v1"),
+    ]),
+    [null, null, null],
+    "admission and route setup never start or reserve a run",
+  );
+}
+
 async function open({ reduce = false, clock = false, adapters = [] } = {}) {
   const context = await harness.context(
     {
@@ -41,6 +53,7 @@ async function open({ reduce = false, clock = false, adapters = [] } = {}) {
   const { page } = await harness.page(context);
   if (clock) await page.clock.install();
   await page.goto(game);
+  await checkPendingChoice(page);
   await page.click("#enterHouseButton");
   await page.waitForSelector("#runStart");
   return page;
@@ -281,6 +294,23 @@ async function checkClosed(page) {
 }
 
 try {
+  const setup = await open({ reduce: true, clock: true });
+  await setup.clock.fastForward(601000);
+  await checkPendingChoice(setup);
+  assert.equal(await setup.locator("#runStart").count(), 1);
+  await setup.selectOption("#runCourse", "switchback");
+  await setup.emulateMedia({ reducedMotion: "no-preference" });
+  await setup.waitForSelector('[data-runner-route="action"]');
+  await setup.emulateMedia({ reducedMotion: "reduce" });
+  await setup.waitForSelector('[data-read="city"]');
+  await checkPendingChoice(setup);
+  await keyboardStep(setup, '[data-read="city"]');
+  await setup.waitForSelector(step);
+  assert.equal((await state(setup)).pattern, "switchback");
+  await setup.clock.fastForward(600001);
+  await checkClosed(setup);
+  await setup.context().close();
+
   const atlas = await open();
   await atlas.emulateMedia({ forcedColors: "active" });
   await wardrobe(atlas);

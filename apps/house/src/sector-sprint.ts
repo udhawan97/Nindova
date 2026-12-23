@@ -698,7 +698,10 @@ export function assist(s: JourneyState): JourneyState {
       boostedJump: false,
       boost:
         (s.boost === "spring" && b.kind === "jump") ||
-        (s.boost === "pulse" && b.kind === "zombie" && b.armor === 2)
+        (s.boost === "pulse" &&
+          b.kind === "zombie" &&
+          b.armor === 2 &&
+          s.hits < b.armor)
           ? null
           : s.boost,
       jumpQueued: false,

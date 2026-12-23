@@ -20,7 +20,7 @@ function create(initial = null) {
 
 test("the Grand Salon lifecycle owns Pattern Court construction and chapter advance", () => {
   const { lifecycle, persisted } = create();
-  lifecycle.open("pattern-court", false);
+  lifecycle.open("pattern-court");
   const first = lifecycle.view().active;
   assert.equal(first.runId, "run-1");
   assert.equal(lifecycle.hasMeaningfulProgress(), false);
@@ -43,7 +43,7 @@ test("the Grand Salon lifecycle owns Pattern Court construction and chapter adva
 
 test("memory gating and focus policy stay inside the lifecycle", () => {
   const { lifecycle } = create();
-  lifecycle.open("lantern-ledger", false);
+  lifecycle.open("lantern-ledger");
   assert.equal(lifecycle.view().focusSelector, "[data-cover-memory]");
   assert.equal(lifecycle.interact({ type: "answer", choiceIndex: 0 }).kind, "blocked");
   const covered = lifecycle.interact({ type: "memory", covered: true });
@@ -68,9 +68,10 @@ test("restore, runner choice, and runner fail-closed state share one lifecycle",
   lifecycle.restore("continue");
   assert.equal(lifecycle.view().restoreDecisionPending, false);
 
-  lifecycle.open("sector-sprint", false);
+  lifecycle.open("sector-sprint");
   assert.equal(lifecycle.view().pendingRunnerChoice, true);
   assert.equal(lifecycle.view().active, null);
+  assert.equal(lifecycle.hasMeaningfulProgress(), false);
   lifecycle.chooseRunnerRoute();
   lifecycle.syncRunner({ ...initial, gameId: "sector-sprint", chapter: 0, runId: "runner" });
   assert.equal(lifecycle.hasMeaningfulProgress(), true);
@@ -80,7 +81,7 @@ test("restore, runner choice, and runner fail-closed state share one lifecycle",
 
 test("Stack move effects retain the truthful source and destination for presentation", () => {
   const { lifecycle } = create();
-  lifecycle.open("stack-architect", false);
+  lifecycle.open("stack-architect");
 
   const lifted = lifecycle.interact({ type: "peg", pegIndex: 0 });
   assert.equal(lifted.message, "Disc lifted from the first plinth.");

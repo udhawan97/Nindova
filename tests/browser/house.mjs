@@ -234,20 +234,9 @@ async function enterRunnerAction(page) {
   await page.waitForSelector("#runnerCanvas");
 }
 
-async function enterRunnerNarrated(page) {
-  await page.evaluate(() => window.__house.start("sector-sprint"));
-  const routeChoice = page.locator('[data-runner-route="narrated"]');
-  if (await routeChoice.count()) await routeChoice.click();
-  else {
-    const narratedRoute = page.locator("[data-runner-story]");
-    if (await narratedRoute.count()) await narratedRoute.click();
-  }
-  await page.waitForSelector(".runner-story");
-}
-
 async function completeRunnerStory(page) {
-  await enterRunnerNarrated(page);
-  if (await page.locator('[data-read="city"]').count()) await page.click('[data-read="city"]');
+  await page.evaluate(() => window.__house.start("sector-sprint"));
+  await page.click('[data-runner-route="narrated"]');
   await page.click('[data-runner-pause]');
   for (let step = 0; step < 70 && await page.locator("[data-step]").count(); step++) {
     await page.click("[data-step]");
@@ -281,6 +270,22 @@ try {
   await boundaryPage.waitForURL(`http://127.0.0.1:${port}/`);
   assert.equal(await boundaryPage.evaluate(() => localStorage.getItem("nindova:house:adult-audience:v1")), null, "leaving does not acknowledge the adult boundary");
   await boundaryContext.close();
+
+  const blocked = await harness.context({ viewport: { width: 375, height: 812 }, reducedMotion: "reduce" });
+  await blocked.addInitScript(() => {
+    for (const key of ["localStorage", "sessionStorage"]) {
+      Object.defineProperty(window, key, {
+        get() { throw new DOMException("Storage disabled", "SecurityError"); },
+      });
+    }
+  });
+  const { page: privatePage } = await harness.page(blocked);
+  await privatePage.goto(`${harness.origin}/house/`);
+  await privatePage.click("#enterHouseButton");
+  await completeRunnerStory(privatePage);
+  assert.match(await privatePage.locator(".result-boundary").innerText(), /could not be stored/i);
+  assert.equal(await privatePage.locator("[data-retry-completion]").isVisible(), true);
+  await blocked.close();
 
   for (const [hash, heading] of [["#gallery", "galleryTitle"], ["#door/pattern-line", "categoryTitle"]]) {
     const directContext = await harness.context({ viewport: { width: 320, height: 568 } });

@@ -53,6 +53,45 @@ test("completion is copy-on-write and failed writes do not invent a Gallery read
   assert.deepEqual(unavailable.gallery().latestByGame, {});
 });
 
+test("blocked storage getters leave the House playable without claiming a save", () => {
+  const store = State.createHouseStateStore({
+    get galleryStorage() { throw new DOMException("Blocked", "SecurityError"); },
+    get activeStorage() { throw new DOMException("Blocked", "SecurityError"); },
+    activeCodec: Session.HOUSE_ACTIVE_SESSION_CODEC,
+  });
+  assert.equal(store.acknowledgeAudience(), false);
+  assert.deepEqual(store.restoreActive(), { active: null, discardedRunner: false });
+  assert.equal(store.complete("sector-sprint", "unsaved", "2026-12-23T12:00:00.000Z").persisted, false);
+  assert.deepEqual(store.gallery(), State.emptyHouseState());
+  assert.equal(store.clearGallery(), false);
+});
+
+test("sequential Gallery writes respect other tabs' completions and clears", () => {
+  const failures = {};
+  const galleryStorage = memoryStorage({}, failures);
+  const open = () => State.createHouseStateStore({ galleryStorage, activeStorage: memoryStorage(), activeCodec: Session.HOUSE_ACTIVE_SESSION_CODEC });
+  const first = open();
+  const second = open();
+  const when = "2026-12-23T12:00:00.000Z";
+  const run = first.complete("sector-sprint", "run", when).result;
+  const pattern = second.complete("pattern-court", "pattern", when).result;
+  assert.deepEqual(open().gallery().latestByGame, { "sector-sprint": run, "pattern-court": pattern });
+
+  failures.remove = State.HOUSE_LEGACY_STORAGE_KEY;
+  assert.equal(first.clearGallery(), false);
+  assert.deepEqual(open().gallery().latestByGame["pattern-court"], pattern);
+  failures.remove = false;
+  assert.equal(first.clearGallery(), true);
+  const next = second.complete("mirror-forge", "next", when).result;
+  assert.deepEqual(open().gallery().latestByGame, { "mirror-forge": next });
+
+  failures.get = true;
+  assert.equal(first.complete("sector-sprint", "unreadable", when).persisted, false);
+  assert.equal(first.clearGallery(), false);
+  failures.get = false;
+  assert.deepEqual(open().gallery().latestByGame, { "mirror-forge": next });
+});
+
 test("Gallery clearing preserves a canonical snapshot until both exact keys can be removed", () => {
   const result = State.completeEntertainmentGame(State.emptyHouseState(), "pattern-court", "kept", "2026-08-04T10:00:00.000Z").result;
   const gallery = memoryStorage({ [State.HOUSE_STORAGE_KEY]: JSON.stringify({ schemaVersion: 2, latestByGame: { "pattern-court": result } }), [State.HOUSE_LEGACY_STORAGE_KEY]: "legacy" });

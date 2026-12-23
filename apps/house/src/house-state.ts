@@ -87,34 +87,21 @@ function parseHouseState(value: string): HouseReadResult {
     }
     return { state: { schemaVersion: HOUSE_SCHEMA_VERSION, latestByGame }, reason: "restored" };
   } catch {
-    return { state: emptyHouseState(), reason: "unavailable" };
+    return { state: emptyHouseState(), reason: "invalid" };
   }
 }
 
 export function readHouseState(storage: StorageReader): HouseReadResult {
-  let primaryValue: string | null = null;
-  let primaryFailure: HouseReadResult["reason"] | null = null;
   try {
-    primaryValue = storage.getItem(HOUSE_STORAGE_KEY);
-  } catch {
-    primaryFailure = "unavailable";
-  }
-  if (primaryValue !== null) {
-    const primary = parseHouseState(primaryValue);
-    if (primary.reason === "restored") return primary;
-    primaryFailure = primary.reason;
-  }
-  try {
+    const primaryValue = storage.getItem(HOUSE_STORAGE_KEY);
+    const primary = primaryValue === null ? null : parseHouseState(primaryValue);
+    if (primary?.reason === "restored") return primary;
     const legacyValue = storage.getItem(HOUSE_LEGACY_STORAGE_KEY);
-    if (legacyValue !== null) {
-      const legacy = parseHouseState(legacyValue);
-      if (legacy.reason === "restored") return legacy;
-      return { state: emptyHouseState(), reason: primaryFailure === "unavailable" || legacy.reason === "unavailable" ? "unavailable" : "invalid" };
-    }
+    if (legacyValue !== null) return parseHouseState(legacyValue);
+    return primary ?? { state: emptyHouseState(), reason: "empty" };
   } catch {
     return { state: emptyHouseState(), reason: "unavailable" };
   }
-  return { state: emptyHouseState(), reason: primaryFailure ?? "empty" };
 }
 
 export function writeHouseState(storage: StorageWriter, state: HouseState): boolean {
@@ -146,7 +133,21 @@ function cloneHouseState(state: HouseState): HouseState {
 }
 
 export function createHouseStateStore(options: { readonly galleryStorage: StoragePort; readonly activeStorage: StoragePort; readonly activeCodec: ActiveSessionCodec }) {
-  let gallery = readHouseState(options.galleryStorage).state;
+  let gallery = emptyHouseState();
+  // Other tabs can complete or clear games. Never write from a stale or unreadable snapshot.
+  function refreshGallery() {
+    let storage: StoragePort;
+    try {
+      storage = options.galleryStorage;
+    } catch {
+      return;
+    }
+    const latest = readHouseState(storage);
+    if (latest.reason === "unavailable") return;
+    gallery = latest.state;
+    return storage;
+  }
+  refreshGallery();
   return Object.freeze({
     audienceAcknowledged(): boolean {
       try {
@@ -187,16 +188,18 @@ export function createHouseStateStore(options: { readonly galleryStorage: Storag
       }
     },
     complete(gameId: GameId, runId: string, completedAt: string) {
+      const storage = refreshGallery();
       const completed = completeEntertainmentGame(gallery, gameId, runId, completedAt);
-      const persisted = writeHouseState(options.galleryStorage, completed.state);
+      const persisted = !!storage && writeHouseState(storage, completed.state);
       if (persisted) gallery = completed.state;
       return { ...completed, state: cloneHouseState(gallery), persisted };
     },
     clearGallery(): boolean {
-      if (!writeHouseState(options.galleryStorage, gallery)) return false;
+      const storage = refreshGallery();
+      if (!storage || !writeHouseState(storage, gallery)) return false;
       try {
-        options.galleryStorage.removeItem(HOUSE_LEGACY_STORAGE_KEY);
-        options.galleryStorage.removeItem(HOUSE_STORAGE_KEY);
+        storage.removeItem(HOUSE_LEGACY_STORAGE_KEY);
+        storage.removeItem(HOUSE_STORAGE_KEY);
       } catch {
         return false;
       }

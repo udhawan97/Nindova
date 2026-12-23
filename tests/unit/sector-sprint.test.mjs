@@ -500,6 +500,16 @@ test("guard saves one missed movement and never crosses a diamond or defeats a z
   }
 });
 
+test("switching to text keeps a pulse picked up after clearing armour", () => {
+  const start = untilBeat("zombie", "classic", 507);
+  const shots = command(command(start, "fire"), "fire");
+  const cleared = waitFor(shots, (s) => s.hits === 2);
+  const pickup = waitFor(steer(cleared, 0), (s) => s.boost === "pulse");
+  assert.equal(pickup.lastPadAt, 493);
+  assert.equal(assist(pickup).boost, "pulse");
+  assert.equal(waitFor(pickup, (s) => s.index > start.index).boost, "pulse");
+});
+
 test("pulse replaces guard, waits for physical alignment and breaks armour in one shot", () => {
   for (const [pattern, at] of [
     ["classic", 507],
