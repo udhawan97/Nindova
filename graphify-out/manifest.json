@@ -1415,8 +1415,8 @@
     "semantic_hash": ""
   },
   "tests/browser/rooms.mjs": {
-    "mtime": 1798055760.908647,
-    "ast_hash": "188cf6d8df37462b96ae856a0b23f416",
+    "mtime": 1798056619.9407482,
+    "ast_hash": "b05779123359e9c9aee4d3d92d71e164",
     "semantic_hash": ""
   },
   "tests/rooms/rules.mjs": {

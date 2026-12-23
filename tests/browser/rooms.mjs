@@ -75,6 +75,17 @@ try {
   await expect(host.locator("[data-players] li")).toHaveCount(2);
   for (const page of players) await checkSurface(page, "lobby");
 
+  // Fill the room before testing that the bottom row of answers fits on a phone.
+  for (let seat = 3; seat <= 6; seat++) {
+    const player = await visit(invite, 375, 812);
+    await player.locator("#enterRooms").tap();
+    await player.locator("#playerName").fill(`Test guest ${seat}`);
+    await player.locator("[data-join]").tap();
+    await expect(player.locator("[data-code]")).toHaveText(code);
+    players.push(player);
+  }
+  await expect(guest.locator("[data-players] li")).toHaveCount(6);
+
   for (const [id, winner, name] of [["mirror-forge", host, "Aman"], ["lantern-ledger", guest, "Jas"]]) {
     const game = GAMES.find((game) => game.id === id);
     if (winner === guest) {
@@ -84,12 +95,12 @@ try {
     for (const page of players) await page.locator(`[data-phase="lobby"][data-game="${id}"]`).waitFor();
     if (winner === guest) await expect(guest.locator(".last-winner")).toHaveText("Aman won the last round.");
     await expect(host.locator("[data-start]")).toBeDisabled();
-    await guest.locator("[data-ready]").tap();
+    await Promise.all(players.slice(1).map((page) => page.locator("[data-ready]").tap()));
     await host.locator("[data-start]").click();
     for (const page of players) {
       await page.locator('[data-phase="playing"]').waitFor();
       await page.locator('[data-part="1"]').waitFor();
-      await checkSurface(page, id);
+      if (page === host || page === guest) await checkSurface(page, id);
       if (id === "mirror-forge") await expect(page.locator("[data-answer]").last()).toBeInViewport({ ratio: 1 });
     }
     if (winner === host) {
@@ -116,16 +127,16 @@ try {
     for (const page of players) {
       await page.locator('[data-phase="finished"]').waitFor();
       await expect(page.locator("[data-winner]")).toContainText(name);
-      await checkSurface(page, `${id}-finished`);
+      if (page === host || page === guest) await checkSurface(page, `${id}-finished`);
     }
   }
-  for (const page of [guest, host]) {
+  for (const page of players.reverse()) {
     await page.locator("[data-leave]").click();
     await page.locator("#playerName").waitFor();
   }
   assert.deepEqual(harness.requests.filter((url) => new URL(url).origin !== origin), []);
   assert.deepEqual(harness.errors, []);
-  console.log("Rooms passed code and QR entry, reconnect, two games and independent wins on desktop and touch Chromium.");
+  console.log("Rooms passed six players, code and QR entry, reconnect, two games and independent wins on desktop and touch Chromium.");
 } finally {
   await harness.close();
 }

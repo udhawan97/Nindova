@@ -89,7 +89,8 @@
   .room-join { gap: .4rem; }
   .room-panel .quiet-action { padding-inline: .65rem; font-size: .94rem; }
   .room-title-line h1 { margin: 0; }
-  .room-round .seat-list li { padding: .3rem .45rem; font-size: .83rem; }
+  .room-round .seat-list:has(li:nth-child(3)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
+  .room-round .seat-list li { gap: .35rem; padding: .3rem .45rem; font-size: .83rem; }
   .room-round .seat-list span { font-size: .76rem; }
   .room-round :is(.game-chamber-mirror-forge, .game-chamber-lantern-ledger) { min-height: 0; }
   .room-round :is(.prompt-column, .answer-column) { padding: .95rem; }
