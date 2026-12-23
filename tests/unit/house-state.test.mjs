@@ -114,3 +114,20 @@ test("adult-audience acknowledgement is owned by the House state store", () => {
   const unwritable = State.createHouseStateStore({ galleryStorage: memoryStorage({}, { set: true }), activeStorage: memoryStorage(), activeCodec: Session.HOUSE_ACTIVE_SESSION_CODEC });
   assert.equal(unwritable.acknowledgeAudience(), false);
 });
+
+test("all three earlier Chandigarh results survive until a full Diamond Run replaces them", () => {
+  const id = "sector-sprint";
+  const result = State.completeEntertainmentGame(State.emptyHouseState(), id, "current", "2026-12-23T12:00:00.000Z").result;
+  assert.equal(result.gameVersion, "4.0.0");
+  assert.equal(result.completionFacts.finalChapter, "Sukhna Lake");
+  for (const gameVersion of ["1.0.0", "2.0.0", "3.0.0"]) {
+    const previous = { ...result, runId: "legacy", gameVersion, completionFacts: { authoredChapters: 5, finalChapter: "Earlier ending" } };
+    const galleryStorage = memoryStorage({
+      [State.HOUSE_STORAGE_KEY]: JSON.stringify({ schemaVersion: 2, latestByGame: { [id]: previous } }),
+    });
+    const store = State.createHouseStateStore({galleryStorage,activeStorage:memoryStorage(),activeCodec:Session.HOUSE_ACTIVE_SESSION_CODEC});
+    assert.deepEqual(store.gallery().latestByGame[id], previous);
+    store.complete(id, result.runId, result.completedAt);
+    assert.deepEqual(store.gallery().latestByGame, { [id]: result });
+  }
+});

@@ -96,13 +96,16 @@ try {
     animations: "disabled",
   });
   await housePage.evaluate(() => window.__house.start("sector-sprint"));
+  await housePage.selectOption("#runStart", "4");
   await housePage.locator('[data-runner-route="action"]').click();
   await housePage.locator("#runnerCanvas").waitFor({ state: "visible" });
+  await housePage.waitForSelector('#runnerCanvas[data-art="webgl"]');
+  await housePage.keyboard.press("ArrowRight");
   await housePage.waitForFunction(() => {
     const canvas = document.querySelector('#runnerCanvas');
-    return canvas?.dataset.art === 'illustrated' && canvas?.dataset.character === 'atlas';
+    return canvas?.dataset.art === 'webgl' && window.__house.runner?.distance >= 455;
   });
-  await housePage.locator('.journey-shell').screenshot({path:resolve('apps/site/public/media/sector-sprint.png'),animations:'disabled'});
+  await housePage.locator('.run-stage').screenshot({path:resolve('apps/site/public/media/sector-sprint.png'),animations:'disabled'});
   await houseContext.close();
 } finally {
   await browser?.close();

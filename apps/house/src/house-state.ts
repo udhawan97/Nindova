@@ -12,7 +12,7 @@ export type EntertainmentResult = {
   schemaVersion: 1 | typeof HOUSE_SCHEMA_VERSION;
   mode: "entertainment";
   gameId: GameId;
-  gameVersion: "1.0.0" | "2.0.0" | "3.0.0";
+  gameVersion: "1.0.0" | "2.0.0" | "3.0.0" | "4.0.0";
   rulesetVersion: typeof HOUSE_RULESET_VERSION;
   runId: string;
   completedAt: string;
@@ -64,7 +64,7 @@ function isResult(value: unknown): value is EntertainmentResult {
     && (
       result.gameVersion === "1.0.0"
       || (result.gameId === "pattern-court" && result.gameVersion === "2.0.0")
-      || (result.gameId === "sector-sprint" && (result.gameVersion === "2.0.0" || result.gameVersion === "3.0.0"))
+      || (result.gameId === "sector-sprint" && (result.gameVersion === "2.0.0" || result.gameVersion === "3.0.0" || result.gameVersion === "4.0.0"))
     )
     && result.rulesetVersion === HOUSE_RULESET_VERSION
     && typeof result.runId === "string"

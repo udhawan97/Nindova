@@ -58,7 +58,7 @@ try {
     await docsPage.goto(`${prefix}docs/${slug}/`);
     const docsCopy = await docsPage.locator("main").innerText();
     assert.ok(docsCopy.includes(houseCacheName), `${slug} names the built House cache ${houseCacheName}`);
-    assert.match(docsCopy, /full original Chandigarh world and character atlas are (included|precached)/i);
+    assert.match(docsCopy, /the 3D renderer and title artwork are precached/i);
     await docsPage.close();
   }
   const { page: qrPage } = await harness.page(context);
@@ -93,18 +93,18 @@ try {
   const houseRegistration = await housePage.evaluate(async () => {
     const ready = await navigator.serviceWorker.ready;
     const keys = await caches.keys();
-    const cache = await caches.open("nindova-house-v15");
+    const cache = await caches.open("nindova-house-v16");
     return { scope: ready.scope, keys, entries: (await cache.keys()).map((request) => request.url) };
   });
   assert.equal(houseRegistration.scope, houseBase);
-  assert.ok(houseRegistration.keys.includes("nindova-house-v15"));
+  assert.ok(houseRegistration.keys.includes("nindova-house-v16"));
   assert.equal(houseRegistration.keys.includes("nindova-house-v13"), false);
   assert.ok(houseRegistration.entries.length > 0);
   for (const selector of ['.wordmark-logo', 'link[rel="apple-touch-icon"]']) {
     const iconUrl = await housePage.locator(selector).evaluate((element) => element.src || element.href);
     assert.ok(houseRegistration.entries.includes(iconUrl), `${selector} is included in the cold House cache`);
   }
-  assert.ok(houseRegistration.entries.some(url => /chandigarh-world-.*\.webp$/.test(url)), 'the complete Chandigarh artwork is precached for the first offline walk');
+  assert.ok(houseRegistration.entries.some(url => /diamond-run-.*\.webp$/.test(url)), 'the complete Chandigarh artwork is precached for the first offline run');
   assert.ok(houseRegistration.entries.every((url) => url.startsWith(houseBase) && !url.includes("assessment-readiness")));
   assert.equal((await houseContext.request.get(`${houseBase}assessment-readiness.js`)).status(), 404);
   assert.doesNotMatch(await (await houseContext.request.get(`${houseBase}sw.js`)).text(), /assessment-readiness/);
@@ -121,15 +121,21 @@ try {
   await coldHouse.locator('.wordmark-logo').evaluate((image) => image.decode());
   assert.equal(await coldHouse.locator('.wordmark-logo').evaluate((image) => image.naturalWidth > 0), true);
   await coldHouse.evaluate(() => window.__house.start("sector-sprint"));
+  await coldHouse.click("[data-atlas]");
+  await coldHouse.waitForSelector(".city-atlas canvas:visible");
+  await coldHouse.selectOption("[data-atlas-place]", "8");
+  assert.match(await coldHouse.locator("[data-place-fact]").innerText(), /Shivalik/);
+  await coldHouse.keyboard.press("Escape");
   await coldHouse.click('[data-runner-route="action"]');
   await coldHouse.waitForSelector("#runnerCanvas");
-  await coldHouse.waitForFunction(() => document.querySelector('#runnerCanvas')?.dataset.art === 'illustrated');
-  await coldHouse.waitForFunction(() => document.querySelector('#runnerCanvas')?.dataset.character === 'atlas');
-  assert.equal(await coldHouse.locator('#runnerCanvas').isVisible(), true, 'the first offline walk uses the full precached city and character atlas');
-  await coldHouse.click('[data-map]');
-  await coldHouse.click('[data-visit="market"]');
-  await coldHouse.waitForFunction(() => window.__house.runner?.walking);
-  assert.equal(await coldHouse.locator('.journey-dialog').count(), 0);
+  assert.ok(houseRegistration.entries.some(url => /sector-sprint-world-.*\.js$/.test(url)), "the lazy WebGL renderer is cached before first use");
+  await coldHouse.waitForSelector('#runnerCanvas[data-art="webgl"]');
+  await coldHouse.keyboard.press("ArrowRight");
+  await coldHouse.waitForFunction(() => window.__house.runner?.x === 1 && window.__house.runner?.distance > 0);
+  await coldHouse.click("[data-runner-pause]");
+  await coldHouse.click("[data-runner-story]");
+  await coldHouse.waitForSelector("[data-step]");
+  assert.equal(await coldHouse.evaluate(() => window.__house.runner.narrated), true);
 
   assert.ok([...houseRequests, ...coldHouseRequests].every((url) => new URL(url).origin === new URL(houseBase).origin));
   assert.deepEqual(houseErrors, []);

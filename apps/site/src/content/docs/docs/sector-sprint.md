@@ -1,36 +1,54 @@
 ---
-title: "Chandigarh: The Long Way Home"
-description: Carry a paper city from Sector 22 to the Sector 17 plaza through one authored Chandigarh outing.
+title: "Chandigarh: Diamond Run"
+description: Run from the markets of Sector 8 to Sukhna Lake. Learn the controls for City Run, Zombie Run and their text routes.
 ---
 
-**Chandigarh: The Long Way Home** lives behind the House’s **Motion & Route** door. [Start the outing](../../house/#game/sector-sprint) with movement and scarf play, or choose the complete narrated route.
+[Start the outing](../../house/#game/sector-sprint) in the House’s **Motion & Route** room. Choose **City Run** for a sunset run or **Zombie Run** for the same streets after dark with a pulse gun and fictional zombies. Both modes have a text route.
 
-## Sector 22 to Sector 17
+Gurpreet runs forward automatically in 3D. Steer into the open lane and follow the turn cues. Cross each diamond to continue. The big diamond at Sukhna Lake ends the run.
 
-The outing begins on a Sector 22 home verandah. Carry Gurpreet’s folded paper display through five ordered encounters:
+Pick **Classic** or **Switchback** to change the obstacle pattern in either mode. Both are available from the start.
 
-1. Meet Simran beneath the Sector 22 market verandahs and repair the first brass tab.
-2. Choose Meher’s raised-sign route or the shaded street. Both reach the same courtyard.
-3. Read a fictional wind-up toy’s three signals and deflect its cork balls with Gurpreet’s scarf, or ask Iqbal to hold it still.
-4. Align Harjit’s wayfinder so Sector 17 sits at the city-centre heart.
-5. Set the paper city beside the Sector 17 plaza fountain.
+## Explore the route
 
-The route panel identifies three broad Chandigarh facts: Sector 17’s city-centre plaza, the numbered-sector plan, and the role of neighborhood markets and green space. The people, paper-display errand, exact route and courtyard toy are clearly fictional. Distances are compressed; this is not a navigation map.
+Open the route atlas from the start screen to see the nine practice areas on a map drawn to scale using [OpenStreetMap data](https://www.openstreetmap.org/copyright). A separate marker shows where Pinjore’s terraced gardens sit in relation to central Panchkula.
 
-## Action controls
+Choose a district in the atlas and select practice to return to the menu with that district selected. You can also choose it directly in the route menu. Pick a mode when you’re ready to start. Practice leaves the Gallery unchanged.
 
-- **Move:** WASD or arrows. Release to stop. Tap a path to walk there; Escape cancels the route.
-- **Jump:** Space or J, or the Jump button. Your shadow shows the landing point.
-- **Scarf:** Shift or K, or the Scarf button. It dashes on paths and deflects when the courtyard toy’s paper arm flashes.
-- **Talk:** E or Enter near a neighbor, or use the context button.
-- **Route + facts:** Opens the city notes, carried objects and authored stops.
+## Controls
 
-Spring juttis increase jump height, the monsoon scarf extends a dash and the paper-wing pin increases air time. Bumps erase no progress. Each timed or movement action has an assisted choice with the same story result.
+| Action | Keyboard | Touch |
+| --- | --- | --- |
+| Change lanes or take a marked turn | Left or Right arrow, A or D | Swipe sideways or tap a direction |
+| Jump | Space, Up arrow or W | Swipe up or tap Jump |
+| Slide | Down arrow or S | Swipe down or tap Slide |
+| Fire in Zombie Run | F | Tap Fire |
+| Pause | P | Tap Pause |
 
-## Narrated route
+A turn prompt changes what the left and right controls do. If the sign points left, choose left even if you are already in the left lane. For a diamond, line up with its lane and stay there. In Zombie Run, move into the zombie’s lane before firing. An armoured zombie usually takes two hits.
 
-The narrated route keeps the same encounter order, route choice, objects, city facts and ending. It needs no timing, precision, sound, motion or visual interpretation. Reduced motion starts here and can switch an active exploration into narration without losing completed encounters. Pause holds the foreground clock while conversations remain operable.
+## Market power-ups
 
-## A bounded, private afternoon
+Steer into a marked lane to pick up one of these market favourites. You can carry one at a time. Taking another replaces the one you have.
 
-The table closes after ten foreground-active minutes. Pause, a hidden tab, window blur and an exit confirmation suspend time and movement. Reload closes the current journey without claiming completion. Only the completed five-encounter route may replace the latest local Gallery reading. Position, power-ups, signals, choices, carried objects and timing are never stored.
+- **Chole Bhature** gives you a spring boost that keeps you in the air longer on your next jump.
+- **Aloo Paratha** gives you a guard that automatically saves you once if you miss a jump, slide, lane change or turn. You still have to line up with diamonds and clear zombies yourself.
+- **Golgappa** powers up your pulse gun so you can clear one armoured zombie with a single shot. It appears only in Zombie Run.
+
+On the text route, take the offered power-up before choosing the next action, or choose the action straight away to skip the pickup. Either way, you can finish the route.
+
+## The five crossings
+
+1. **Sectors 8 and 9.** Leave the cafés under a canopy of trees, dodge flower carts and rickshaws, and take the turn at the chowk.
+2. **Sectors 10 and 11.** Slide under the gallery banner, steer past the book stalls and turn out of the college market.
+3. **Sector 17.** The street opens onto the pedestrian plaza. Jump the fountain jets and slide beneath the Neelam marquee.
+4. **Capitol Complex.** Follow the curve by the Palace of Assembly. Slip under deep concrete sun screens and weave between the fins on the way to the Open Hand diamond.
+5. **Mohali, Panchkula and Sukhna Lake.** Pass Mohali’s I. S. Bindra Stadium, Pinjore’s terraced gardens and the glasshouses of Panchkula’s Sector 5 Cactus Garden. Follow the promenade beside the boats, with the hills of Himachal on the horizon, and line up with the final diamond.
+
+This fictional course draws on the Gedi / Azaadi Route and Chandigarh’s Brutalist architecture. The 3D streets compress the distances between the three cities, and the buildings are stylised. The obstacles, combat and diamonds belong to the game. Use a navigation map for travel.
+
+## Recovery and text play
+
+If you miss an action, retry that crossing or take an assist. Earlier crossings stay complete. The text route lets you choose the next action without following animation, hearing cues or timing a gesture. It also works without WebGL 2. Switching to reduced motion during the run keeps your progress and the time you have left.
+
+The table closes after ten minutes of active foreground time, including text play and retries. Pause, a hidden tab, loss of window focus and the exit confirmation suspend the clock. Leaving early or reloading closes the run without saving a completion. Both modes share one replaceable local Gallery result. The diamonds advance the route and never become a collection.

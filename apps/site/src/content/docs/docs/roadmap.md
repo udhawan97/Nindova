@@ -6,10 +6,10 @@ description: What exists in the current source and what remains deliberately unc
 ## In the current source
 
 - Nindova House for adults 18 and over, with a spatial Grand Salon and separate Night Room.
-- Five category doors grouping eight games: Pattern Court with Navakankari, Mirror Forge with Aadu Puli Aattam, Stack Architect with Pallanguzhi, Lantern Ledger, and Sector Sprint.
+- Five category doors grouping eight games: Pattern Court with Navakankari, Mirror Forge with Aadu Puli Aattam, Stack Architect with Pallanguzhi, Lantern Ledger, and Chandigarh: Diamond Run.
 - Three sourced classic tactical rule studies with visible documented-scope/source/included/omitted disclosures, pure deterministic rules, and no claim of complete traditional-match coverage.
 - Pattern Court is a five-part construction table with loose inlay pieces, swapping, undo, reset, conflict feedback and optional one-piece assistance. Every Salon table now states its goal and instructions before play.
-- Chandigarh: The Long Way Home is a five-encounter Sector 22 to Sector 17 outing with movement, route choice, a fictional three-signal scarf encounter, separated city facts and a complete narrated equivalent. Its ten-minute foreground boundary and memory-only detailed route state remain intact. No scores, lives, random rewards, persistent collection or sleep claims. The Night Room is unchanged.
+- Chandigarh: Diamond Run connects Sectors 8–11, Sector 17, the Capitol Complex, Mohali, Panchkula and Sukhna Lake on a compressed 3D course. The optional Zombie Run adds fictional combat. Both modes offer Classic and Switchback patterns, district practice and a complete text route. Runs close after ten foreground minutes.
 - Versioned `mode: "entertainment"` completion provenance, one replaceable local result per game, strict active-state recovery, and a visible Gallery clear action.
 - Independently scoped House and Night PWAs with cold-offline and base-path browser evidence.
 

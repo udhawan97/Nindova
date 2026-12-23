@@ -2,6 +2,7 @@ import "@fontsource-variable/newsreader";
 import "@fontsource-variable/geist";
 import "../../../tokens.css";
 import "./house.css";
+import "./diamond-run.css";
 import { courtyardArt, doorArt } from "./house-art";
 import {
   createHouseStateStore,
@@ -34,6 +35,8 @@ import {
 } from "./classic-studies";
 import {
   createSectorSprintTable,
+  renderRunnerPrelude,
+  type RouteChoice,
   type SectorSprintRunnerSnapshot,
   type SectorSprintTerminal,
   type SectorSprintTone,
@@ -230,17 +233,17 @@ function startGame(gameId: GameId, options: ViewOptions = {}) {
   if (game.kind === "runner") {
     if (opened.runnerRoute) {
       sectorTable.start(opened.runnerRoute, crypto.randomUUID());
-      navigation.settle({ focusSelector: "[data-encounter-choice]" });
+      navigation.settle({ focusSelector: sectorTable.view().focusSelector });
     }
     return;
   }
 }
 
-function beginRunnerRoute(routeChoice: "action" | "narrated") {
+function beginRunnerRoute(routeChoice: RouteChoice) {
   if (!pendingRunnerChoice && active) return;
   tableLifecycle.chooseRunnerRoute();
   sectorTable.start(routeChoice, crypto.randomUUID());
-  navigation.settle({ focusSelector: routeChoice === "action" ? "#runnerCanvas" : "[data-encounter-choice]" });
+  navigation.settle({ focusSelector: sectorTable.view().focusSelector });
 }
 
 function escape(value: string): string {
@@ -418,7 +421,7 @@ function renderGallery() {
         ${entries.map(({ game, result }) => `
           <article>
             <span class="game-number">${game.number}</span>
-            <div><h2>${escape(game.title)}</h2><p>${result ? `${result.completionFacts.authoredChapters} authored ${game.kind === "runner" ? "Acts" : game.kind === "classic" ? "studies" : "chapters"} completed · ${escape(result.completionFacts.finalChapter)}` : "No completed reading is kept."}</p></div>
+            <div><h2>${escape(game.title)}</h2><p>${result ? `${result.completionFacts.authoredChapters} authored ${game.kind === "runner" ? "Acts" : game.kind === "classic" ? "studies" : "chapters"} completed · ${escape(result.completionFacts.finalChapter)}${game.kind === "runner" && result.gameVersion !== "4.0.0" ? ` · Earlier Chandigarh edition ${escape(result.gameVersion)}` : ""}` : "No completed reading is kept."}</p></div>
             <button type="button" data-game="${game.id}">${result ? "Visit again" : "Open table"}</button>
           </article>
         `).join("")}
@@ -444,12 +447,12 @@ function renderGame() {
         <button class="back-link" type="button" data-history-back="category"><span aria-hidden="true">←</span> ${escape(getDoorCategory(game.categoryId).title)}</button>
         <div class="chapter-mark" ${game.kind === "runner" ? 'hidden' : ''}><span>${pendingRunnerChoice ? "Before Act I" : `${authoredUnit} ${chapter + 1}`}</span><i aria-hidden="true"></i><span>${pendingRunnerChoice ? "Route choice" : "of 5"}</span></div>
       </header>
-      <div class="game-title-block ${game.kind === "runner" ? "game-title-block-runner" : ""}">
+      <div class="game-title-block ${game.kind === "runner" ? "sr-only" : ""}">
         <p class="kicker">Table ${game.number} · ${escape(chapterTitle ?? authoredUnit)}</p>
         <h1 id="gameTitle" tabindex="-1">${escape(game.title)}</h1>
         <p>${escape(game.description)}</p>
       </div>
-      ${pendingRunnerChoice || restoreDecisionPending ? "" : renderTableGuide(game)}
+      ${game.kind === "runner" || restoreDecisionPending ? "" : renderTableGuide(game)}
       <div class="game-chamber game-chamber-${game.id}">
         ${pendingRunnerChoice
           ? renderRunnerPrelude()
@@ -465,7 +468,7 @@ function renderGame() {
                   ? renderClassicStudy(game)
                   : renderChoice(game)}
       </div>
-      <p id="gameStatus" class="game-status" role="status" aria-live="polite">${escape(displayedStatus)}</p>
+      <p id="gameStatus" class="${game.kind === "runner" ? "sr-only" : "game-status"}" role="status" aria-live="polite">${escape(displayedStatus)}</p>
     </section>
   `;
   if (game.kind === "runner" && active && !restoreDecisionPending) sectorTable.afterRender();
@@ -500,10 +503,6 @@ function renderRestoreGate(game: GameDefinition): string {
   `;
 }
 
-function renderRunnerPrelude(): string {
-  const game = getGame("sector-sprint");
-  return `<section class="table-gate journey-prelude" aria-labelledby="runnerPreludeTitle"><div class="journey-prelude-art" aria-hidden="true"></div><p class="kicker">A Chandigarh outing · Sector 22 to Sector 17</p><h2 id="runnerPreludeTitle">The long way home.</h2><p>Repair Gurpreet's paper display, choose your path through the sector, read the courtyard toy's signals, align the city wayfinder, and carry the story into the plaza.</p>${renderTableGuide(game)}<div class="route-choices"><button class="route-choice route-choice-action" type="button" data-runner-route="action"><span>Action route</span><strong>Cross the city</strong><small>Move · jump · scarf · choose</small></button><button class="route-choice" type="button" data-runner-route="narrated"><span>Text-led route</span><strong>Read the route</strong><small>The same encounters and choices without movement</small></button></div><p class="gate-note">Real place facts and invented adventure mechanics are labelled separately. This is a compressed orientation, not navigation. The outing closes after ten foreground minutes; pause whenever you need.</p></section>`;
-}
 
 function renderChoice(game: ChoiceGameDefinition | MemoryGameDefinition): string {
   if (!active) return "";
@@ -793,11 +792,11 @@ function finishCompletedGame(gameId: GameId, runId: string, completedAt = new Da
   pendingCompletion = completed.persisted ? null : { gameId, runId, completedAt };
   tableLifecycle.clear();
   main.innerHTML = `
-    <section class="curtain-call" aria-labelledby="curtainTitle">
-      <p class="kicker">The curtain call</p>
+    <section class="curtain-call ${game.kind === "runner" ? "run-ending" : ""}" aria-labelledby="curtainTitle">
+      <p class="kicker">${game.kind === "runner" ? "Sukhna Lake · Chandigarh" : "The curtain call"}</p>
       <div class="curtain-ornament" aria-hidden="true"><span></span><i></i><span></span></div>
       <h1 id="curtainTitle">${escape(game.title)}<br><em>is complete.</em></h1>
-      <p>You completed all five authored ${authoredUnit}, ending with ${escape(completed.result.completionFacts.finalChapter)}.</p>
+      <p>${game.kind === "runner" ? "The crown catches the light. Across the water, every boat shines back." : `You completed all five authored ${authoredUnit}, ending with ${escape(completed.result.completionFacts.finalChapter)}.`}</p>
       ${completed.persisted
         ? `<p class="result-boundary" role="status">Entertainment result · ruleset ${escape(completed.result.rulesetVersion)} · stored only on this device</p>`
         : `<p class="result-boundary result-boundary-warning" role="status">Completion is safe on this screen, but it could not be stored in the Gallery.</p>`}
@@ -821,10 +820,10 @@ function renderRunnerBoundary() {
   celebration.hidden = true;
   main.innerHTML = `
     <section class="curtain-call" aria-labelledby="curtainTitle">
-      <p class="kicker">The afternoon closes</p>
+      <p class="kicker">Chandigarh · Diamond Run</p>
       <div class="curtain-ornament" aria-hidden="true"><span></span><i></i><span></span></div>
-      <h1 id="curtainTitle">The Long Way Home<br><em>has closed.</em></h1>
-      <p>The afternoon has come to a close. The rest of the city can wait. No completed journey was added to the Gallery.</p>
+      <h1 id="curtainTitle">Diamond Run<br><em>has closed.</em></h1>
+      <p>The route has closed. The rest of the city can wait. No completed journey was added to the Gallery.</p>
       <p class="result-boundary">Entertainment boundary · private by design · nothing added to the Gallery</p>
       <div class="curtain-actions">
         <button class="primary-action" type="button" data-route="home">Return to the Grand Salon</button>
@@ -943,6 +942,11 @@ function playToneSequence(notes: readonly number[], type: OscillatorType, volume
 function playSectorTone(tone: SectorSprintTone, actIndex: number, complication?: string | null) {
   if (tone === "pickup") playToneSequence([294, 392, 523, 698], "sine", 0.034, 0.045);
   else if (tone === "transform") playToneSequence([196, 392, 523, 659], "sine", 0.036, 0.04);
+  else if (tone === "pluck") {
+    const pitch = (complication === "zombie" ? [220, 196, 247, 165, 147] : [294, 330, 392, 440, 523])[actIndex];
+    playToneSequence([pitch, pitch * 1.5], "sine", .011, .084);
+  }
+  else if (tone === "shot") playToneSequence([490, 212, 96], "triangle", 0.04, 0.022);
   else if (tone === "impact") playToneSequence([110, 147, 98], "sawtooth", 0.025, 0.028);
   else if (tone === "complication") playToneSequence(complication === "sabzi-load" ? [196, 174, 147] : [330, 294, 247], "triangle", 0.024, 0.06);
   else if (tone === "release") playToneSequence([220, 330, 440], "sine", 0.022, 0.05);
@@ -1010,7 +1014,7 @@ document.addEventListener("click", (event) => {
   }
   const runnerRoute = target.closest<HTMLElement>("[data-runner-route]");
   if (runnerRoute) {
-    beginRunnerRoute(runnerRoute.dataset.runnerRoute as "action" | "narrated");
+    beginRunnerRoute(runnerRoute.dataset.runnerRoute as RouteChoice);
     return;
   }
   const answerButton = target.closest<HTMLElement>("[data-answer]");
@@ -1101,6 +1105,7 @@ matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", (event
 soundButton.addEventListener("click", () => {
   soundOn = !soundOn;
   if (!soundOn) closeHouseAudio();
+  if (soundOn && active?.gameId === "sector-sprint") resumeHouseAudioFromGesture();
   soundButton.ariaPressed = String(soundOn);
   soundButton.textContent = soundOn ? "Sound on" : "Sound off";
 });

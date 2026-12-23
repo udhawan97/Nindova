@@ -30,7 +30,7 @@ The nine 48×48 silhouettes cover belan, chakla, tawa, chimta, katori, tiffin, m
 
 ## Grand Salon table materials
 
-The eight Salon games share the Shahi Raat palette but not one generic board treatment. Pattern Court uses geometric inlay; Mirror Forge uses smoked glass and brass; Navakankari and Aadu Puli Aattam sit on carved line boards; Pallanguzhi uses recessed wooden pits; Lantern Ledger uses a velvet procession; Stack Architect uses rosewood plinths; and Sector Sprint uses a painted Chandigarh playground with directional character animation, jump courses and traversal power-ups. These surfaces are decorative presentations of deterministic state. Text, native controls, focus order, nonvisual descriptions, and outcomes remain authoritative.
+The eight Salon games share the Shahi Raat palette but not one generic board treatment. Pattern Court uses geometric inlay; Mirror Forge uses smoked glass and brass; Navakankari and Aadu Puli Aattam sit on carved line boards; Pallanguzhi uses recessed wooden pits; Lantern Ledger uses a velvet procession; Stack Architect uses rosewood plinths; and Diamond Run moves from tree-lined streets into Chandigarh’s Brutalist architecture. Deep concrete fins cast bands of shade across the route. The lake opens a view of the hills. These surfaces are decorative presentations of deterministic state. Text, native controls, focus order, nonvisual descriptions, and outcomes remain authoritative.
 
 ## Motion and provenance
 

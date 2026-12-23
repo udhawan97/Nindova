@@ -46,17 +46,17 @@ Every table has five fixed chapters, studies, or Acts and a designed curtain cal
 | Turn & Trap | Mirror Forge · Aadu Puli Aattam | Bearing changes and one documented goat-and-tiger passage |
 | Count & Carry | Stack Architect · Pallanguzhi | Three-plinth law and one-turn sowing studies |
 | Memory & Sequence | Lantern Ledger | One fixed procession of light |
-| Motion & Route | Chandigarh: The Long Way Home | A staged Sector 22 to Sector 17 outing with movement, route choice, a scarf encounter and a narrated equivalent |
+| Motion & Route | Chandigarh: Diamond Run | A five-part 3D route through Chandigarh, Mohali and Panchkula, with City Run, opt-in Zombie Run and text play for both |
 
 The three classic additions are explicitly labeled authored tactical rule studies. Each names its source and documented scope and discloses the full-match rules it omits; Nindova does not present them as definitive or complete traditional matches.
 
 The current source gives each table its own physical stage without making decoration part of the rules: geometric inlay for Pattern Court, smoked glass and brass for Mirror Forge, carved line and pit boards for the three classic studies, a velvet lantern procession, and a rosewood tower table. Every required action remains a native control with the same text and nonvisual state.
 
-Chandigarh: The Long Way Home is a staged outing from a Sector 22 verandah to the Sector 17 pedestrian plaza. Repair a paper display, choose a route through the sector, read and deflect a fictional courtyard toy with Gurpreet’s scarf, align a wayfinder, and finish beside the plaza fountain. The map separates short Chandigarh facts from invented people and mechanics, while guided actions and the complete narrated route preserve the same order and outcome without timing or precision.
+**Chandigarh: Diamond Run** starts on the tree-lined Gedi / Azaadi Route through Sectors 8–11. Jump the fountain jets in Sector 17, turn beside the Palace of Assembly and weave through Brutalist concrete screens. A stadium stretch in Mohali and terraced gardens in Panchkula lead to a final diamond on the Sukhna Lake promenade. The game compresses real places into a fictional course.
 
-The original painted world, directional character animation, moving obstacles, spring pads and water accents stay local and work offline. This is a fictional, compressed Chandigarh, grounded in [official setting research](./docs/research/chandigarh-homecoming.md). The bag and power-ups are temporary. No score, lives, random rewards, persistent collection or third-party runtime service. Early homecoming and the ten-minute foreground boundary never claim an unfinished completion.
+**City Run** follows the route at sunset. **Zombie Run** adds fictional zombies and a pulse gun after dark. Both offer Classic and Switchback patterns, assisted crossings and a text route. Practice any district without changing the Gallery. A run closes after ten foreground minutes. See the [controls and route guide](./apps/site/src/content/docs/docs/sector-sprint.md) and [design decision](./docs/adr/0023-chandigarh-diamond-run.md). Diamond Run is part of the current source build. The v0.7.0 archive retains its original outing.
 
-![Chandigarh: The Long Way Home with original city scenery and movement controls](./apps/site/public/media/sector-sprint.png)
+![Gurpreet on the 3D Chandigarh course in Diamond Run](./apps/site/public/media/sector-sprint.png)
 
 The Salon has no score, streak, randomized reward, social comparison, or assessment output. Its Gallery may keep only the latest completion fact for each game, and the whole Gallery can be cleared from the interface.
 
@@ -87,7 +87,7 @@ The Two-Loop Law governs the Night Room: satisfaction belongs inside one bounded
 - House and Night Room use separate local-storage namespaces, manifests, workers, and offline caches.
 - The House stores a local adult-audience acknowledgement and at most one replaceable entertainment result per game.
 - The Night Room stores only the latest completion facts needed for Dawn, safe legacy migration data when present, and an optional local “Same time tomorrow?” intention.
-- Active play stays in same-tab session storage. Sector Sprint timing, failures, input, and coordinates are never persisted.
+- Active play stays in same-tab session storage. Diamond Run timing, failures, input, and coordinates are never persisted.
 - Dawn images and loops remain local blobs unless explicitly saved or shared.
 - A static hosting provider may retain ordinary access logs outside Nindova's control.
 
@@ -123,11 +123,11 @@ npm run build
 npm run preview
 ```
 
-Open `http://127.0.0.1:4173/house/`, `/play/`, or `/docs/`. The build also produces the standalone `dist/nindova.html`. Focused development commands are `npm run dev:house`, `npm run dev:session`, and `npm run dev:site`.
+Open `http://127.0.0.1:4173/house/`, `/play/`, or `/docs/`. For Diamond Run, open [the local House game](http://127.0.0.1:4173/house/#game/sector-sprint). The standalone `dist/nindova.html` contains only the Night Room. Focused development commands are `npm run dev:house`, `npm run dev:session`, and `npm run dev:site`.
 
 ## Evidence and limits
 
-The release gate covers deterministic unit rules, all eight rendered House completions, Action and Narrated Sector Sprint routes, keyboard and nonvisual paths, phone and desktop layouts, 200% zoom, reduced motion, same-origin request capture, independently tested House and Night PWA caches, cold-offline entry, and standalone independence.
+The release gate covers deterministic unit rules, all eight rendered House completions, 3D and text routes in Diamond Run, keyboard and nonvisual paths, phone and desktop layouts, 200% zoom, reduced motion, same-origin request capture, independently tested House and Night PWA caches, cold-offline entry, and standalone independence.
 
 Automation does not establish human enjoyment, representative perceived difficulty, calmness, sleep or memory benefit, cultural authenticity, or real-device assistive-technology acceptance. Installed Safari and broader Android PWA proof, VoiceOver and TalkBack acceptance, human Punjabi cultural review, and physical-device QR scanning remain open.
 
@@ -136,7 +136,7 @@ Nindova House is entertainment, not a cognitive assessment. The Night Room is no
 <details>
 <summary><strong>Contributor map and release gates</strong></summary>
 
-- `apps/house/` — the House shell, navigation transaction, Salon lifecycle, game catalog, Sector Sprint table, state, manifest, and worker.
+- `apps/house/` — the House shell, navigation transaction, Salon lifecycle, game catalog, Diamond Run table, state, manifest, and worker.
 - `apps/session/` — the Rasoi legality kernel, Night/Dawn state, standalone composition inputs, manifest, and worker.
 - `apps/site/` — the Astro landing page and Starlight documentation.
 - `docs/` — plans, ADRs, evidence ledgers, research, brand provenance, and release records.
@@ -152,7 +152,7 @@ npm run test:wall-clock
 
 After explicit release authorization, pushing a `v*` tag triggers `.github/workflows/release.yml`. The workflow requires a matching package version, release notes, and a commit already on `main`; it verifies the source and publishes the standalone HTML, root-hosted web archive, and checksums. Run the complete local browser gate and refresh Graphify before tagging, then freshly download and verify the published artifacts.
 
-Read [CONTEXT.md](./CONTEXT.md), [ADR 0013](./docs/adr/0013-add-the-adult-nindova-house.md), [ADR 0015](./docs/adr/0015-add-the-bounded-sector-sprint.md), [ADR 0019](./docs/adr/0019-group-the-grand-salon-and-add-classic-rule-studies.md), [ADR 0020](./docs/adr/0020-deepen-house-boundaries-and-browser-evidence.md), and the [Night Room product contract](./apps/site/src/content/docs/docs/product-contract.md) before changing a boundary.
+Read [CONTEXT.md](./CONTEXT.md), [ADR 0013](./docs/adr/0013-add-the-adult-nindova-house.md), [ADR 0015](./docs/adr/0015-add-the-bounded-sector-sprint.md), [ADR 0019](./docs/adr/0019-group-the-grand-salon-and-add-classic-rule-studies.md), [ADR 0020](./docs/adr/0020-deepen-house-boundaries-and-browser-evidence.md), [ADR 0023](./docs/adr/0023-chandigarh-diamond-run.md), and the [Night Room product contract](./apps/site/src/content/docs/docs/product-contract.md) before changing a boundary.
 
 </details>
 

@@ -1,6 +1,6 @@
 ---
 title: Architecture
-description: Deep browser-first boundaries for House navigation, Salon lifecycle, Sector Sprint, evidence, Rasoi legality, Night state, PWAs, and Dawn.
+description: Deep browser-first boundaries for House navigation, Salon lifecycle, Diamond Run, evidence, Rasoi legality, Night state, PWAs, and Dawn.
 ---
 
 ## Workspace
@@ -16,7 +16,7 @@ description: Deep browser-first boundaries for House navigation, Salon lifecycle
 
 `house-navigation.ts` commits one complete destination transaction: hash parsing/writing, History depth, unfinished-table consent, cancelled destinations, game teardown, scroll restoration, and focus return. `salon-table-lifecycle.ts` owns table opening, restore, meaningful-progress policy, kind-specific interaction, chapter advance, focus policy, runner synchronization, and active-table persistence. The shell renders House markup but does not mutate chapter, memory, plinth, resolution, or route-protocol state.
 
-`house-state.ts` remains the only owner of Gallery and active-table browser storage, including v1→v2 fallback, copy-on-write completion, failed-write behavior, compact active records, fail-closed runner reload, and exact clearing. `sector-sprint.ts` owns the pure navigation mesh, movement, jump/dash physics, power-ups and authored encounters. `sector-sprint-world.ts` owns Canvas rendering. `sector-sprint-table.ts` owns the ten-minute foreground arbiter, cancellation, pause/hide/blur/exit suspension, narrated parity, sound, teardown guards and exactly-once terminal outcome. The House still consumes only `start`, `view`, `afterRender`, `setExitSuspended`, and `close`.
+`house-state.ts` remains the only owner of Gallery and active-table browser storage, including v1→v2 fallback, copy-on-write completion, failed-write behavior, compact active records, fail-closed runner reload, and exact clearing. `sector-sprint.ts` defines the course, movement, pulse-gun hits, retries and assisted crossings for both Diamond Run modes. `sector-sprint-world.ts` renders the course with Three.js and WebGL 2. `chandigarh.ts` builds streets and landmarks. `runner-models.ts` builds and animates the characters. `sector-sprint-table.ts` owns the ten-minute foreground arbiter, cancellation, pause/hide/blur/exit suspension, narrated parity, sound, teardown guards and exactly-once terminal outcome. The House still consumes only `start`, `view`, `afterRender`, `setExitSuspended`, and `close`.
 
 `house.ts` composes those modules into presentation, sound, celebration, and completion. A safety-boundary exit or runner document reload cannot create completion provenance. Every actual completion is permanently labeled `mode: "entertainment"`; no assessment scoring or population comparison is present.
 
@@ -46,6 +46,6 @@ The standalone Night HTML and installable Night PWA remain separate journeys. Ho
 
 ## Distribution boundary
 
-The `/house/` and `/play/` builds register separately scoped versioned workers. The House `nindova-house-v15` cache precaches its core hashed static graph; the full original Chandigarh world and character atlas are precached for the first offline walk. The Night standalone removes its manifest and worker registration during composition. None requires an account or third-party runtime service. A build-time QR generator still encodes the canonical direct `/play/` route and adds no runtime request.
+The `/house/` and `/play/` builds register separately scoped versioned workers. The House worker stores its hashed static files in `nindova-house-v16`. The 3D renderer and title artwork are precached for offline play. The Night standalone removes its manifest and worker registration during composition. None requires an account or third-party runtime service. A build-time QR generator still encodes the canonical direct `/play/` route and adds no runtime request.
 
 The deferred iOS Wall is a separate native boundary and is not implemented by the browser dismissal surface.

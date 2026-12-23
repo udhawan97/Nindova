@@ -14,9 +14,11 @@ _Avoid_: casino, arcade, assessment platform
 The entertainment room containing eight authored games, organized behind five category doors, with five chapters, studies, or encounters each. Progress is local to the current chosen game and never becomes a population comparison, intelligence claim, streak, randomized reward, or endless attention loop.
 _Avoid_: test center, leaderboard, daily challenge
 
-**Chandigarh: The Long Way Home**
+**Chandigarh: Diamond Run**
 
-An original five-encounter outing from a Sector 22 home and market to the Sector 17 pedestrian plaza. The stable internal route remains `sector-sprint`. Walk, jump, choose a street, repair a fictional paper display, read and deflect a fictional courtyard toy's three signals, align the city wayfinder, and carry the story into the plaza. Arrow/WASD movement stops on release; tap-to-walk is explicit. The complete narrated route preserves the same encounters, objects, choices, place facts and ending without precision, motion, sound or visual interpretation. Real Chandigarh notes remain separate from the fictional people, errand, toy and compressed adventure scene. Ten foreground minutes close an unfinished table without claiming completion; pause, hide, blur and exit suspend it, reduced-motion switching preserves progress and elapsed budget, and reload fails closed. The latest completed five-encounter provenance is the only retained result. See ADR 0022, which supersedes ADR 0021 for this route.
+A single five-part House game with two modes, City Run and the opt-in Zombie Run. The internal route remains `sector-sprint`. Run through the tree-lined Gedi / Azaadi Route in Sectors 8–11, Sector 17’s plaza and the Brutalist Capitol Complex. Detour through Mohali and Panchkula before reaching Sukhna Lake. This is a compressed fictional course. Lane changes, turns, jumps and slides lead to five diamond gates. Only Zombie Run adds pulse-gun combat against fictional zombies. Each diamond advances the route without creating an inventory or a reward.
+
+The text route supports both modes without reflex timing, motion, sight or sound. Switching to reduced motion retains progress and the remaining budget. Ten foreground minutes close an unfinished table. Pause, hidden tabs, blur and exit confirmation suspend that clock. Reload discards an unfinished run. Both modes offer Classic and Switchback patterns from the start. A full run in either mode can replace the single latest completion in the Gallery. District practice never changes it. See [ADR 0023](./docs/adr/0023-chandigarh-diamond-run.md), which supersedes ADR 0022 for this game.
 _Avoid_: endless runner, score attack, lives, health, franchise clone, sleep inducer
 
 **Gallery**

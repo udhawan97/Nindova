@@ -247,14 +247,12 @@ async function enterRunnerNarrated(page) {
 
 async function completeRunnerStory(page) {
   await enterRunnerNarrated(page);
-  await page.click('[data-encounter-choice="0"]');
-  await page.click('[data-dialog-close]');
+  if (await page.locator('[data-read="city"]').count()) await page.click('[data-read="city"]');
   await page.click('[data-runner-pause]');
-  for (const id of ['market','roses','craft','lake','home']) {
-    await page.click(`[data-visit="${id}"]`);
-    await page.click('[data-encounter-choice="0"]');
-    await page.click('[data-dialog-close]');
+  for (let step = 0; step < 70 && await page.locator("[data-step]").count(); step++) {
+    await page.click("[data-step]");
   }
+  await page.click("[data-finish]");
   await page.waitForSelector('.curtain-call');
 }
 
@@ -793,7 +791,7 @@ try {
   await desktopStack.page.screenshot({ path: resolve(output, "stack-architect-1440x900.png"), fullPage: true, animations: "disabled" });
   await desktopStack.context.close();
 
-  // Exploration, suspension, boundary and movement acceptance live in sector-sprint-feel.mjs.
+  // Action and suspension checks live in sector-sprint-feel.mjs and diamond-access.mjs.
 
   const keyboard = await openHouse({ width: 768, height: 1024 }, { reducedMotion: "reduce" });
   await keyboard.page.evaluate(() => document.querySelector("#houseMain")?.focus());
@@ -857,7 +855,7 @@ try {
   assert.equal(await catalog.page.evaluate(() => window.__house.memory.latestByGame["stack-architect"]?.completionFacts.authoredChapters), 5);
   await catalog.page.click('[data-route="home"]');
   await completeRunnerStory(catalog.page);
-  assert.equal(await catalog.page.evaluate(() => window.__house.memory.latestByGame["sector-sprint"]?.completionFacts.finalChapter), "Paper in the plaza");
+  assert.equal(await catalog.page.evaluate(() => window.__house.memory.latestByGame["sector-sprint"]?.completionFacts.finalChapter), "Sukhna Lake");
   await catalog.page.click('[data-route="gallery"]');
   assert.equal(await catalog.page.locator(".gallery-ledger article").filter({ hasText: "authored chapters completed" }).count(), 4);
   assert.equal(await catalog.page.locator(".gallery-ledger article").filter({ hasText: "authored studies completed" }).count(), 3);

@@ -5,7 +5,7 @@ description: Native Salon and Night controls, text labels, focus-preserving keyb
 
 Grand Salon and Rasoi Pairs use native HTML controls for every required action. One navigation transaction restores logical focus after destination changes, browser Back/Forward, and cancelled or confirmed unfinished-table exits. The Salon lifecycle supplies the appropriate control after a classic-study move, answer, Lantern cover, Stack move, restore, and chapter transition. Navakankari and Aadu boards expose complete screen-reader position and line-relationship descriptions plus lettered 44px destination buttons; Pallanguzhi exposes both rows' seed counts, sowing order, each authored outcome, and lettered 44px starting pits. Stack plinths announce the ordered discs and current top disc; visible geometry is not the only state source.
 
-Chandigarh: The Long Way Home has explicit walking, jump, scarf, interaction, pause, route/facts and narrated-route controls. Movement stops on release and clears on cancellation, blur, hiding or exit confirmation. The narrated route preserves the encounter order, choices, facts and ending without precision, motion, sound or visual interpretation; guided choices bypass each timed action. Reduced motion begins in narration and switches an active exploration to narration. Pause holds the foreground clock while conversations remain operable. Unfinished boundary closure or reload records no completion. Native VoiceOver and physical-device acceptance remain separate from automated semantic and layout checks.
+[Chandigarh: Diamond Run](../sector-sprint/) offers keyboard, swipe and button controls. The text route lets you choose each maneuver, including firing in Zombie Run, without judging distance, reacting to sound or following motion. Turning on reduced motion during a run keeps your place and switches to text. The ten-minute foreground limit applies to text play too. Pause the game to stop the clock.
 
 The Salon's visual Pattern and Mirror tasks are entertainment, not equivalent cognitive measurements. Text alternatives preserve operation and state, but no claim is made that an altered presentation measures the same construct.
 
@@ -24,6 +24,6 @@ Audio is off by default and optional. The brass bloom and board-to-dabba transit
 
 ## Alternate presentation
 
-The House and Night surfaces are browser-verified at 320×568, 375×812, 414×896, 768×1024, and 1440×900. Coverage includes House keyboard game paths and dialog focus restoration, Sector Sprint touch-sized controls plus complete Action and Narrated routes, Night keyboard pairing, 200% page scale, reduced motion, target size, visible focus, and horizontal overflow.
+The browser checks cover House keyboard play and dialog focus restoration, Diamond Run controls and text play, Night keyboard pairing, zoom, reduced motion, target size, visible focus and horizontal overflow. See [Testing](../testing/) for the scope of each check.
 
 Real-device VoiceOver and TalkBack acceptance remains an untested release limitation. Automated semantic checks are not a substitute for that human proof.

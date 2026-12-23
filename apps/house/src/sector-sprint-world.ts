@@ -1,550 +1,571 @@
-import characterFrames from "./assets/gurpreet-frames.json";
+import { dish } from "./street-food.js";
+import * as T from "three";
+import { buildCity, locate, obstacle, palette, road } from "./chandigarh.js";
+import { detour } from "./tricity.js";
+import { streetLife } from "./street-life.js";
+import { figure } from "./runner-models.js";
 import {
-  PLACES,
-  POWERUPS,
-  COURSE_MARKS,
-  PLAY_OBSTACLES,
-  WORLD_WIDTH,
-  WORLD_HEIGHT,
+  GATES,
+  type Pattern,
+  course,
+  pads,
+  currentBeat,
+  height,
+  LANE_WIDTH,
   type JourneyState,
-  type Point,
-  canMeet,
+  type Mode,
 } from "./sector-sprint.js";
-export type Camera = { x: number; y: number; width: number; height: number };
-export function cameraFor(
-  state: Point,
-  width: number,
-  height: number,
-  previous?: Camera,
-  reduced = false,
-): Camera {
-  const ratio = width / height;
-  const h = Math.min(ratio < 1 ? 570 : 580, WORLD_WIDTH / ratio);
-  const w = h * ratio;
-  const x = Math.max(0, Math.min(WORLD_WIDTH - w, state.x - w / 2));
-  const y = Math.max(0, Math.min(WORLD_HEIGHT - h, state.y - h * 0.58));
-  return {
-    x: previous && !reduced ? previous.x + (x - previous.x) * 0.12 : x,
-    y: previous && !reduced ? previous.y + (y - previous.y) * 0.12 : y,
-    width: w,
-    height: h,
-  };
-}
-function ellipse(
-  c: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  rx: number,
-  ry: number,
-  color: string,
-) {
-  c.fillStyle = color;
-  c.beginPath();
-  c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-  c.fill();
-}
-/** Small articulated figures: each foot is grounded, with limb cycles only while walking. */
-function person(
-  c: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  color: string,
-  stride: number,
-  facing: Point,
-  walking = false,
-  lead = false,
-  mother = false,
-) {
-  const swing = walking ? Math.sin(stride) * 4 : 0;
-  const bob = walking ? Math.abs(Math.sin(stride)) * 0.7 : 0;
-  c.save();
-  c.translate(x, y);
-  ellipse(c, 4, 1, lead ? 13 : 10, 4, "#28362d55");
-  c.lineCap = "round";
-  c.lineWidth = 4.6;
-  c.strokeStyle = mother ? "#6e3040" : "#e3cfa3";
-  for (const sign of [-1, 1]) {
-    c.beginPath();
-    c.moveTo(sign * 3, -11);
-    c.lineTo(sign * 4, sign * swing - 3);
-    c.stroke();
-    ellipse(c, sign * 4 + facing.x, sign * swing - 2, 3.5, 1.8, "#31382f");
-  }
-  c.translate(0, -bob);
-  c.fillStyle = color;
-  c.beginPath();
-  c.roundRect(-7, -27, 14, mother ? 22 : 19, [5, 5, 2, 2]);
-  c.fill();
-  c.fillStyle = "#ffffff24";
-  c.fillRect(-5, -25, 3, 14);
-  c.lineWidth = 3.3;
-  for (const sign of [-1, 1]) {
-    c.strokeStyle = color;
-    c.beginPath();
-    c.moveTo(sign * 7, -23);
-    c.lineTo(sign * 9, -13 - sign * swing);
-    c.stroke();
-    ellipse(c, sign * 9, -12 - sign * swing, 2, 2.4, "#ca986e");
-  }
-  ellipse(c, 0, -31, 6, 7, "#c89a74");
-  ellipse(c, -1, -35, 6, 3.5, mother ? "#9c9c8b" : "#302b23");
-  if (facing.y < -0.3) {
-    ellipse(c, 0, -32, 5.7, 5, mother ? "#9c9c8b" : "#302b23");
-  } else {
-    ellipse(c, 2.4 + facing.x, -31, 1, 1, "#262920");
-    c.strokeStyle = "#523729";
-    c.lineWidth = 1;
-    c.beginPath();
-    c.moveTo(0, -27);
-    c.lineTo(3, -27);
-    c.stroke();
-  }
-  if (mother) {
-    c.strokeStyle = "#dca16b";
-    c.lineWidth = 2;
-    c.beginPath();
-    c.moveTo(-5, -25);
-    c.lineTo(5, -9);
-    c.stroke();
-  }
-  if (lead) {
-    c.strokeStyle = "#c49e65";
-    c.lineWidth = 2;
-    c.beginPath();
-    c.moveTo(-5, -24);
-    c.lineTo(7, -11);
-    c.stroke();
-    c.fillStyle = "#af8452";
-    c.fillRect(5, -13, 6, 8);
-  }
-  c.restore();
-}
-function label(
-  c: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  text: string,
-  active = false,
-) {
-  c.font = "600 10px system-ui";
-  const w = c.measureText(text).width + 20;
-  c.fillStyle = active ? "#f8edcd" : "#172d29e8";
-  c.beginPath();
-  c.roundRect(x - w / 2, y - 13, w, 23, 7);
-  c.fill();
-  c.fillStyle = active ? "#213a30" : "#f9eed4";
-  c.textAlign = "center";
-  c.fillText(text, x, y + 2);
-}
-export function drawWorld(
-  c: CanvasRenderingContext2D,
-  state: JourneyState,
-  camera: Camera,
-  art: HTMLImageElement | null,
-  seconds: number,
-  reduced: boolean,
-  low = false,
-  characters: HTMLImageElement | null = null,
-) {
-  const canvas = c.canvas;
-  const sx = canvas.width / camera.width,
-    sy = canvas.height / camera.height;
-  c.setTransform(sx, 0, 0, sy, -camera.x * sx, -camera.y * sy);
-  c.fillStyle = "#667b4e";
-  c.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
-  if (art?.complete && art.naturalWidth)
-    c.drawImage(art, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
-  else {
-    c.fillStyle = "#d3bf94";
-    c.fillRect(470, 0, 110, 1024);
-    c.fillRect(0, 659, 1536, 45);
-    c.fillRect(610, 450, 510, 205);
-    c.fillRect(180, 932, 800, 42);
-    c.fillStyle = "#31777d";
-    c.fillRect(1210, 0, 326, 310);
-    label(c, 760, 410, "Preparing the city…");
-  }
-  // Light surface ripples and fountain arcs, bounded and clipped to authored water.
-  if (!reduced && !low) {
-    c.save();
-    c.beginPath();
-    c.rect(1380, 20, 156, 260);
-    c.clip();
-    for (let i = 0; i < 19; i++) {
-      const x = 1392 + ((i * 53) % 150),
-        y = 35 + ((i * 37) % 250);
-      const phase = seconds * 0.9 + i;
-      c.strokeStyle = `rgba(225,244,220,${0.1 + (Math.sin(phase) + 1) * 0.08})`;
-      c.lineWidth = 1;
-      c.beginPath();
-      c.ellipse(
-        x + Math.sin(phase) * 3,
-        y,
-        6 + (i % 5),
-        1.6,
-        0,
-        0,
-        Math.PI * 2,
-      );
-      c.stroke();
-    }
-    c.restore();
-    c.strokeStyle = "#e4f7e587";
-    c.lineWidth = 1;
-    for (let i = 0; i < 4; i++) {
-      c.beginPath();
-      c.ellipse(
-        833,
-        524,
-        13 + ((seconds * 8 + i * 7) % 27),
-        4 + ((seconds * 3 + i * 2) % 8),
-        0,
-        0,
-        Math.PI * 2,
-      );
-      c.stroke();
-    }
-  }
-  if (state.route.length) {
-    const end = state.route.at(-1)!;
-    c.strokeStyle = "#fff0be";
-    c.lineWidth = 1.6;
-    c.setLineDash([3, 4]);
-    c.beginPath();
-    c.ellipse(end.x, end.y, 10, 5, 0, 0, Math.PI * 2);
-    c.stroke();
-    c.setLineDash([]);
-  }
-  // Readable toy courses sit on paths, with airborne ribbons and physical spring pads.
-  for (const obstacle of PLAY_OBSTACLES) {
-    const y =
-      obstacle.y +
-      (obstacle.kind === "roller" && !reduced
-        ? Math.sin(state.playTime * 2 + obstacle.x) * 11
-        : 0);
-    ellipse(c, obstacle.x + 3, y + 2, 14, 5, "#25382655");
-    if (obstacle.kind === "spring") {
-      c.strokeStyle = "#766947";
-      c.lineWidth = 2;
-      c.beginPath();
-      for (let j = 0; j < 5; j++) {
-        c.lineTo(obstacle.x + (j % 2 ? 8 : -8), y - j * 2);
-      }
-      c.stroke();
-      ellipse(c, obstacle.x, y - 10, 13, 5, "#ead18a");
-      ellipse(c, obstacle.x, y - 12, 8, 3, "#c88843");
-    } else if (obstacle.kind === "crate") {
-      c.fillStyle = "#7a5735";
-      c.fillRect(obstacle.x - 11, y - 23, 22, 23);
-      c.fillStyle = "#bc8e4f";
-      c.fillRect(obstacle.x - 11, y - 23, 20, 18);
-      c.strokeStyle = "#e0b771";
-      c.lineWidth = 2;
-      c.strokeRect(obstacle.x - 10, y - 22, 18, 16);
-      c.beginPath();
-      c.moveTo(obstacle.x - 9, y - 22);
-      c.lineTo(obstacle.x + 7, y - 6);
-      c.stroke();
-    } else {
-      ellipse(c, obstacle.x, y - 7, 12, 12, "#457e83");
-      ellipse(c, obstacle.x - 2, y - 10, 8, 8, "#79c4ca");
-      c.strokeStyle = "#f6d493";
-      c.lineWidth = 2;
-      c.beginPath();
-      c.moveTo(obstacle.x - 8, y - 15);
-      c.lineTo(obstacle.x + 5, y - 3);
-      c.stroke();
-    }
-  }
-  for (const mark of COURSE_MARKS) {
-    if (state.marks.includes(mark.id)) continue;
-    const bob = reduced ? 0 : Math.sin(seconds * 3 + mark.point.x) * 2;
-    ellipse(c, mark.point.x, mark.point.y + 2, 7, 2, "#37453055");
-    const y = mark.point.y - mark.z + bob;
-    c.strokeStyle = mark.owner === "roses" ? "#fff0d8" : "#fff2aa";
-    c.lineWidth = 2;
-    c.fillStyle =
-      mark.owner === "roses"
-        ? "#ec97b2"
-        : mark.owner === "craft"
-          ? "#67ccd4"
-          : "#f1bf60";
-    c.beginPath();
-    c.moveTo(mark.point.x, y - 9);
-    c.quadraticCurveTo(mark.point.x + 12, y, mark.point.x, y + 9);
-    c.quadraticCurveTo(mark.point.x - 12, y, mark.point.x, y - 9);
-    c.fill();
-    c.stroke();
-  }
-  for (const pickup of POWERUPS) {
-    if (state.power === pickup.id) continue;
-    const p = pickup.point;
-    const bob = reduced ? 0 : Math.sin(seconds * 2) * 2;
-    ellipse(c, p.x, p.y + 1, 13, 5, "#24442e77");
-    ellipse(c, p.x, p.y - 15 + bob, 15, 15, pickup.color);
-    c.save();
-    c.translate(p.x, p.y - 15 + bob);
-    c.fillStyle = "#fff4cd";
-    c.strokeStyle = "#385b50";
-    c.lineWidth = 1.2;
-    if (pickup.id === "spring") {
-      for (const x of [-7, 2]) {
-        c.beginPath();
-        c.moveTo(x, -7);
-        c.lineTo(x + 4, -7);
-        c.lineTo(x + 4, 1);
-        c.quadraticCurveTo(x + 10, 2, x + 7, 5);
-        c.lineTo(x, 5);
-        c.closePath();
-        c.fill();
-        c.stroke();
-      }
-    } else if (pickup.id === "dash") {
-      c.beginPath();
-      c.moveTo(-10, -5);
-      c.quadraticCurveTo(-1, -10, 3, -3);
-      c.lineTo(10, -6);
-      c.lineTo(6, 1);
-      c.lineTo(0, 1);
-      c.lineTo(-4, 9);
-      c.lineTo(-8, 4);
-      c.lineTo(-4, -2);
-      c.closePath();
-      c.fill();
-      c.stroke();
-    } else {
-      c.beginPath();
-      c.moveTo(-11, -4);
-      c.lineTo(11, -8);
-      c.lineTo(3, 10);
-      c.lineTo(-1, 1);
-      c.closePath();
-      c.fill();
-      c.stroke();
-      c.beginPath();
-      c.moveTo(-1, 1);
-      c.lineTo(11, -8);
-      c.stroke();
-    }
-    c.restore();
-    label(c, p.x, p.y - 42, pickup.label);
-  }
-  const craftMarksReady = COURSE_MARKS.filter((mark) => mark.owner === "craft").every(
-    (mark) => state.marks.includes(mark.id),
-  );
-  if (craftMarksReady && !state.visited.includes("craft")) {
-    const toy = PLACES.find((entry) => entry.id === "craft")!.point;
-    const signaling = state.toySignalMs <= 0;
-    ellipse(c, toy.x, toy.y + 3, 27, 8, "#25382666");
-    c.fillStyle = "#9b7040";
-    c.fillRect(toy.x - 16, toy.y - 31, 32, 31);
-    c.fillStyle = signaling ? "#ffe186" : "#d3a85c";
-    c.fillRect(toy.x - 12, toy.y - 27, 24, 18);
-    c.strokeStyle = signaling ? "#fff1b8" : "#5d4a35";
-    c.lineWidth = signaling ? 5 : 3;
-    c.beginPath();
-    c.moveTo(toy.x + 12, toy.y - 22);
-    c.lineTo(toy.x + (signaling ? 33 : 23), toy.y - (signaling ? 43 : 28));
-    c.stroke();
-    ellipse(c, toy.x + 29, toy.y - 4, 7, 7, "#efe2bd");
-    label(
-      c,
-      toy.x,
-      toy.y - 57,
-      signaling ? "DEFLECT NOW" : `COURTYARD TOY · ${state.toyPhase}/3`,
-      signaling,
+
+function skyline(night: boolean, aspect: number) {
+  const c = document.createElement("canvas");
+  c.width = Math.min(2048, Math.round((1440 * aspect) / 0.89));
+  c.height = Math.round((c.width * 0.89) / aspect);
+  const ctx = c.getContext("2d")!,
+    w = c.width,
+    h = c.height;
+  const sky = ctx.createLinearGradient(0, 0, 0, h * 0.48);
+  sky.addColorStop(0, night ? "#141637" : "#58b2d0");
+  sky.addColorStop(0.48, night ? "#533f83" : "#ffb676");
+  sky.addColorStop(0.83, night ? "#c26b89" : "#ffdf9c");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+  const cx = w * 0.685,
+    cy = h * 0.173,
+    r = Math.min(h * 0.075, w * 0.102);
+  const glow = ctx.createRadialGradient(cx, cy, r * 0.6, cx, cy, r * 3.9);
+  glow.addColorStop(0, night ? "#bbdcff99" : "#ffffbbee");
+  glow.addColorStop(1, "#ffffff00");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = night ? "#cefaff" : "#fffbd1";
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+  if (night)
+    for (let i = 0; i < 120; i++)
+      ctx.fillRect((271 * i) % w, Math.abs(Math.sin(i * 5)) * h * 0.24, 2, 2);
+  // A broad distant range and a sharper, greener succession of foothills.
+  const ridge = night
+    ? ["#95628e", "#705385", "#49456e", "#253052"]
+    : ["#db9575", "#a48184", "#667486", "#355965"];
+  const base = night ? "#715682" : "#fecb98";
+  for (const [layer, color] of ridge.entries()) {
+    const floor = 0.222 + layer * 0.037;
+    const mist = ctx.createLinearGradient(
+      0,
+      h * (floor - 0.02),
+      0,
+      h * (floor + 0.128),
     );
-  }
-  const actors: { y: number; draw: () => void }[] = [];
-  for (const p of PLACES) {
-    if (
-      p.id === "plaza" ||
-      p.id === "home" ||
-      (p.id === "lake" && state.companion)
-    )
-      continue;
-    actors.push({
-      y: p.point.y,
-      draw: () => {
-        person(
-          c,
-          p.point.x,
-          p.point.y,
-          p.color,
-          0,
-          { x: 0, y: 1 },
-          false,
-          false,
-          p.id === "lake",
-        );
-        if (!state.visited.includes(p.id)) {
-          ellipse(
-            c,
-            p.point.x,
-            p.point.y - 48,
-            6,
-            6,
-            canMeet(state, p.id) ? "#f4d280" : "#e7dfc5",
-          );
-          c.fillStyle = "#3c483b";
-          c.font = "bold 10px system-ui";
-          c.textAlign = "center";
-          c.fillText(
-            canMeet(state, p.id) ? "!" : "·",
-            p.point.x,
-            p.point.y - 45,
-          );
-        }
-        if (p.id === "market" && !state.visited.includes("market")) {
-          ellipse(c, p.point.x + 18, p.point.y - 2, 7, 5, "#bc8e5f");
-          ellipse(c, p.point.x + 17, p.point.y - 7, 4, 3, "#a74935");
-          ellipse(c, p.point.x + 21, p.point.y - 8, 4, 4, "#74823c");
-        }
-      },
-    });
-  }
-  // A few neighbors follow fixed short paths. Their motion never drives the player.
-  if (!low) {
-    for (let i = 0; i < 5; i++) {
-      const t = reduced ? i : seconds * (0.12 + i * 0.015) + i;
-      const x = i < 3 ? 700 + i * 70 + Math.sin(t) * 26 : 480;
-      const y = i < 3 ? 630 : 390 + (i - 3) * 390 + Math.sin(t) * 22;
-      actors.push({
-        y,
-        draw: () =>
-          person(
-            c,
-            x,
-            y,
-            ["#947764", "#637c70", "#c29457", "#705f83", "#485c6e"][i],
-            t * 7,
-            { x: Math.cos(t), y: 1 },
-            !reduced,
-          ),
-      });
+    mist.addColorStop(0, color);
+    mist.addColorStop(1, base);
+    ctx.fillStyle = mist;
+    const path = new Path2D();
+    path.moveTo(0, h);
+    const points = [];
+    for (let i = 0; i <= 180; i++) {
+      const u = i / 180,
+        n = (u - 0.5) * Math.min(aspect, 2.6) * 65 + layer * 27;
+      const x = u * w,
+        y =
+          h *
+          (floor +
+            0.032 * Math.sin(n * 0.152) +
+            0.013 * Math.cos(n * 0.43) +
+            0.008 * Math.cos(n * 0.71) +
+            0.003 * Math.sin(n * 2.14));
+      path.lineTo(x, y);
+      points.push({ x, y });
+    }
+    path.lineTo(w, h);
+    ctx.fill(path);
+    ctx.fillStyle = night ? "#e7967420" : "#ffb3683a";
+    for (let i = 1; i < points.length; i++) {
+      const prev = points[i - 1],
+        curr = points[i];
+      if (curr.y < prev.y) continue;
+      ctx.beginPath();
+      ctx.moveTo(prev.x, prev.y);
+      ctx.lineTo(curr.x, curr.y);
+      ctx.lineTo(curr.x - 0.034 * h, curr.y + 0.04 * h);
+      ctx.fill();
     }
   }
-  if (state.companion) {
-    actors.push({
-      y: state.y - 8,
-      draw: () =>
-        person(
-          c,
-          state.x - 22,
-          state.y - 8,
-          "#a34c55",
-          state.stride + 0.7,
-          state.facing,
-          state.walking,
-          false,
-          true,
-        ),
-    });
-  }
-  actors.push({
-    y: state.y,
-    draw: () => {
-      ellipse(c, state.x, state.y + 1, 14 + state.z * 0.025, 6, "#253a2866");
-      if (state.dashMs > 0 && !reduced) {
-        for (let i = 1; i <= 3; i++) {
-          c.globalAlpha = 0.2 / i;
-          person(
-            c,
-            state.x - state.facing.x * i * 8,
-            state.y - state.z - state.facing.y * i * 8,
-            "#6bced4",
-            state.stride,
-            state.facing,
-            false,
-            true,
-          );
-        }
-        c.globalAlpha = 1;
-      }
-      if (characters?.complete && characters.naturalWidth) {
-        const row =
-          Math.abs(state.facing.x) > Math.abs(state.facing.y)
-            ? state.facing.x > 0
-              ? 1
-              : 2
-            : state.facing.y < 0
-              ? 3
-              : 0;
-        const col =
-          state.z > 2
-            ? 3
-            : state.walking
-              ? (Math.floor(state.stride / 2) % 2) + 1
-              : 0;
-        const [sx, sy, sw, sh] = characterFrames[row * 4 + col];
-        const scale = 0.145;
-        c.drawImage(
-          characters,
-          sx,
-          sy,
-          sw,
-          sh,
-          state.x - (sw * scale) / 2,
-          state.y - state.z - sh * scale,
-          sw * scale,
-          sh * scale,
-        );
-      } else {
-        person(
-          c,
-          state.x,
-          state.y - state.z,
-          state.power === "dash" ? "#367c85" : "#245b76",
-          state.stride,
-          state.facing,
-          state.walking,
-          true,
-        );
-      }
-      if (state.power === "glide" && state.z > 5) {
-        c.fillStyle = "#f1c6cf";
-        c.beginPath();
-        c.moveTo(state.x - 23, state.y - state.z - 30);
-        c.lineTo(state.x, state.y - state.z - 48);
-        c.lineTo(state.x + 23, state.y - state.z - 30);
-        c.lineTo(state.x, state.y - state.z - 34);
-        c.fill();
-      }
-      if (state.power === "spring") {
-        ellipse(c, state.x - 4, state.y - state.z - 2, 4, 2, "#f8d769");
-        ellipse(c, state.x + 4, state.y - state.z - 2, 4, 2, "#f8d769");
-      }
-    },
+  const tex = new T.CanvasTexture(c);
+  tex.colorSpace = T.SRGBColorSpace;
+  return tex;
+}
+
+export function createWorld(
+  canvas: HTMLCanvasElement,
+  mode: Mode,
+  pattern: Pattern,
+) {
+  const night = mode === "zombie";
+  const context = canvas.getContext("webgl2", {
+    alpha: false,
+    antialias: true,
   });
-  actors.sort((a, b) => a.y - b.y).forEach((a) => a.draw());
-  for (const p of PLACES) {
-    if (
-      p.point.x < camera.x - 100 ||
-      p.point.x > camera.x + camera.width + 100 ||
-      p.point.y < camera.y ||
-      p.point.y > camera.y + camera.height + 60
-    )
-      continue;
-    const near = Math.hypot(state.x - p.point.x, state.y - p.point.y) < 70;
-    if (p.id !== "plaza" && (near || !state.visited.includes(p.id)))
-      label(
-        c,
-        p.point.x,
-        p.point.y + 23,
-        p.id === "home" ? "Sector 17 plaza" : p.district.split(" · ")[0],
-        near,
-      );
-  }
-  if (!reduced && !low) {
-    for (let i = 0; i < 10; i++) {
-      const x = (i * 149 + seconds * 7) % WORLD_WIDTH,
-        y = (i * 103 + Math.sin(seconds * 0.4 + i) * 13) % WORLD_HEIGHT;
-      c.save();
-      c.translate(x, y);
-      c.rotate(seconds * 0.3 + i);
-      ellipse(c, 0, 0, 2.7, 1, "#f4cf6c9c");
-      c.restore();
+  if (!context) throw new Error("WebGL 2 unavailable");
+  const renderer = new T.WebGLRenderer({
+    canvas,
+    context,
+    antialias: true,
+    alpha: false,
+  });
+  const camera = new T.PerspectiveCamera(57, 1, 0.12, 145);
+  const scene = new T.Scene(),
+    kit = palette(),
+    { piece } = kit;
+  scene.fog = new T.Fog(night ? "#695886" : "#ffcd9d", 30, 128);
+  const sun = new T.DirectionalLight(
+    night ? 0x90b6ff : 0xffe1b1,
+    night ? 1.43 : 2.28,
+  );
+  sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, {
+    left: -20,
+    right: 20,
+    bottom: -20,
+    top: 20,
+    near: 0.1,
+    far: 90,
+  });
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.bias = -0.0006;
+  sun.shadow.normalBias = 0.036;
+  renderer.shadowMap.enabled = sun.castShadow = true;
+  renderer.shadowMap.type = T.PCFShadowMap;
+  scene.add(
+    sun,
+    sun.target,
+    new T.HemisphereLight(
+      night ? 0xb4ceff : 0xfff7ed,
+      night ? 0xba6784 : 0xf6af9c,
+      night ? 1.58 : 1.85,
+    ),
+  );
+  const city = [...buildCity(kit, night), ...detour(kit, night)];
+  const residents = streetLife(kit, scene, night);
+  for (const chunk of city) scene.add(chunk.mesh);
+  // Low cost moving accents. The road itself remains a stable visual reference.
+  const air = new T.Group();
+  const petals = Array.from({ length: 36 }, (_, i) =>
+    piece(
+      air,
+      "globe",
+      night ? "#ffcd77" : i % 2 ? "#ff912a" : "#ffe25a",
+      0,
+      0,
+      0,
+      0.145,
+      0.035,
+      0.098,
+      true,
+    ),
+  );
+  const swifts = Array.from({ length: 6 }, (_, i) => {
+    const bird = new T.Group();
+    const wings = [-1, 1].map((side) =>
+      piece(
+        bird,
+        "pyramid",
+        night ? "#dedbef" : "#282d39",
+        side * 0.29,
+        0,
+        0,
+        0.17,
+        0.82,
+        0.25,
+        true,
+      ),
+    );
+    bird.position.set(3 * i - 6, 9 + Math.cos(i), -32 - Math.abs(i - 2) * 3);
+    air.add(bird);
+    return { bird, wings };
+  });
+  scene.add(air);
+  const runner = figure(kit, false, night);
+  scene.add(runner.root);
+  const haloCanvas = document.createElement("canvas");
+  haloCanvas.width = haloCanvas.height = 128;
+  const hc = haloCanvas.getContext("2d")!;
+  const glow = hc.createRadialGradient(64, 64, 1, 64, 64, 64);
+  glow.addColorStop(0, "#f0ffffdc");
+  glow.addColorStop(0.32, "#24e9ff77");
+  glow.addColorStop(1, "#00eaff00");
+  hc.fillStyle = glow;
+  hc.fillRect(0, 0, 128, 128);
+  const halo = new T.SpriteMaterial({
+    map: new T.CanvasTexture(haloCanvas),
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+  });
+  // Let the player see a dish beyond the previous obstacle before its cue.
+  // A backlit plate keeps the food silhouette legible after dark.
+  const colours = { spring: "#ffcc47", guard: "#82ffab", pulse: "#ff9ff9" };
+  const snacks = pads(mode, pattern).map((p) => {
+    const frame = locate(new T.Group(), p.at, p.lane * LANE_WIDTH);
+    const sign = new T.Group();
+    const tint = colours[p.boost];
+    piece(frame, "hoop", tint, 0, 0.045, 0, 1.88, 1.88, 1, true).rotation.x =
+      Math.PI / 2;
+    piece(
+      sign,
+      "drum",
+      "#103546",
+      0,
+      0,
+      -0.4,
+      1.63,
+      0.11,
+      1.63,
+      true,
+    ).rotation.x = Math.PI / 2;
+    piece(sign, "hoop", tint, 0, 0, -0.31, 1.67, 1.67, 1.32, true);
+    sign.add(dish(kit, p.boost));
+    for (let j = 0; j < 6; j++) {
+      const x = Math.cos(j * 1.047) * 1.016,
+        y = Math.sin(j * 1.047) * 1.016;
+      piece(sign, "globe", tint, x, y, 0, 0.085, 0.12, 0.1, true);
     }
+    frame.add(sign);
+    scene.add(frame);
+    return { p, frame, sign };
+  });
+  const aura = new T.Group();
+  scene.add(aura);
+  const rings = Object.entries(colours).map(([boost, colour]) => {
+    const hoop = piece(aura, "hoop", colour, 0, 0, 0, 1.32, 1.32, 0.6, true);
+    return { hoop, boost };
+  });
+  const beats = course(mode, pattern).map((b) => {
+    const group = new T.Group();
+    const enemy = b.kind === "zombie" ? figure(kit, true) : null;
+    const x =
+      b.kind === "zombie" || b.kind === "diamond" ? b.lane * LANE_WIDTH : 0;
+    locate(group, b.at, x);
+    const jewel = new T.Group();
+    if (enemy) {
+      enemy.root.rotation.y = Math.PI;
+      enemy.root.scale.setScalar(1.34);
+      group.add(enemy.root);
+      piece(
+        group,
+        "hoop",
+        "#f3425f",
+        0,
+        0.06,
+        0,
+        1.54,
+        1.54,
+        1,
+        true,
+      ).rotation.x = Math.PI / 2;
+    } else if (b.kind === "diamond") {
+      const colors = [
+        "#0476ac",
+        "#60ffff",
+        "#20ceeb",
+        "#fffbcc",
+        "#00abe2",
+        "#befefe",
+        "#3891ed",
+        "#4fffe7",
+      ];
+      const positions: number[] = [],
+        tints: number[] = [];
+      const v = (i: number, y: number, r: number) => [
+        Math.cos((i * Math.PI) / 4) * r,
+        y,
+        Math.sin((i * Math.PI) / 4) * r,
+      ];
+      for (let i = 0; i < 8; i++) {
+        const a = v(i, 0, 0.86),
+          b = v(i + 1, 0, 0.86),
+          c = v(i + 0.5, 0.39, 0.49),
+          d = v(i + 1.5, 0.39, 0.49);
+        positions.push(
+          ...a,
+          ...b,
+          0,
+          -0.89,
+          0,
+          ...a,
+          ...b,
+          ...c,
+          ...c,
+          ...d,
+          ...b,
+          ...c,
+          ...d,
+          0,
+          0.39,
+          0,
+        );
+        for (let j = 0; j < 4; j++)
+          for (let k = 0; k < 3; k++)
+            tints.push(...new T.Color(colors[(i + j * 3 + k) % 8]).toArray());
+      }
+      const geo = new T.BufferGeometry();
+      geo.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
+      geo.setAttribute("color", new T.Float32BufferAttribute(tints, 3));
+      jewel.add(
+        new T.Mesh(
+          geo,
+          new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }),
+        ),
+      );
+      if (b.at === GATES[4].at) jewel.scale.setScalar(2.25);
+      const glowSprite = new T.Sprite(halo);
+      glowSprite.scale.setScalar(4.5);
+      jewel.add(glowSprite);
+      group.add(jewel);
+      piece(
+        group,
+        "hoop",
+        "#7dffff",
+        0,
+        0.06,
+        0,
+        1.94,
+        1.94,
+        1,
+        true,
+      ).rotation.x = Math.PI / 2;
+      for (let j = 0; j < 8; j++)
+        piece(
+          jewel,
+          "globe",
+          "#fafff3",
+          Math.cos(j * 2.45) * 1.08,
+          Math.sin(j * 2.45) * 1.08,
+          0.2,
+          0.061,
+          0.142,
+          0.061,
+          true,
+        );
+    } else group.add(obstacle(kit, b));
+    // Approach marks indicate the correct lane or the take-off zone.
+    const marks = new T.Group();
+    for (let i = 0; i < 3; i++) {
+      const d = b.at - (i * 1.5 + 3.2),
+        at = new T.Group();
+      locate(at, d, (b.kind === "turn" ? 0 : b.lane) * LANE_WIDTH, 0.042);
+      if (b.kind === "turn") at.rotation.y = -b.lane * 1.35 + road(d).yaw;
+      for (const side of [-1, 1])
+        piece(
+          at,
+          "block",
+          enemy ? "#ff5a64" : b.kind === "diamond" ? "#39faff" : "#ffe68c",
+          side * 0.19,
+          0,
+          0,
+          0.51,
+          0.021,
+          0.094,
+          true,
+        ).rotation.y = -side * 0.64;
+      marks.add(at);
+    }
+    scene.add(group, marks);
+    return { b, group, marks, jewel, enemy };
+  });
+  const beam = piece(
+    runner.root,
+    "block",
+    "#49ffff",
+    0.31,
+    1.4,
+    0,
+    0.077,
+    0.077,
+    1,
+    true,
+  );
+  const shot = piece(
+    runner.root,
+    "globe",
+    "#ffe894",
+    0.31,
+    1.4,
+    -1.41,
+    0.42,
+    0.42,
+    0.42,
+    true,
+  );
+  const burst = new T.Group();
+  for (let i = 0; i < 28; i++)
+    piece(
+      burst,
+      "globe",
+      i % 2 ? "#ffffbf" : "#21efff",
+      Math.sin(i * 3.42),
+      Math.cos(i * 3.42),
+      Math.sin(i * 5.134),
+      0.047,
+      0.08,
+      0.05,
+      true,
+    );
+  scene.add(burst);
+  const focus = new T.Object3D();
+  const sunOffset = new T.Vector3(-21, 29, -11);
+  let slow = 0,
+    low = false,
+    sky: T.CanvasTexture | undefined;
+  function draw(s: JourneyState, dt: number) {
+    if (dt > 34) slow++;
+    else slow = Math.max(0, slow - 1);
+    if (!low && slow > 16) {
+      low = true;
+      renderer.shadowMap.enabled = false;
+    }
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight;
+    if (!w || !h) return;
+    const scale = Math.min(
+      devicePixelRatio,
+      low ? 1 : 1.6,
+      Math.sqrt((low ? 640000 : 2050000) / (w * h)),
+    );
+    if (
+      !sky ||
+      canvas.width !== Math.floor(w * scale) ||
+      canvas.height !== Math.floor(h * scale)
+    ) {
+      camera.aspect = w / h;
+      camera.fov = camera.aspect < 0.8 ? 72 : 60;
+      camera.updateProjectionMatrix();
+      renderer.setSize(Math.floor(w * scale), Math.floor(h * scale), false);
+      sky?.dispose();
+      scene.background = sky = skyline(night, camera.aspect);
+    }
+    const d = s.distance;
+    residents.draw(s);
+    locate(air, d);
+    const theta = road(d).yaw;
+    if (sky) {
+      // Offset the two horizons gently through the turns.
+      sky.repeat.x = 0.89;
+      sky.offset.x = 0.055 - 0.048 * Math.sin(theta);
+    }
+    petals.forEach((m, i) => {
+      const age = (i * 0.618 + s.time * 0.29) % 1;
+      m.visible = !low && (d < 410 || (d > 855 && d < 1155));
+      m.position.set(
+        (i % 2 ? 1 : -1) * (4 + Math.sin(i + s.time) * 1.8 - age * 2.7),
+        5.8 * (1 - age),
+        4 - ((i * 13.73 + 2000 - d * 0.85) % 35),
+      );
+      m.rotation.set(i + s.time * 4, s.time * 2.35, i + age * 8);
+    });
+    swifts.forEach(({ bird, wings }, i) => {
+      bird.position.x = 34 * Math.sin(0.184 * s.time) + i * 2.35 - 5;
+      bird.position.y = 9.7 + i * 0.57 + Math.sin(s.time * 1.28 + i * 0.51);
+      wings.forEach((wing, j) => {
+        wing.rotation.z =
+          (j ? 1 : -1) * (Math.PI / 2 + 0.42 * Math.sin(s.time * 7 + i));
+      });
+    });
+    for (const chunk of city)
+      chunk.mesh.visible = chunk.d <= d + 110 && chunk.d >= d - 87;
+    for (const { p, frame, sign } of snacks) {
+      frame.visible = p.at > Math.max(s.lastPadAt, d) && p.at - d < 38;
+      if (frame.visible) {
+        sign.scale.setScalar(Math.min(1, (38 - p.at + d) / 9));
+        sign.position.y = 1.45 + 0.1 * Math.sin(s.time * 4);
+        sign.rotation.y = 0.26 * Math.sin(3 * s.time);
+      }
+    }
+    const rescued = s.rescued && !s.boost;
+    const active = s.boostedJump ? "spring" : rescued ? "guard" : s.boost;
+    locate(aura, d, s.x * LANE_WIDTH, height(s) + 0.19);
+    for (const { hoop, boost } of rings) {
+      hoop.visible = active === boost;
+      if (!hoop.visible) continue;
+      const size = rescued ? 1.93 : 1.4 + 0.12 * Math.sin(s.time * 8);
+      hoop.scale.set(size, size, 0.7);
+      hoop.rotation.x = Math.PI / 2;
+      hoop.position.y = rescued ? 0.5 + 0.46 * Math.sin(s.time * 8) : 0;
+    }
+    let hit = false;
+    for (const { b, group, marks, jewel, enemy } of beats) {
+      const gap = b.at - d;
+      group.visible = gap > (b.kind === "slide" ? -0.2 : -2.5) && gap < 85;
+      marks.visible = gap > 0 && gap < 45;
+      if (!group.visible) continue;
+      if (enemy) {
+        const active = currentBeat(s) === b;
+        group.visible = gap > 0 && (!active || s.hits < b.armor);
+        if (active && !group.visible && s.shot > 0) hit = true;
+        if (active && s.hits >= b.armor) marks.visible = false;
+        enemy.pose(s, b.armor === 2 && (!active || !s.hits));
+        enemy.root.position.x = 0.11 * Math.sin(s.time * 7);
+      } else if (b.kind === "diamond") {
+        const arrived = s.phase === "arrived" && b.at === GATES[4].at;
+        group.visible = gap > 0 || arrived;
+        if (arrived) locate(group, d + 6, 3.6, 1.1);
+        jewel.rotation.y = s.time * 2.5;
+        jewel.position.y =
+          (b.at === GATES[4].at ? 2.34 : 1.43) + 0.14 * Math.sin(4 * s.time);
+      }
+    }
+    locate(runner.root, d, s.x * LANE_WIDTH);
+    runner.pose(s);
+    beam.visible = shot.visible = night && s.shot > 0.065;
+    beam.position.z = -1.35 - s.shotLength / 2;
+    beam.scale.z = s.shotLength;
+    shot.rotation.x = s.time * 25;
+    burst.visible = s.pulse > 0.63 || hit;
+    if (burst.visible) {
+      locate(burst, d + (hit ? s.shotLength : 0), s.lane * LANE_WIDTH, 1.35);
+      burst.scale.setScalar(
+        hit ? 1 + (0.19 - s.shot) * 11 : 1 + (1.25 - s.pulse) * 6,
+      );
+    }
+    const narrow = camera.aspect < 0.8;
+    locate(
+      focus,
+      d - (narrow ? 7.1 : 6.55),
+      s.x * LANE_WIDTH * (narrow ? 0.62 : 0.37),
+      (narrow ? 4.35 : 3.8) + height(s) * 0.24,
+    );
+    camera.position.copy(focus.position);
+    locate(focus, d + 7, s.x * 0.76, narrow ? 1.72 : 1.31);
+    if (s.phase === "arrived") {
+      // Frame the crown against the lake once the final approach is over.
+      locate(focus, d - 5, -2.4, 2.35);
+      camera.position.copy(focus.position);
+      locate(focus, d + 5, 3.2, 1.7);
+    }
+    camera.lookAt(focus.position);
+    sun.target.position.copy(focus.position);
+    sun.position.copy(focus.position).add(sunOffset);
+    renderer.render(scene, camera);
   }
-  c.setTransform(1, 0, 0, 1, 0, 0);
+  function dispose() {
+    residents.dispose();
+    scene.traverse((o) => {
+      if (o instanceof T.InstancedMesh) o.dispose();
+      if (
+        o instanceof T.Mesh &&
+        o.material instanceof T.MeshBasicMaterial &&
+        o.material.vertexColors
+      ) {
+        o.geometry.dispose();
+        o.material.dispose();
+      }
+    });
+    sky?.dispose();
+    halo.map?.dispose();
+    halo.dispose();
+    sun.shadow.dispose();
+    kit.dispose();
+    renderer.dispose();
+  }
+  return { draw, dispose };
 }

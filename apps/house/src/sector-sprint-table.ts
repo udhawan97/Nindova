@@ -1,32 +1,34 @@
-import characterUrl from "./assets/gurpreet-walk.webp?url";
-import worldUrl from "./assets/chandigarh-world.webp?url";
+import { openAtlas } from "./tricity-atlas.js";
 import {
   PLACES,
-  CITY_FACTS,
-  COURSE_MARKS,
-  POWERUPS,
+  GATES,
   JOURNEY_BOUNDARY_MS,
+  assist,
+  choosePad,
+  upcomingPad,
+  command,
+  currentBeat,
   createJourney,
-  stepJourney,
-  routeTo,
-  nearby,
-  place,
-  canMeet,
-  acceptEncounter,
   completedJourney,
-  objective,
+  laneName,
+  locationAt,
+  promptFor,
+  retry,
+  speed,
+  stepJourney,
+  type Action,
   type JourneyState,
-  type PlaceId,
-  type Point,
+  type Mode,
+  type Pattern,
 } from "./sector-sprint.js";
-import { cameraFor, drawWorld, type Camera } from "./sector-sprint-world.js";
+import type { createWorld } from "./sector-sprint-world.js";
 import type { ActiveGame } from "./house-state.js";
-export {
-  WORLD_HEIGHT as SECTOR_SPRINT_HEIGHT,
-  WORLD_WIDTH as SECTOR_SPRINT_WIDTH,
-} from "./sector-sprint.js";
+export type RouteChoice = "action" | "zombie" | "narrated" | "night-story";
 export type SectorSprintRunnerSnapshot = JourneyState & {
-  readonly mechanicsVersion: 3;
+  readonly mechanicsVersion: 4;
+  readonly narrated: boolean;
+  readonly pad: ReturnType<typeof upcomingPad>;
+  readonly beat: ReturnType<typeof currentBeat>;
   readonly elapsedMs: number;
   readonly paused: boolean;
 };
@@ -36,6 +38,8 @@ export type SectorSprintTerminal = {
 };
 export type SectorSprintTone =
   | "pickup"
+  | "shot"
+  | "pluck"
   | "transform"
   | "impact"
   | "complication"
@@ -72,53 +76,144 @@ type TableOptions = {
     options?: { readonly reveal?: boolean },
   ) => void;
 };
-const escape = (s: string) =>
-  s
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+const food = {
+  spring: {
+    name: "Chole Bhature",
+    effect: "Long jump",
+    tip: "Stay airborne longer on your next jump.",
+  },
+  guard: {
+    name: "Aloo Paratha",
+    effect: "Guard",
+    tip: "Recover from one missed jump, slide, dodge or turn.",
+  },
+  pulse: {
+    name: "Golgappa",
+    effect: "Charged shot",
+    tip: "Clear the next armoured zombie in one shot.",
+  },
+};
+const gem =
+  '<svg aria-hidden="true" viewBox="0 0 56 46" fill="none" stroke="currentColor" stroke-width="3"><path d="M3 14 14 3h28l11 11-25 28zM3 14h50M14 3l14 39L42 3M18 14 28 3l10 11"/></svg>';
+const selectors = () => `<div class="run-config">
+<label>Course<select id="runCourse"><option value="classic">Classic</option><option value="switchback">Switchback</option></select></label>
+<label>Route<select id="runStart"><option value="">Full Tricity run</option>${PLACES.map((p, i) => `<option value="${i}">Practice · ${p.name}</option>`).join("")}</select></label></div>`;
+export function renderRunnerPrelude() {
+  return `<section class="run-cover" aria-labelledby="runLogo">
+ <button type="button" data-atlas aria-haspopup="dialog"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg>Tricity map</button>
+ <div class="run-intro">
+ <div class="run-wordmark">${gem} Chandigarh</div>
+ <h2 id="runLogo">Diamond<br><em>Run</em></h2>
+ <p>Race the Gedi Route. Light the landmark diamonds from Sector 8 to Sukhna Lake.</p>
+ ${selectors()}
+ <div class="run-choices"><div>
+ <button type="button" data-runner-route="action"><strong>City Run</strong><small>Sunset streets</small><b aria-hidden="true">↗</b></button>
+ <button type="button" data-runner-route="narrated">Text route</button></div><div>
+ <button type="button" data-runner-route="zombie"><strong>Zombie Run</strong><small>Night · Pulse gun</small><b aria-hidden="true">↗</b></button>
+ <button type="button" data-runner-route="night-story">Zombie text route</button>
+ </div></div>
+ <p class="run-fine">Ten active minutes · Fictional distances · Practice stays out of the Gallery</p>
+ </div>
+ <div class="run-itinerary" aria-label="Itinerary">08 — 09 — 10 — 11 <i></i>Sector 17<i></i>Capitol<i></i>Mohali<i></i>Panchkula<i></i>Sukhna</div>
+ </section>`;
+}
+function instruction(s: JourneyState) {
+  const b = currentBeat(s);
+  if (!b) return "Light the crown at Sukhna Lake";
+  const lane = laneName(b.lane);
+  switch (b.kind) {
+    case "jump":
+      return "Jump over the " + b.name.toLowerCase();
+    case "slide":
+      return "Slide under the " + b.name.toLowerCase();
+    case "turn":
+      return "Turn " + lane + " at the bend";
+    case "zombie":
+      return s.hits >= b.armor
+        ? "Pass the cleared lane"
+        : "Aim " +
+            lane +
+            " and fire" +
+            (b.armor - s.hits === 2 && s.boost !== "pulse" ? " twice" : "");
+    case "diamond":
+      return "Take the " + lane + " lane to light the diamond";
+    case "dodge":
+      return "Run through the " + lane + " lane";
+  }
+}
+const keyMap: Record<string, Action> = {
+  arrowleft: "left",
+  a: "left",
+  arrowright: "right",
+  d: "right",
+  arrowup: "jump",
+  w: "jump",
+  " ": "jump",
+  arrowdown: "slide",
+  s: "slide",
+  f: "fire",
+};
+const moves = [
+  ["left", "←", "Left", "A"],
+  ["right", "→", "Right", "D"],
+  ["fire", "◎", "Fire", "F"],
+  ["jump", "↑", "Jump", "W"],
+  ["slide", "↓", "Slide", "S"],
+];
+const market = (mode: Mode) =>
+  `<details><summary>Market power-ups</summary><p>Run through a dish to pick it up. It replaces your current power-up. Each works once.</p>${Object.entries(
+    food,
+  )
+    .filter(([id]) => id !== "pulse" || mode === "zombie")
+    .map(([, item]) => `<p><b>${item.name}</b> · ${item.tip}</p>`)
+    .join("")}</details>`;
+const notes = `<details><summary>Tricity route notes</summary>${PLACES.map((p) => `<p><b>${p.name}</b> · ${p.fact}</p>`).join("")}<p>The course connects real places over fictional distances. The diamonds, obstacles and zombies are invented.</p></details>`;
+
 export function createSectorSprintTable(options: TableOptions) {
-  let session: ActiveGame | null = null,
-    state: JourneyState | null = null,
+  let state: JourneyState | null = null,
+    session: ActiveGame | null = null,
     terminalOutcome: SectorSprintTerminal | null = null;
   let narrated = false,
     paused = false,
     interrupted = false,
     exitSuspended = false,
+    elapsedMs = 0,
+    clockStart: number | null = null;
+  let generation = 0,
     frame = 0,
     lastFrame = 0,
-    clockStart: number | null = null,
-    elapsedMs = 0,
     boundaryTimer = 0,
-    generation = 0;
-  let characterSheet: HTMLImageElement | null = null;
-  let art: HTMLImageElement | null = null,
-    camera: Camera | undefined,
-    dialog: PlaceId | null = null,
-    reply = false,
-    mapOpen = false,
-    journalOpen = false,
-    statusMessage = "";
-  let shiftPending = false;
-  let jumpQueued = false,
-    dashQueued = false;
-  let renderedNearby = "",
-    frameCount = 0,
-    slowFrames = 0,
-    lowQuality = false,
-    sceneTime = 0;
-  const keys = new Set<string>();
-  const pointers = new Map<number, string>();
+    loading = false;
+  let world: ReturnType<typeof createWorld> | null = null;
+  let drag: { id: number; x: number; y: number } | null = null;
+  let statusMessage = "",
+    fallback = "",
+    practiceEnd = Infinity,
+    practicePlace = "",
+    welcome = false,
+    done = false;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const isSuspended = () =>
     paused || interrupted || exitSuspended || document.hidden;
+  const live = () =>
+    session &&
+    state &&
+    !terminalOutcome &&
+    !exitSuspended &&
+    !interrupted &&
+    !document.hidden;
   const focusSelector = () =>
-    dialog
-      ? "[data-encounter-choice], [data-dialog-close]"
-      : narrated
-        ? "[data-visit]"
-        : "#runnerCanvas";
+    done
+      ? "[data-finish]"
+      : welcome
+        ? "[data-read]"
+        : narrated
+          ? "[data-step]"
+          : paused
+            ? "[data-resume]"
+            : state?.phase === "retry"
+              ? "[data-retry]"
+              : "#runnerCanvas";
   function settleClock() {
     if (clockStart !== null) {
       elapsedMs += Math.max(0, performance.now() - clockStart);
@@ -129,32 +224,27 @@ export function createSectorSprintTable(options: TableOptions) {
     if (session && !terminalOutcome && !isSuspended() && clockStart === null)
       clockStart = performance.now();
   }
-  function elapsed() {
-    return (
-      elapsedMs +
-      (clockStart === null ? 0 : Math.max(0, performance.now() - clockStart))
-    );
-  }
-  function clearInput() {
-    keys.clear();
-    pointers.clear();
-    jumpQueued = false;
-    dashQueued = false;
-    shiftPending = false;
-    if (state)
-      state = { ...state, route: [], walking: false, stride: 0, dashMs: 0 };
-  }
+  const elapsed = () =>
+    elapsedMs +
+    (clockStart === null ? 0 : Math.max(0, performance.now() - clockStart));
   function stopLoop() {
     cancelAnimationFrame(frame);
     frame = 0;
     lastFrame = 0;
+    drag = null;
+  }
+  function release() {
+    generation++;
+    loading = false;
+    world?.dispose();
+    world = null;
+    stopLoop();
   }
   function emitTerminal(kind: SectorSprintTerminal["kind"]) {
     if (!session || terminalOutcome) return;
     settleClock();
     terminalOutcome = Object.freeze({ kind, runId: session.runId });
-    stopLoop();
-    clearInput();
+    release();
     clearInterval(boundaryTimer);
     options.audio.close();
     options.persist(null);
@@ -164,175 +254,55 @@ export function createSectorSprintTable(options: TableOptions) {
     settleClock();
     if (elapsedMs >= JOURNEY_BOUNDARY_MS) {
       emitTerminal("boundary-closed");
-      return;
+      return false;
     }
     startClock();
+    return true;
   }
-  function publish(focus = focusSelector()) {
-    if (!session || !state || terminalOutcome) return;
+  function sync() {
+    if (!session || !state) return;
     session = {
       ...session,
-      chapter: Math.min(
-        4,
-        state.visited.filter((id) => id !== "plaza" && id !== "home").length,
-      ),
+      chapter: Math.min(4, state.chapter),
       storyBeat: narrated ? 0 : null,
       touched: true,
     };
     options.persist({ ...session });
-    options.renderShell();
-    options.focus(focus);
   }
-  function updateLive(message: string) {
-    statusMessage = message;
-    const live = document.querySelector("#gameStatus");
-    if (live) live.textContent = message;
-    const toast = document.querySelector("[data-toast]");
-    if (toast) toast.textContent = message;
-  }
-  function loadArt() {
-    if (art) return;
-    const token = generation;
-    art = new Image();
-    art.decoding = "async";
-    art.onload = () => {
-      if (token === generation) draw();
-    };
-    art.onerror = () => {
-      if (token === generation) {
-        updateLive(
-          "The city artwork could not load. Read the city offers the complete journey.",
-        );
-      }
-    };
-    art.src = worldUrl;
-    characterSheet = new Image();
-    characterSheet.decoding = "async";
-    characterSheet.src = characterUrl;
-  }
-  function draw() {
-    if (!state || narrated) return;
-    const canvas = document.querySelector<HTMLCanvasElement>("#runnerCanvas");
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(lowQuality ? 1 : 1.75, devicePixelRatio || 1);
-    const w = Math.round(rect.width * dpr),
-      h = Math.round(rect.height * dpr);
-    if (!w || !h) return;
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
-      camera = undefined;
-    }
-    const c = canvas.getContext("2d", { alpha: false });
-    if (!c) return;
-    camera = cameraFor(state, rect.width, rect.height, camera, reduced.matches);
-    drawWorld(
-      c,
-      state,
-      camera,
-      art,
-      sceneTime,
-      reduced.matches,
-      lowQuality,
-      characterSheet,
-    );
-    const renderFacts = {
-      art: art?.complete && art.naturalWidth ? "illustrated" : "fallback",
-      quality: lowQuality ? "balanced" : "high",
-      mechanicsVersion: "3",
-      character: characterSheet?.complete && characterSheet.naturalWidth ? "atlas" : "vector",
-    };
-    for (const [name, value] of Object.entries(renderFacts)) {
-      if (canvas.dataset[name] !== value) canvas.dataset[name] = value;
-    }
-    const near = nearby(state);
-    const id = near?.id ?? "";
-    if (renderedNearby !== id) {
-      renderedNearby = id;
-      const button =
-        document.querySelector<HTMLButtonElement>("[data-interact]");
-      if (button) {
-        button.disabled = !near;
-        button.textContent = near
-          ? near.id === "home"
-            ? "Go inside"
-            : `Talk to ${near.person.split(" · ")[0]}`
-          : "Find a neighbor";
-      }
-      const label = document.querySelector("[data-location]");
-      if (label)
-        label.textContent = near?.district ?? "Chandigarh · the long way home";
-    }
-  }
-  function tick(timestamp: number) {
-    frame = 0;
-    if (!state || terminalOutcome || narrated || isSuspended()) return;
-    const interval = lastFrame ? timestamp - lastFrame : 16.67;
-    lastFrame = timestamp;
-    sceneTime += Math.min(50, interval) / 1000;
-    if (interval > 28) slowFrames++;
-    if (++frameCount === 90) {
-      if (slowFrames > 18) lowQuality = true;
-      frameCount = 0;
-      slowFrames = 0;
-    }
-    if (!dialog && !mapOpen && !journalOpen) {
-      const pressed = [...keys, ...pointers.values()];
-      const x =
-        Number(pressed.some((k) => k === "ArrowRight" || k === "d")) -
-        Number(pressed.some((k) => k === "ArrowLeft" || k === "a"));
-      const y =
-        Number(pressed.some((k) => k === "ArrowDown" || k === "s")) -
-        Number(pressed.some((k) => k === "ArrowUp" || k === "w"));
-      const previous = state;
-      state = stepJourney(
-        state,
-        { x, y, jump: jumpQueued, dash: dashQueued },
-        interval,
-      );
-      jumpQueued = false;
-      dashQueued = false;
-      if (state.message !== previous.message) updateLive(state.message);
-      if (state.toyPhase !== previous.toyPhase) {
-        const objectiveNode = document.querySelector(".journey-objective p");
-        if (objectiveNode) objectiveNode.textContent = objective(state);
-        options.audio.tone("impact", state.toyPhase);
-      }
-      if (state.bag.length !== previous.bag.length) {
-        session = {
-          ...session!,
-          chapter: Math.min(4, state.bag.length),
-          touched: true,
-        };
-        options.persist({ ...session });
-        options.audio.tone("pickup", Math.min(4, state.bag.length - 1));
-        const objectiveNode = document.querySelector(".journey-objective p");
-        if (objectiveNode) objectiveNode.textContent = objective(state);
-      }
-      if (state.power !== previous.power) {
-        const powerNode = document.querySelector("[data-power-name]");
-        if (powerNode)
-          powerNode.textContent = state.power
-            ? POWERUPS.find((p) => p.id === state!.power)!.label
-            : "Jump + dash";
-      }
-    }
-    draw();
-    frame = requestAnimationFrame(tick);
-  }
-  function mount() {
+  function publish() {
     if (!session || terminalOutcome) return;
-    loadArt();
-    renderedNearby = "__refresh";
-    draw();
-    if (!frame && !narrated && !isSuspended())
-      frame = requestAnimationFrame(tick);
+    sync();
+    options.renderShell();
+    options.focus(focusSelector());
   }
-  function start(route: "action" | "narrated", runId: string) {
+  function announce(text: string) {
+    if (statusMessage === text) return;
+    statusMessage = text;
+    const node = document.querySelector("#gameStatus");
+    if (node) node.textContent = text;
+  }
+  function configure(mode: Mode) {
+    const value = document.querySelector<HTMLSelectElement>("#runStart")?.value;
+    const place = value ? PLACES[Number(value)] : undefined;
+    const pattern: Pattern =
+      document.querySelector<HTMLSelectElement>("#runCourse")?.value ===
+      "switchback"
+        ? "switchback"
+        : "classic";
+    practiceEnd = place
+      ? (PLACES[Number(value) + 1]?.at ?? GATES[4].at)
+      : Infinity;
+    practicePlace = place?.name ?? "";
+    state = createJourney(mode, pattern, place?.at);
+  }
+  function start(route: RouteChoice, runId: string) {
     destroy();
-    generation++;
-    state = createJourney();
+    narrated =
+      route === "narrated" || route === "night-story" || reduced.matches;
+    welcome = reduced.matches && route === "narrated";
+    configure(
+      route === "zombie" || route === "night-story" ? "zombie" : "city",
+    );
     session = {
       gameId: "sector-sprint",
       chapter: 0,
@@ -341,417 +311,443 @@ export function createSectorSprintTable(options: TableOptions) {
       pegs: [[], [], []],
       selectedPeg: null,
       resolving: false,
-      storyBeat: route === "narrated" ? 0 : null,
+      storyBeat: narrated ? 0 : null,
       touched: false,
     };
-    narrated = route === "narrated";
-    dialog = narrated ? "plaza" : null;
-    statusMessage =
-      "Carry the paper city from Sector 22 to the Sector 17 plaza. The route opens one encounter at a time.";
+    options.audio.resumeFromGesture();
     boundaryTimer = window.setInterval(enforceBoundary, 250);
     startClock();
     publish();
   }
-  function openEncounter(id: PlaceId) {
-    if (!state || terminalOutcome || exitSuspended || interrupted) return;
-    enforceBoundary();
-    if (terminalOutcome) return;
-    clearInput();
-    mapOpen = false;
-    journalOpen = false;
-    dialog = id;
-    reply = state.visited.includes(id);
-    publish();
-  }
-  function travel(id: PlaceId) {
-    if (
-      !state ||
-      terminalOutcome ||
-      exitSuspended ||
-      interrupted ||
-      document.hidden ||
-      (!narrated && paused)
-    )
-      return;
-    if (narrated) {
-      openEncounter(id);
-      return;
-    }
-    state = {
-      ...state,
-      route: routeTo(
-        state,
-        COURSE_MARKS.find((m) =>
-          (id === "market" || id === "craft") &&
-          m.owner === id &&
-          !state!.marks.includes(m.id),
-        )
-          ?.point ?? place(id).point,
-      ),
-      walking: false,
-    };
-    mapOpen = false;
-    journalOpen = false;
-    dialog = null;
-    updateLive(
-      `Walking to ${place(id).district}. Press a direction or Escape to stop.`,
-    );
-    publish("#runnerCanvas");
-  }
-  function choose(choice: number) {
-    if (!state || !dialog || terminalOutcome || exitSuspended || interrupted)
-      return;
-    enforceBoundary();
-    if (terminalOutcome) return;
-    if (!canMeet(state, dialog)) {
-      updateLive(
-        "This stop opens after the encounter before it. Follow the paper route from Sector 22 toward Sector 17.",
-      );
-      return;
-    }
-    state = acceptEncounter(state, dialog, choice);
-    reply = true;
-    if (!paused)
-      options.audio.tone("pickup", Math.min(4, state.visited.length - 1));
-    publish("[data-dialog-close]");
-  }
-  function closeDialog() {
-    if (!state) return;
-    if (state.finished) {
-      emitTerminal(completedJourney(state) ? "completed" : "boundary-closed");
-      return;
-    }
-    dialog = null;
-    reply = false;
-    publish(narrated ? "[data-visit]" : "#runnerCanvas");
-  }
-  function suspend(next: boolean, reason: "blur" | "exit" | "pause") {
-    settleClock();
-    if (reason === "blur") interrupted = next;
-    if (reason === "exit") exitSuspended = next;
-    if (reason === "pause") paused = next;
-    clearInput();
-    stopLoop();
-    if (isSuspended()) options.audio.suspend();
-    else startClock();
-    draw();
-    mount();
-  }
   function destroy() {
-    generation++;
-    settleClock();
-    stopLoop();
+    release();
     clearInterval(boundaryTimer);
-    clearInput();
     options.audio.close();
     session = null;
     state = null;
     terminalOutcome = null;
-    art = null;
-    characterSheet = null;
-    camera = undefined;
-    dialog = null;
-    reply = false;
-    mapOpen = false;
-    journalOpen = false;
-    narrated = false;
-    paused = false;
-    interrupted = false;
-    exitSuspended = false;
-    elapsedMs = 0;
+    paused = exitSuspended = interrupted = narrated = welcome = done = false;
     clockStart = null;
-    statusMessage = "";
-    lowQuality = false;
-    slowFrames = 0;
-    frameCount = 0;
-    sceneTime = 0;
+    elapsedMs = 0;
+    statusMessage = fallback = "";
   }
-  function bag() {
-    return (
-      state?.bag
-        .map((id) => {
-          const p = PLACES.find((p) => p.item === id)!;
-          return `<span class="journey-item" data-item="${id}"><i aria-hidden="true"></i>${p.itemLabel}</span>`;
-        })
-        .join("") || '<span class="bag-empty">Room for the afternoon.</span>'
+  function switchToText(reason = "") {
+    if (!session || !state || terminalOutcome || narrated) return;
+    release();
+    fallback = reason;
+    narrated = true;
+    if (
+      state.practice &&
+      state.phase !== "retry" &&
+      (currentBeat(state)?.at ?? Infinity) > practiceEnd
+    )
+      done = true;
+    publish();
+  }
+  function suspend(next: boolean, reason: "blur" | "exit" | "pause") {
+    if (!session || terminalOutcome) return;
+    settleClock();
+    if (reason === "pause") paused = next;
+    if (reason === "blur") interrupted = next;
+    if (reason === "exit") exitSuspended = next;
+    stopLoop();
+    if (state) state = { ...state, jumpQueued: false, fireQueued: false };
+    if (isSuspended()) options.audio.suspend();
+    else startClock();
+    if (reason === "pause" && narrated) publish();
+    else if (!narrated) {
+      overlay();
+      mount();
+      if (reason === "pause") options.focus(focusSelector());
+    }
+  }
+  const tone = (sound: SectorSprintTone) =>
+    options.audio.tone(sound, Math.min(4, state?.chapter ?? 0));
+  function trigger(move: Action) {
+    if (
+      !state ||
+      !world ||
+      !live() ||
+      paused ||
+      narrated ||
+      done ||
+      state.phase !== "running" ||
+      !enforceBoundary()
+    )
+      return;
+    const before = state;
+    state = command(state, move);
+    if (before === state) return;
+    options.audio.resumeFromGesture();
+    if (state.shot > before.shot) tone("shot");
+    else if (move !== "fire")
+      tone(move === "slide" || move === "left" ? "lane-down" : "lane-up");
+    hud();
+  }
+  function afterStep(previous: JourneyState) {
+    if (!state) return;
+    if (state.shot > previous.shot) tone("shot");
+    if (
+      !paused &&
+      state.boost &&
+      state.lastPadAt > previous.lastPadAt &&
+      state.boost !== previous.boost
+    )
+      tone("transform");
+    if (state.rescued && !previous.rescued) tone("tool");
+    if (state.chapter !== previous.chapter) {
+      sync();
+      if (!paused) tone("pickup");
+    }
+    if (
+      completedJourney(state) ||
+      (state.practice &&
+        state.phase !== "retry" &&
+        (state.distance >= practiceEnd ||
+          (narrated && (currentBeat(state)?.at ?? Infinity) > practiceEnd)))
+    ) {
+      done = true;
+      stopLoop();
+      if (narrated) publish();
+      else {
+        overlay();
+        options.focus(focusSelector());
+      }
+    } else if (narrated) publish();
+    else if (state.phase === "retry") {
+      tone("impact");
+      stopLoop();
+      overlay();
+      options.focus(focusSelector());
+    } else if (state.index !== previous.index && previous.turned)
+      tone("release");
+  }
+  function update(selector: string, value: string) {
+    const el = document.querySelector(selector);
+    if (el && el.textContent !== value) el.textContent = value;
+  }
+  function hud() {
+    if (!state) return;
+    const b = currentBeat(state),
+      p = locationAt(state.distance);
+    update("[data-district]", p.name);
+    update("[data-street]", p.street);
+    if (!b || done) return;
+    const pad = upcomingPad(state);
+    const offer = pad && pad.at <= practiceEnd ? pad : null;
+    const id =
+      offer?.boost ??
+      (state.boostedJump
+        ? "spring"
+        : (state.boost ?? (state.rescued ? "guard" : null)));
+    const foodLabel = id
+      ? food[id].name +
+        " · " +
+        (offer
+          ? food[id].effect + " · " + laneName(offer.lane)
+          : state.rescued && !state.boost
+            ? "Saved"
+            : food[id].effect)
+      : "";
+    const badge = document.querySelector<HTMLElement>("[data-food]");
+    if (badge && badge.textContent !== foodLabel) {
+      badge.textContent = foodLabel;
+      badge.dataset.food = id ?? "";
+    }
+    const jumping = b.kind === "slide" || b.kind === "jump";
+    const now = (b.at - state.distance) / speed(state) < 0.75;
+    const distantTarget = b.kind === "zombie" && b.at - state.distance > 27;
+    const prompt =
+      state.practice && b.at > practiceEnd
+        ? "Run through"
+        : distantTarget
+          ? "Aim " + laneName(b.lane)
+          : jumping && !now
+            ? b.kind === "jump"
+              ? "Jump ahead"
+              : "Slide ahead"
+            : promptFor(state);
+    const hint = document.querySelector<HTMLElement>("[data-cue]");
+    if (hint) {
+      hint.dataset.hot = String(
+        (jumping && now) ||
+          (b.kind === "zombie" &&
+            !offer &&
+            !distantTarget &&
+            state.hits < b.armor),
+      );
+      hint.dataset.gate = String(b.kind === "diamond");
+    }
+    const name =
+      state.practice && b.at > practiceEnd
+        ? "Clear stretch"
+        : state.pulse > 0.6 && state.chapter
+          ? GATES[state.chapter - 1].name + " lit"
+          : b.name;
+    update("[data-ahead]", name);
+    const nextAction =
+      offer && !jumping && state.lane !== b.lane
+        ? "Then " + prompt.toLowerCase()
+        : prompt;
+    update("[data-prompt]", nextAction);
+    announce(
+      p.name +
+        ". " +
+        name +
+        ". " +
+        prompt +
+        (foodLabel ? ". " + foodLabel : ""),
     );
   }
-  function destinations() {
-    return PLACES.filter((p) => p.id !== "plaza")
-      .map(
-        (p) =>
-          `<button type="button" data-visit="${p.id}"><span>${escape(p.district)}</span><strong>${escape(p.title)}</strong><small>${state?.visited.includes(p.id) ? "Visit again" : canMeet(state!, p.id) ? (!narrated && (p.id === "market" || p.id === "craft") ? "A playable encounter" : "Ready to visit") : "Follow the route to open this stop"}</small></button>`,
-      )
-      .join("");
+  function tick(t: number) {
+    frame = 0;
+    if (
+      !world ||
+      !state ||
+      isSuspended() ||
+      narrated ||
+      done ||
+      state.phase !== "running" ||
+      !enforceBoundary()
+    )
+      return;
+    const dt = lastFrame ? t - lastFrame : 16;
+    lastFrame = t;
+    const prev = state;
+    state = stepJourney(state, dt);
+    if (state.distance > practiceEnd)
+      state = { ...state, distance: practiceEnd };
+    // A short call-and-response motif follows footfalls, never wall time.
+    const beat = Math.floor(state.distance / 2.1);
+    if (
+      beat !== Math.floor(prev.distance / 2.1) &&
+      state.phase === "running" &&
+      !state.jump &&
+      !state.slide
+    ) {
+      if (beat % 4 === 0) tone("cadence");
+      else if (beat % 8 === 3 || beat % 8 === 5)
+        options.audio.tone("pluck", Math.min(4, state.chapter), state.mode);
+    }
+    world.draw(state, dt);
+    afterStep(prev);
+    if (done || state.phase !== "running") return;
+    hud();
+    frame = requestAnimationFrame(tick);
   }
-  function dialogue() {
-    if (!dialog || !state) return "";
-    const current = state;
-    const p = place(dialog);
-    const blocked = !canMeet(current, dialog);
-    const text = reply
-      ? p.replies[current.choices[dialog] === 1 ? 1 : 0]
-      : blocked
-        ? "“Take your time with the neighbors. I will be right here when you are ready.”"
-        : p.introduction;
-    const actionChoices =
-      !narrated && dialog === "market"
-        ? ["Cross the verandah course", "Ask Simran to set the tab"]
-        : !narrated && dialog === "craft"
-          ? [
-              COURSE_MARKS.filter((mark) => mark.owner === "craft").every((mark) => current.marks.includes(mark.id))
-                ? "Face the courtyard toy"
-                : "Follow its three paper signals",
-              "Let Iqbal hold the toy still",
-            ]
-          : p.choices;
-    return `<section class="journey-dialog" aria-labelledby="encounterTitle" role="region"><div class="journey-portrait" style="--person-color:${p.color}" aria-hidden="true"><i></i></div><div class="journey-dialog-copy"><p class="kicker">${escape(p.person)}</p><h2 id="encounterTitle" tabindex="-1">${escape(p.title)}</h2><p>${escape(text)}</p><div class="journey-dialog-actions">${reply || blocked ? `<button class="primary-action" type="button" data-dialog-close>${current.finished ? "Close the afternoon" : "Back to the city"}</button>` : actionChoices.map((choice, i) => `<button class="${i ? "quiet-action" : "primary-action"}" type="button" ${!narrated && (dialog === "market" || dialog === "craft") && i === 0 ? "data-course-start" : `data-encounter-choice="${i}"`}>${escape(choice)}</button>`).join("")}${!reply && !blocked && dialog !== "plaza" ? '<button class="text-action" type="button" data-dialog-close>Maybe in a moment</button>' : ""}</div></div></section>`;
+  function mount() {
+    if (!session || !state || terminalOutcome || narrated) return;
+    const canvas = document.querySelector<HTMLCanvasElement>("#runnerCanvas");
+    if (!canvas) return;
+    if (world) {
+      world.draw(state, 0);
+      hud();
+      if (!frame && !isSuspended() && !done && state.phase === "running")
+        frame = requestAnimationFrame(tick);
+      return;
+    }
+    if (loading) return;
+    loading = true;
+    const token = ++generation;
+    const failed = () => {
+      if (token === generation)
+        switchToText(
+          "3D is unavailable. Continue here with the same route and progress.",
+        );
+    };
+    canvas.addEventListener("webglcontextlost", failed, { once: true });
+    void import("./sector-sprint-world.js")
+      .then(({ createWorld }) => {
+        if (token !== generation || !state || !canvas.isConnected) return;
+        world = createWorld(canvas, state.mode, state.pattern);
+        loading = false;
+        canvas.dataset.art = "webgl";
+        mount();
+      })
+      .catch(failed);
+  }
+  function overlay() {
+    const slot = document.querySelector<HTMLElement>("[data-overlay]");
+    if (!slot || !state) return;
+    slot.innerHTML = panel(state);
+    const controls = document.querySelector<HTMLElement>(".run-pad");
+    if (controls) controls.inert = Boolean(slot.innerHTML);
+  }
+  function panel(s: JourneyState) {
+    if (done)
+      return `<section class="run-card"><span class="run-tag">${s.practice ? "Practice complete" : "Sukhna Lake"}</span><h2>${s.practice ? practicePlace : "The crown is lit."}</h2><p>${s.practice ? "This stretch stays out of your Gallery." : "Gurpreet’s last diamond lights the shore beneath the Shivaliks."}</p><button data-finish>${s.practice ? "Leave practice" : "Finish run"}</button></section>`;
+    if (paused)
+      return `<section class="run-card"><span class="run-tag">${s.pattern} · ${s.mode === "city" ? "City Run" : "Zombie Run"}</span><h2>Paused</h2>
+   <button data-resume>Resume</button><button data-runner-story>Read route</button><button data-history-back="category">Exit</button>
+   <p>Swipe or use arrows / WASD. Move sideways to change lanes. At a bend, steer once toward the indicated turn. Jump with ↑ or Space and slide with ↓ when the cue lights up. Stay in the diamond’s lane to light it.</p>
+   ${s.mode === "zombie" ? "<p>Line up with the zombie. Tap the road or press F to fire. Armoured zombies need two shots.</p>" : ""}${market(s.mode)}${notes}</section>`;
+    if (s.phase === "retry")
+      return `<section class="run-card"><span class="run-tag">${currentBeat(s)?.name}</span><h2>${instruction(s)}</h2><p>Start just before this spot or let Gurpreet take it.</p><button data-retry>Try again</button><button data-assist>Assist</button><button data-runner-story>Text route</button></section>`;
+    return "";
+  }
+  function textRoute(s: JourneyState) {
+    if (welcome)
+      return `<section class="runner-story"><span class="run-tag">Chandigarh · Text route</span><h2>Diamond Run</h2><p>Guide Gurpreet from the Gedi Route to Sukhna Lake. Choose each action without timing a move. Pause to read at your own pace.</p>${selectors()}<button data-atlas aria-haspopup="dialog">Tricity map</button><button data-read="city">City Run</button><button data-read="zombie">Zombie Run · Pulse gun</button><p>Ten active minutes · Fictional distances</p>${notes}</section>`;
+    const b = currentBeat(s);
+    const p = locationAt(b ? b.at - 0.001 : s.distance);
+    const offer = upcomingPad(s);
+    const action =
+      b && b.kind === "diamond"
+        ? "Light the " + b.name + " · " + laneName(b.lane)
+        : instruction(s);
+    if (done) return `<section class="runner-story">${panel(s)}</section>`;
+    return `<section class="runner-story"><span class="run-tag">${s.mode === "zombie" ? "Zombie Run" : "City Run"} · ${s.pattern} · ${p.street}</span><h2>${p.name}</h2>
+   ${fallback ? `<p role="status">${fallback}</p>` : ""}
+   <p>${p.fact}</p><hr><h3>${b?.name}</h3>
+   <p>${b?.kind === "zombie" ? (s.hits >= b.armor ? "The lane is clear." : (b.armor === 2 ? "An " : "A ") + b.name.toLowerCase() + " blocks the " + laneName(b.lane) + " lane.") : b?.kind === "turn" ? "The road bends " + laneName(b.lane) + "." : "Follow the route through this crossing."}</p>
+   ${s.boost ? `<p class="run-active-food">${food[s.boost].name} · ${food[s.boost].effect} ready</p>` : ""}
+   <button data-step>${action}</button>${offer && offer.at <= practiceEnd ? `<button data-take>${s.boost ? "Swap for" : "Take"} ${food[offer.boost].name} · ${laneName(offer.lane)}<small>${food[offer.boost].tip}</small></button>` : ""}<button data-runner-pause aria-pressed="${paused}">${paused ? "Resume" : "Pause"}</button>
+   <p class="run-fine">No timed moves. ${paused ? "Reading stays available while paused." : "Pause to hold the ten-minute boundary."}</p>${market(s.mode)}${notes}</section>`;
   }
   function render() {
-    if (!state || !session) return "";
-    const current = state;
-    if (narrated)
-      return `<section class="journey-narrated runner-story"><header><p class="kicker">Chandigarh · Sector 22 to Sector 17</p><h2>The long way home, at your pace.</h2><p>${escape(objective(state))}</p><p>Choose the next open stop. Every action route, route choice, city fact and ending is available here without timing, movement or visual interpretation.</p></header><div class="journey-bag" aria-label="Route objects">${bag()}</div>${dialogue()}${!dialog ? `<div class="journey-destinations">${destinations()}</div>` : ""}<aside class="journey-facts" aria-label="Chandigarh facts"><strong>City notes</strong><ul>${CITY_FACTS.map((fact) => `<li>${escape(fact)}</li>`).join("")}</ul></aside><button type="button" class="quiet-action" data-runner-pause aria-pressed="${paused}">${paused ? "Resume city" : "Pause city"}</button><p class="journey-disclosure">The places are based on Chandigarh; the people, paper-display errand and courtyard toy are fictional. Distances are compressed and this is not a navigation map. The table closes after ten foreground minutes.</p></section>`;
-    const toyReady = COURSE_MARKS.filter((mark) => mark.owner === "craft").every((mark) => current.marks.includes(mark.id)) && !current.visited.includes("craft");
-    return `<section class="journey-shell" aria-label="Chandigarh: The Long Way Home"><div class="journey-world"><canvas id="runnerCanvas" width="960" height="620" tabindex="0" aria-label="Playable Chandigarh route. Arrow keys or W A S D move; release to stop. Tap a path to walk there. Space or J jumps. Shift or K uses the scarf. E or Enter talks. Escape stops walking." aria-describedby="journeyHelp"></canvas><div class="journey-topline"><div><span class="journey-eyebrow">SECTOR 22 → SECTOR 17</span><strong data-location>Chandigarh · the long way home</strong></div><button type="button" data-map aria-expanded="${mapOpen}">Route + facts <span aria-hidden="true">↗</span></button></div><div class="journey-toast" data-toast>${escape(state.message)}</div><div class="journey-objective"><span data-power-name>${escape(state.power ? POWERUPS.find((p) => p.id === state!.power)!.label : "Jump + scarf")}</span><p>${escape(objective(state))}</p></div>${paused ? '<div class="journey-paused">The afternoon is on hold.<button type="button" data-runner-pause>Resume city</button></div>' : ""}${mapOpen || journalOpen ? `<section class="journey-map" aria-label="${mapOpen ? "Route and Chandigarh facts" : "Route objects"}"><header><h2>${mapOpen ? "Sector 22 → Sector 17" : "What you carry"}</h2><button type="button" data-close-panel aria-label="Close ${mapOpen ? "route and facts" : "bag"}">×</button></header>${mapOpen ? `<img src="${worldUrl}" alt="A fictional compressed play space connecting a Sector 22 home and market to a crossing, courtyard, wayfinder and Sector 17 plaza."><aside class="journey-facts"><strong>City notes</strong><ul>${CITY_FACTS.map((fact) => `<li>${escape(fact)}</li>`).join("")}</ul></aside>` : ""}<div class="journey-bag">${bag()}</div><div class="journey-destinations">${destinations()}</div></section>` : ""}</div>${dialogue()}<div class="journey-controls"><div class="journey-pad" role="group" aria-label="Walk"><button type="button" data-walk="ArrowUp" aria-label="Walk north">↑</button><button type="button" data-walk="ArrowLeft" aria-label="Walk west">←</button><button type="button" data-walk="ArrowDown" aria-label="Walk south">↓</button><button type="button" data-walk="ArrowRight" aria-label="Walk east">→</button></div><div class="journey-moves"><button type="button" data-jump>Jump <small>J / Space</small></button><button type="button" data-dash>${toyReady ? "Scarf deflect" : "Scarf dash"} <small>K / Shift</small></button></div><button class="journey-interact" type="button" data-interact disabled>Find the next encounter</button><div class="journey-utilities"><button type="button" data-bag aria-expanded="${journalOpen}">Carry</button><button type="button" data-runner-pause aria-pressed="${paused}">${paused ? "Resume" : "Pause"}</button><button type="button" data-runner-story>Read the route</button></div></div><p id="journeyHelp" class="journey-help">Move: WASD / arrows · Jump: Space / J · Scarf: Shift / K · Talk: E · tap paths to travel. <span>Real city references, fictional story and compressed distances.</span></p></section>`;
+    if (!state || terminalOutcome) return "";
+    if (narrated) return textRoute(state);
+    const zombie = state.mode === "zombie";
+    return `<section class="run-stage ${zombie ? "after-dark" : ""}">
+   <canvas id="runnerCanvas" tabindex="0" aria-label="Chandigarh. Use arrows or WASD to steer, jump and slide. P pauses.${zombie ? " Fire with F." : ""}"></canvas>
+   <header><div><span data-street>${zombie ? "Zombie Run" : "City Run"}</span><strong data-district>Chandigarh</strong></div>
+   <button data-runner-pause aria-label="Pause and help" aria-pressed="${paused}">Ⅱ</button></header>
+   <div data-food></div><div data-cue><span data-ahead>Diamond Run</span><strong data-prompt>Opening city…</strong></div>
+   <div class="run-pad">${moves
+     .filter(([id]) => id !== "fire" || zombie)
+     .map(
+       ([id, icon, title, key]) =>
+         `<button type="button" data-move="${id}" aria-label="${title}"><b aria-hidden="true">${icon}</b><span>${title}</span><kbd>${key}</kbd></button>`,
+     )
+     .join("")}</div>
+   <div data-overlay>${panel(state)}</div></section>`;
   }
-  document.addEventListener("click", (event) => {
-    if (!session || terminalOutcome || exitSuspended || interrupted) return;
-    const t = event.target as Element;
-    const visit = t.closest<HTMLElement>("[data-visit]");
-    if (visit) {
-      const id = visit.dataset.visit as PlaceId;
-      if (PLACES.some((p) => p.id === id)) travel(id);
+  document.addEventListener("click", (e) => {
+    const cover = (e.target as Element)
+      .closest("[data-atlas]")
+      ?.closest(".run-cover,.runner-story");
+    if (cover && (!state || welcome)) {
+      openAtlas(cover);
       return;
     }
-    if (t.closest("[data-jump], [data-dash]")) {
-      if (!isSuspended() && !dialog && !mapOpen && !journalOpen) {
-        if (t.closest("[data-jump]")) jumpQueued = true;
-        else dashQueued = true;
-        options.audio.resumeFromGesture();
-      }
+    if (!state || !live()) return;
+    const t = (e.target as Element).closest<HTMLButtonElement>("button");
+    if (!t || !t.closest(".game-chamber-sector-sprint") || !enforceBoundary())
+      return;
+    if (t.hasAttribute("data-finish") && done) {
+      emitTerminal(completedJourney(state) ? "completed" : "abandoned");
       return;
     }
-    if (t.closest("[data-course-start]") && dialog) {
-      const id = dialog;
-      dialog = null;
-      reply = false;
-      travel(id);
-      return;
-    }
-    const choice = t.closest<HTMLElement>("[data-encounter-choice]");
-    if (choice) {
-      choose(Number(choice.dataset.encounterChoice));
-      return;
-    }
-    if (t.closest("[data-dialog-close]")) {
-      closeDialog();
-      return;
-    }
-    if (t.closest("[data-runner-pause]")) {
-      suspend(!paused, "pause");
-      if (!paused) options.audio.resumeFromGesture();
+    if (t.dataset.read && welcome) {
+      configure(t.dataset.read as Mode);
+      welcome = false;
       publish();
       return;
     }
-    if (t.closest("[data-runner-story]")) {
-      clearInput();
-      stopLoop();
-      narrated = true;
-      mapOpen = false;
-      journalOpen = false;
-      dialog = null;
-      publish("[data-visit]");
+    if (t.matches("[data-runner-pause],[data-resume]") && !done) {
+      suspend(!paused, "pause");
+      if (!paused) options.audio.resumeFromGesture();
       return;
     }
-    if (t.closest("[data-interact]")) {
-      const p = state && nearby(state);
-      if (p && !isSuspended()) openEncounter(p.id);
+    if (t.matches("[data-runner-story]")) {
+      switchToText();
       return;
     }
-    if (t.closest("[data-map], [data-bag], [data-close-panel]")) {
-      clearInput();
-      dialog = null;
-      reply = false;
-      mapOpen = t.closest("[data-map]") ? !mapOpen : false;
-      journalOpen = t.closest("[data-bag]") ? !journalOpen : false;
-      publish(mapOpen || journalOpen ? "[data-close-panel]" : "#runnerCanvas");
-      return;
-    }
-    if (
-      t instanceof HTMLCanvasElement &&
-      t.id === "runnerCanvas" &&
-      state &&
-      camera &&
-      !isSuspended() &&
-      !dialog &&
-      !mapOpen &&
-      !journalOpen
-    ) {
-      const e = event as MouseEvent;
-      const r = t.getBoundingClientRect();
-      state = {
-        ...state,
-        route: routeTo(state, {
-          x: camera.x + ((e.clientX - r.left) / r.width) * camera.width,
-          y: camera.y + ((e.clientY - r.top) / r.height) * camera.height,
-        }),
-      };
-      t.focus({ preventScroll: true });
-      options.audio.resumeFromGesture();
-    }
+    if (done || (paused && !narrated)) return;
+    if (narrated && t.matches("[data-take]")) {
+      const before = state;
+      state = choosePad(state, true);
+      if (state !== before && !paused) tone("transform");
+      publish();
+    } else if (t.matches("[data-step],[data-assist]")) {
+      const before = state;
+      state = assist(narrated ? choosePad(state, false) : state);
+      if (!narrated) world?.draw(state, 0);
+      if (!paused && currentBeat(before)?.kind === "zombie") tone("shot");
+      afterStep(before);
+      if (!narrated && !done) {
+        overlay();
+        mount();
+        options.focus(focusSelector());
+      }
+    } else if (t.matches("[data-retry]")) {
+      state = retry(state);
+      overlay();
+      mount();
+      options.focus(focusSelector());
+    } else if (t.dataset.move) trigger(t.dataset.move as Action);
   });
-  document.addEventListener("pointerdown", (event) => {
+  document.addEventListener("keydown", (e) => {
     if (
-      !session ||
-      !state ||
+      !live() ||
       narrated ||
-      isSuspended() ||
-      dialog ||
-      mapOpen ||
-      journalOpen
+      done ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.altKey ||
+      (e.target as Element).closest("dialog,summary,input,select")
     )
       return;
-    const t = (event.target as Element).closest<HTMLElement>("[data-walk]");
-    if (!t) return;
-    event.preventDefault();
-    pointers.set(event.pointerId, t.dataset.walk!);
-    state = { ...state, route: [] };
-    try {
-      t.setPointerCapture(event.pointerId);
-    } catch {
-      /* A released pointer still clears through the document handlers. */
+    const k = e.key.toLowerCase();
+    if (k === "p" || k === "escape") {
+      if (!e.repeat) suspend(!paused, "pause");
+      return;
     }
-    options.audio.resumeFromGesture();
+    const a = keyMap[k];
+    if (
+      !a ||
+      paused ||
+      state?.phase !== "running" ||
+      (k === " " && (e.target as Element).closest("button"))
+    )
+      return;
+    e.preventDefault();
+    if (!e.repeat) trigger(a);
   });
-  for (const name of ["pointerup", "pointercancel", "lostpointercapture"])
-    document.addEventListener(name, (event) => {
-      pointers.delete((event as PointerEvent).pointerId);
+  document.addEventListener("pointerdown", (e) => {
+    if (
+      (e.target as Element).id !== "runnerCanvas" ||
+      !live() ||
+      paused ||
+      !e.isPrimary
+    )
+      return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    (e.target as Element).setPointerCapture(e.pointerId);
+  });
+  document.addEventListener("pointerup", (e) => {
+    if (!drag || drag.id !== e.pointerId) return;
+    const dx = e.clientX - drag.x,
+      dy = e.clientY - drag.y;
+    drag = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) {
+      trigger("fire");
+      return;
+    }
+    trigger(
+      Math.abs(dx) > Math.abs(dy)
+        ? dx > 0
+          ? "right"
+          : "left"
+        : dy > 0
+          ? "slide"
+          : "jump",
+    );
+  });
+  for (const event of ["pointercancel", "lostpointercapture"])
+    document.addEventListener(event, () => {
+      drag = null;
     });
-  document.addEventListener("keydown", (event) => {
-    if (!session || !state || terminalOutcome || narrated || isSuspended())
-      return;
-    if ((event.target as Element).closest("input,textarea,select,dialog"))
-      return;
-    if (event.key === "Escape") {
-      clearInput();
-      if (mapOpen || journalOpen) {
-        mapOpen = false;
-        journalOpen = false;
-        publish();
-      }
-      return;
-    }
-    if (event.key === "Tab") {
-      shiftPending = false;
-      return;
-    }
-    if (
-      document.activeElement?.id !== "runnerCanvas" ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey
-    )
-      return;
-    if (dialog || mapOpen || journalOpen) return;
-    if (event.key === "Shift") {
-      if (!event.repeat) shiftPending = true;
-      return;
-    }
-    const k = event.key.length === 1 ? event.key.toLowerCase() : event.key;
-    if ((k === " " || k === "j" || k === "k") && !event.repeat) {
-      if (k === " " && (event.target as Element).closest("button")) return;
-      event.preventDefault();
-      if (k === " " || k === "j") jumpQueued = true;
-      else dashQueued = true;
-      options.audio.resumeFromGesture();
-      return;
-    }
-    if (
-      [
-        "ArrowUp",
-        "ArrowDown",
-        "ArrowLeft",
-        "ArrowRight",
-        "w",
-        "a",
-        "s",
-        "d",
-      ].includes(k)
-    ) {
-      event.preventDefault();
-      keys.add(k);
-      state = { ...state, route: [] };
-      options.audio.resumeFromGesture();
-    } else if (
-      (k === "e" || k === "Enter") &&
-      !event.repeat &&
-      (event.target as Element).id === "runnerCanvas"
-    ) {
-      const p = nearby(state);
-      if (p) {
-        event.preventDefault();
-        openEncounter(p.id);
-      }
-    }
-  });
-  document.addEventListener("focusout", (event) => {
-    if ((event.target as Element)?.id !== "runnerCanvas") return;
-    keys.clear();
-    shiftPending = false;
-    const next = event.relatedTarget;
-    if (
-      !(next instanceof Element) ||
-      !next.closest("[data-walk], [data-jump], [data-dash]")
-    )
-      clearInput();
-  });
-  document.addEventListener("keyup", (event) => {
-    if (event.key === "Shift") {
-      if (
-        shiftPending &&
-        session &&
-        state &&
-        !terminalOutcome &&
-        !isSuspended() &&
-        !dialog &&
-        !mapOpen &&
-        !journalOpen &&
-        document.activeElement?.id === "runnerCanvas"
-      )
-        dashQueued = true;
-      shiftPending = false;
-    }
-    keys.delete(event.key.length === 1 ? event.key.toLowerCase() : event.key);
-  });
-  document.addEventListener("visibilitychange", () => {
-    settleClock();
-    clearInput();
-    stopLoop();
-    if (document.hidden) options.audio.suspend();
-    else startClock();
-    mount();
-  });
-  window.addEventListener("blur", () => {
-    if (session) suspend(true, "blur");
-  });
-  window.addEventListener("focus", () => {
-    if (session) suspend(false, "blur");
-  });
+  document.addEventListener("visibilitychange", () =>
+    suspend(document.hidden || !document.hasFocus(), "blur"),
+  );
+  window.addEventListener("blur", () => suspend(true, "blur"));
+  window.addEventListener("focus", () => suspend(false, "blur"));
   window.addEventListener("resize", () => {
-    camera = undefined;
-    draw();
+    if (state && world) world.draw(state, 0);
   });
-  reduced.addEventListener("change", (event) => {
-    if (event.matches && session) {
-      clearInput();
-      stopLoop();
-      narrated = true;
-      dialog = null;
-      mapOpen = false;
-      journalOpen = false;
-      publish("[data-visit]");
-    }
+  reduced.addEventListener("change", (e) => {
+    if (e.matches) switchToText();
   });
   return Object.freeze({
     start,
@@ -760,14 +756,18 @@ export function createSectorSprintTable(options: TableOptions) {
         markup: render(),
         status: statusMessage,
         focusSelector: focusSelector(),
-        runner: state
-          ? {
-              ...structuredClone(state),
-              mechanicsVersion: 3,
-              elapsedMs: elapsed(),
-              paused: isSuspended(),
-            }
-          : null,
+        runner:
+          state && !terminalOutcome
+            ? {
+                ...structuredClone(state),
+                pad: structuredClone(upcomingPad(state)),
+                beat: structuredClone(currentBeat(state)),
+                mechanicsVersion: 4,
+                elapsedMs: elapsed(),
+                paused: isSuspended(),
+                narrated,
+              }
+            : null,
       };
     },
     afterRender: mount,

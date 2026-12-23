@@ -2,352 +2,361 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { createBrowserEvidenceHarness } from "./evidence-harness.mjs";
-const root = resolve(import.meta.dirname, "../.."),
-  output = resolve(root, "artifacts/chandigarh-redesign");
+
+const root = resolve(import.meta.dirname, "../..");
+const output = resolve(root, "artifacts/chandigarh-redesign");
 await mkdir(output, { recursive: true });
 const harness = await createBrowserEvidenceHarness({
   root,
   previewRoot: resolve(root, "dist"),
-  port: 4199,
-  launchOptions: { headless: true },
+  // Chromium's macOS headless shell otherwise defaults to a CPU-only
+  // SwiftShader renderer even on Metal-capable Macs.
+  launchOptions: {
+    headless: true,
+    args: process.platform === "darwin" ? ["--use-angle=metal"] : [],
+  },
 });
-const external = [];
-const results = [];
-async function open(viewport, { narrated = false, clock = false } = {}) {
-  const context = await harness.context({
-    viewport,
-    reducedMotion: narrated ? "reduce" : "no-preference",
-  });
-  await context.addInitScript(() =>
-    localStorage.setItem("nindova:house:adult-audience:v1", "acknowledged"),
-  );
-  const { page } = await harness.page(context);
-  page.on("request", (r) => {
-    if (
-      !r.url().startsWith("http://127.0.0.1:4199") &&
-      !r.url().startsWith("data:")
-    )
-      external.push(r.url());
-  });
-  if (clock) await page.clock.install();
-  await page.goto("http://127.0.0.1:4199/house/#game/sector-sprint");
-  await page.waitForFunction(() => Boolean(window.__house));
-  if (!narrated) await page.click('[data-runner-route="action"]');
-  if (narrated) {
-    await page.click('[data-encounter-choice="0"]');
-    await page.click("[data-dialog-close]");
-  }
-  return { context, page };
-}
-async function talk(page, id) {
-  await page.click(`[data-visit="${id}"]`);
-  await page.click('[data-encounter-choice="1"]');
-  await page.click("[data-dialog-close]");
-}
-try {
-  for (const viewport of [
-    { width: 1440, height: 900 },
-    { width: 1280, height: 720 },
-    { width: 375, height: 812 },
-    { width: 320, height: 568 },
-  ]) {
-    const { context, page } = await open(viewport);
-    await page.waitForFunction(
+
+// Read only the public snapshot. Every action travels through the canvas
+// keyboard handler or an on-screen button, never through an engine shortcut.
+function steer({ touch }) {
+  return new Promise((resolvePlay, reject) => {
+    const frames = [],
+      districts = new Set(),
+      actions = [],
+      gates = [],
+      snacks = new Set(),
+      threats = new Set();
+    const end = setTimeout(
       () =>
-        document.querySelector("#runnerCanvas")?.dataset.art ===
-          "illustrated" &&
-        document.querySelector("#runnerCanvas")?.dataset.character === "atlas",
+        reject(
+          new Error(
+            "Tricity run stalled: " + JSON.stringify(window.__house.runner),
+          ),
+        ),
+      260_000,
     );
+    const keys = {
+      left: "ArrowLeft",
+      right: "ArrowRight",
+      jump: "ArrowUp",
+      slide: "ArrowDown",
+      fire: "f",
+    };
+    const canvas = document.querySelector("#runnerCanvas");
+    let prev = 0,
+      acted = -1,
+      saved = false,
+      boosted = false;
+    function press(move) {
+      actions.push(move);
+      if (touch) document.querySelector('[data-move="' + move + '"]').click();
+      else
+        for (const type of ["keydown", "keyup"])
+          canvas.dispatchEvent(
+            new KeyboardEvent(type, {
+              key: keys[move],
+              bubbles: true,
+              cancelable: true,
+            }),
+          );
+    }
+    function play(t) {
+      try {
+        const s = window.__house.runner;
+        if (!s || s.narrated || s.phase === "retry" || s.paused)
+          throw new Error("Unexpected interruption: " + JSON.stringify(s));
+        if (prev) frames.push(t - prev);
+        prev = t;
+        districts.add(document.querySelector("[data-district]").textContent);
+        if (s.beat?.kind === "zombie" && s.hits === s.beat.armor)
+          threats.add(s.index);
+        if (s.rescued) saved = true;
+        if (s.boostedJump) boosted = true;
+        if (s.boost) snacks.add(s.boost);
+        if (s.chapter > gates.length) gates.push(s.chapter);
+        if (s.phase === "arrived") {
+          clearTimeout(end);
+          frames.sort((a, b) => a - b);
+          resolvePlay({
+            actions,
+            districts: [...districts],
+            gates,
+            snacks: [...snacks],
+            saved,
+            boosted,
+            threatsCleared: threats.size,
+            frames: frames.length,
+            p95: frames[Math.ceil(frames.length * 0.95) - 1],
+            elapsedMs: s.elapsedMs,
+            mode: s.mode,
+            pattern: s.pattern,
+            index: s.index,
+          });
+          return;
+        }
+        if (s.pad) {
+          if (s.lane !== s.pad.lane)
+            press(s.lane < s.pad.lane ? "right" : "left");
+          requestAnimationFrame(play);
+          return;
+        }
+        const b = s.beat;
+        // Exercise a real guard rescue in the first gallery crossing.
+        if (!touch && b.at === 245 && s.boost === "guard") acted = s.index;
+        if (
+          s.index !== acted &&
+          b.at - s.distance <= (b.kind === "zombie" ? 13 : 6)
+        ) {
+          if (b.kind === "turn") press(b.lane < 0 ? "left" : "right");
+          else if (b.kind === "jump" || b.kind === "slide") press(b.kind);
+          else {
+            for (let n = 0; n < Math.abs(s.lane - b.lane); n++)
+              press(s.lane < b.lane ? "right" : "left");
+          }
+          acted = s.index;
+        }
+        if (
+          b.kind === "zombie" &&
+          acted === s.index &&
+          s.hits < b.armor &&
+          !s.shot &&
+          !s.fireQueued
+        )
+          press("fire");
+        requestAnimationFrame(play);
+      } catch (error) {
+        clearTimeout(end);
+        reject(error);
+      }
+    }
+    requestAnimationFrame(play);
+  });
+}
+
+async function run(mode, pattern, viewport) {
+  const touch = mode === "zombie";
+  const { page, context } = await harness.open({
+    contextOptions: {
+      viewport,
+      hasTouch: touch,
+      reducedMotion: "no-preference",
+    },
+    adapters: [
+      () =>
+        localStorage.setItem("nindova:house:adult-audience:v1", "acknowledged"),
+    ],
+    target: harness.origin + "/house/#game/sector-sprint",
+    pageOptions: { errorPrefix: mode + " " },
+  });
+  const shot = (label) =>
+    page.screenshot({ path: resolve(output, mode + "-" + label + ".png") });
+  try {
+    await page.selectOption("#runCourse", pattern);
+    await shot("cover");
+    await page.click(
+      '[data-runner-route="' + (touch ? "zombie" : "action") + '"]',
+    );
+    await page.waitForSelector('#runnerCanvas[data-art="webgl"]', {
+      timeout: 15000,
+    });
+    await shot("start");
     assert.equal(
       await page.evaluate(() => document.documentElement.scrollWidth),
       viewport.width,
     );
-    const edgePixel = await page.locator("#runnerCanvas").evaluate(canvas =>
-      [...canvas.getContext("2d").getImageData(canvas.width - 20, Math.floor(canvas.height / 2), 1, 1).data],
-    );
-    assert.ok(edgePixel[0] + edgePixel[1] + edgePixel[2] > 0, "the city fills the wide canvas instead of leaving an unpainted strip");
-    const idle = await page.evaluate(() => window.__house.runner);
-    await page.waitForTimeout(250);
-    assert.equal(await page.evaluate(() => window.__house.runner.x), idle.x);
-    assert.equal(
-      await page.evaluate(() => window.__house.runner.walking),
-      false,
-    );
-    await page.locator("#runnerCanvas").focus();
-    await page.keyboard.down("ArrowRight");
-    await page.waitForTimeout(200);
-    await page.keyboard.up("ArrowRight");
-    await page.waitForTimeout(50);
-    const stopped = await page.evaluate(() => window.__house.runner);
-    assert.ok(stopped.x > idle.x);
-    assert.equal(stopped.walking, false);
-    await page.waitForTimeout(150);
-    assert.equal(await page.evaluate(() => window.__house.runner.x), stopped.x);
-    await page.screenshot({
-      path: resolve(output, `world-${viewport.width}.png`),
-      fullPage: true,
-    });
-    const box = await page.locator('[data-walk="ArrowLeft"]').boundingBox();
-    assert.ok(box.width >= 44 && box.height >= 44);
-    await page.locator('[data-walk="ArrowLeft"]').dispatchEvent("pointerdown", {
-      pointerId: 13,
-      pointerType: "touch",
-      bubbles: true,
-    });
-    await page.waitForTimeout(150);
-    await page
-      .locator('[data-walk="ArrowLeft"]')
-      .dispatchEvent("pointercancel", {
-        pointerId: 13,
-        pointerType: "touch",
-        bubbles: true,
-      });
-    await page.waitForTimeout(50);
-    assert.equal(
-      await page.evaluate(() => window.__house.runner.walking),
-      false,
-    );
-    // Rebuilding the canvas for overlays must preserve the active power label.
-    const powerLabel = await page.locator("[data-power-name]").innerText();
-    await page.click("[data-map]");
-    assert.equal(await page.locator("[data-power-name]").innerText(), powerLabel);
-    await page.click("[data-close-panel]");
-    await page.click(".journey-controls [data-runner-pause]");
-    assert.equal(await page.locator("[data-power-name]").innerText(), powerLabel);
-    await page.click(".journey-controls [data-runner-pause]");
-    const cdp = await context.newCDPSession(page);
-    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-    await page.locator("#runnerCanvas").focus();
-    const startPosition = await page.evaluate(() => ({
-      x: window.__house.runner.x,
-      y: window.__house.runner.y,
-    }));
-    await page.keyboard.press("Shift+Tab");
-    await page.waitForTimeout(100);
-    assert.deepEqual(
-      await page.evaluate(() => ({
-        x: window.__house.runner.x,
-        y: window.__house.runner.y,
-      })),
-      startPosition,
-    );
-    assert.equal(await page.evaluate(() => window.__house.runner.dashMs), 0);
-    const frameSamples = [];
-    const sampleP95 = [];
-    for (let run = 0; run < 3; run++) {
-      await page.locator("#runnerCanvas").focus();
-      const direction = run % 2 === 0 ? "ArrowRight" : "ArrowLeft";
-      await page.keyboard.down(direction);
-      await page.keyboard.press("Space");
-      await page.keyboard.press("k");
-      const intervals = await page.evaluate(
-        () => new Promise((resolve) => {
-          const times = [];
-          let last = 0;
-          const sample = (t) => {
-            if (last) times.push(t - last);
-            last = t;
-            if (times.length < 120) requestAnimationFrame(sample);
-            else resolve(times);
-          };
-          requestAnimationFrame(sample);
-        }),
-      );
-      await page.keyboard.up(direction);
-      frameSamples.push(intervals);
-      const sorted = [...intervals].sort((a, b) => a - b);
-      sampleP95.push(sorted[Math.ceil(sorted.length * 0.95) - 1]);
-    }
-    assert.equal(await page.locator("#runnerCanvas").getAttribute("data-character"), "atlas");
-    const p95 = [...sampleP95].sort((a, b) => a - b)[1];
-    results.push({
-      viewport,
-      p95,
-      sampleP95,
-      worstSampleP95: Math.max(...sampleP95),
-      frameSamples,
-      activity: "three active movement/jump/dash samples, character atlas loaded",
-      quality: await page.locator("#runnerCanvas").getAttribute("data-quality"),
-    });
-    await writeFile(resolve(output, "performance.json"), JSON.stringify(results, null, 2));
-    assert.ok(p95 < 35, `4x CPU median sampled p95 ${p95}ms at ${viewport.width}; samples ${sampleP95.join(", ")}`);
-    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
-    if (viewport.width === 1440) {
-      // Play every course with real movement and jump input; no state teleports or item injection.
-      for (const id of ["market"]) {
-        for (let ribbon = 0; ribbon < 3; ribbon++) {
-          await page.click("[data-map]");
-          await page.click(`[data-visit="${id}"]`);
-          await page.waitForFunction(
-            () => window.__house.runner?.route.length === 0,
-            null,
-            { timeout: 35000 },
-          );
-          await page.locator("#runnerCanvas").focus();
-          await page.keyboard.press("Space");
-          await page.waitForFunction(
-            (expected) => window.__house.runner?.marks.length >= expected,
-            ribbon + 1,
-          );
-          await page.waitForFunction(() => window.__house.runner?.z === 0);
-        }
-        await page.screenshot({
-          path: resolve(output, `course-${id}.png`),
-          fullPage: true,
-        });
-      }
-      await page.click("[data-map]");
-      await page.click('[data-visit="roses"]');
-      await page.waitForFunction(() => window.__house.runner?.route.length === 0, null, { timeout: 35000 });
-      await page.click("[data-interact]");
-      await page.click('[data-encounter-choice="0"]');
-      await page.click("[data-dialog-close]");
-
-      for (let signal = 0; signal < 3; signal++) {
-        await page.click("[data-map]");
-        await page.click('[data-visit="craft"]');
-        await page.waitForFunction(() => window.__house.runner?.route.length === 0, null, { timeout: 35000 });
-        await page.locator("#runnerCanvas").focus();
-        await page.keyboard.press("Space");
-        await page.waitForFunction((expected) => window.__house.runner?.marks.length >= expected, signal + 4);
-        await page.waitForFunction(() => window.__house.runner?.z === 0);
-      }
-      await page.click("[data-map]");
-      await page.click('[data-visit="craft"]');
-      await page.waitForFunction(() => window.__house.runner?.route.length === 0, null, { timeout: 35000 });
-      for (let deflection = 1; deflection <= 3; deflection++) {
-        await page.waitForFunction(() => window.__house.runner?.toySignalMs <= 0);
-        await page.locator("#runnerCanvas").focus();
-        await page.keyboard.press("k");
-        await page.waitForFunction((expected) => window.__house.runner?.toyPhase >= expected, deflection);
-      }
-      await page.screenshot({ path: resolve(output, "courtyard-toy.png"), fullPage: true });
-      for (const id of ["lake", "home"]) {
-        await page.click("[data-map]");
-        await page.click(`[data-visit="${id}"]`);
-        await page.waitForFunction(
-          () => window.__house.runner?.route.length === 0,
-          null,
-          { timeout: 35000 },
+    const targets = await page.locator("[data-move]").evaluateAll((buttons) =>
+      buttons.map((b) => {
+        const r = b.getBoundingClientRect();
+        return (
+          r.width >= 44 &&
+          r.height >= 44 &&
+          r.left >= 0 &&
+          r.right <= innerWidth &&
+          r.bottom <= innerHeight
         );
-        await page.click("[data-interact]");
-        await page.click('[data-encounter-choice="0"]');
-        await page.screenshot({
-          path: resolve(output, `encounter-${id}.png`),
-          fullPage: true,
-        });
-        await page.click("[data-dialog-close]");
+      }),
+    );
+    assert.equal(targets.length, touch ? 5 : 4);
+    assert.ok(
+      targets.every(Boolean),
+      "the controls are all on screen and at least 44px in each dimension",
+    );
+    const result = page.evaluate(steer, { touch });
+    const photos = (async () => {
+      for (const [at, name] of [
+        [51, "market"],
+        [61, "spring"],
+        [182, "chowk"],
+        [255, "museum"],
+        [344, "college"],
+        [454, "plaza"],
+        [487, "food"],
+        [645, "assembly"],
+        [899, "mohali"],
+        [1036, "garden"],
+        [1204, "lake"],
+        [1365, "crown"],
+      ]) {
+        await page.waitForFunction(
+          (d) => window.__house.runner?.distance >= d,
+          at,
+          { timeout: 100_000 },
+        );
+        console.log(mode, name);
+        await shot(name);
       }
-      await page.waitForSelector(".curtain-call");
-      const result = await page.evaluate(
-        () => window.__house.memory.latestByGame["sector-sprint"],
-      );
-      assert.equal(result.gameVersion, "3.0.0");
-      assert.equal(result.completionFacts.finalChapter, "Paper in the plaza");
-      assert.doesNotMatch(
-        await page.evaluate(() => localStorage.getItem("nindova:house:v2")),
-        /\"(?:bag|visited|x|y|elapsedMs|choices)\"/,
-      );
-    }
+    })();
+    const [journey] = await Promise.all([result, photos]);
+    await shot("finish");
+    console.log(
+      mode,
+      pattern,
+      "rendered frames",
+      journey.frames,
+      "p95 interval",
+      journey.p95.toFixed(1),
+      "ms",
+    );
+    assert.equal(journey.boosted, true);
+    assert.deepEqual(
+      journey.snacks,
+      touch ? ["spring", "guard", "pulse"] : ["spring", "guard"],
+    );
+    if (!touch) assert.equal(journey.saved, true);
+    assert.equal(journey.mode, mode);
+    assert.equal(journey.pattern, pattern);
+    assert.deepEqual(journey.gates, [1, 2, 3, 4, 5]);
+    assert.deepEqual(journey.districts, [
+      "Sector 8",
+      "Sector 9",
+      "Sector 10",
+      "Sector 11",
+      "Sector 17",
+      "Capitol Complex",
+      "Mohali",
+      "Panchkula",
+      "Sukhna Lake",
+    ]);
+    assert.equal(journey.threatsCleared, touch ? 20 : 0);
+    assert.equal(journey.actions.includes("fire"), touch);
+    for (const action of ["jump", "slide", "left", "right"])
+      assert.ok(journey.actions.includes(action));
+    await page.click("[data-finish]");
+    await page.waitForSelector(".curtain-call");
+    const record = await page.evaluate(
+      () => window.__house.memory.latestByGame["sector-sprint"],
+    );
+    assert.equal(record.gameVersion, "4.0.0");
+    assert.equal(record.completionFacts.finalChapter, "Sukhna Lake");
+    assert.doesNotMatch(
+      await page.evaluate(() => localStorage.getItem("nindova:house:v2")),
+      /"(?:practice|pattern|x|lane|hits|distance|elapsedMs|fireQueued|boost|lastPadAt)"/,
+    );
+    return { viewport, ...journey };
+  } catch (error) {
+    await shot("failure");
+    console.error(mode, await page.locator("body").innerText(), harness.errors);
+    throw error;
+  } finally {
     await context.close();
   }
-  // Same encounters and choices without motion; Pause holds time without disabling reading.
-  const story = await open(
-    { width: 375, height: 812 },
-    { narrated: true, clock: true },
-  );
-  await story.page.click("[data-runner-pause]");
-  await story.page.clock.fastForward(700000);
-  for (const id of ["market", "roses", "craft", "lake", "home"])
-    await talk(story.page, id);
-  await story.page.waitForSelector(".curtain-call");
-  assert.equal(await story.page.locator("#runnerCanvas").count(), 0);
-  await story.context.close();
-  // A runtime reduced-motion change keeps action progress, choices and elapsed budget.
-  const liveSwitch = await open({ width: 375, height: 812 });
-  for (let ribbon = 0; ribbon < 3; ribbon++) {
-    await liveSwitch.page.click("[data-map]");
-    await liveSwitch.page.click('[data-visit="market"]');
-    await liveSwitch.page.waitForFunction(
-      () => window.__house.runner?.route.length === 0,
-      null,
-      { timeout: 35000 },
+}
+
+async function recovery() {
+  const { page, context } = await harness.open({
+    contextOptions: {
+      viewport: { width: 320, height: 568 },
+      hasTouch: true,
+      reducedMotion: "no-preference",
+    },
+    adapters: [
+      () =>
+        localStorage.setItem("nindova:house:adult-audience:v1", "acknowledged"),
+    ],
+    target: harness.origin + "/house/#game/sector-sprint",
+    pageOptions: { errorPrefix: "recovery " },
+  });
+  const snapshot = () => page.evaluate(() => window.__house.runner);
+  try {
+    await page.tap('[data-runner-route="action"]');
+    await page.waitForSelector('#runnerCanvas[data-art="webgl"]', {
+      timeout: 15000,
+    });
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      320,
     );
-    await liveSwitch.page.locator("#runnerCanvas").focus();
-    await liveSwitch.page.keyboard.press("Space");
-    await liveSwitch.page.waitForFunction(
-      (expected) => window.__house.runner?.marks.length >= expected,
-      ribbon + 1,
+    const cdp = await context.newCDPSession(page);
+    const pointer = (type, x) =>
+      cdp.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: x === undefined ? [] : [{ x, y: 305 }],
+      });
+    await pointer("touchStart", 100);
+    await pointer("touchMove", 200);
+    await pointer("touchCancel");
+    assert.equal((await snapshot()).lane, 0);
+    await page.waitForSelector("[data-retry]");
+    const miss = await snapshot();
+    assert.equal(miss.phase, "retry");
+    assert.equal(miss.chapter, 0);
+    await page.screenshot({ path: resolve(output, "retry-320.png") });
+    await page.tap("[data-retry]");
+    const replay = await snapshot();
+    assert.equal(replay.index, miss.index);
+    assert.ok(replay.distance < miss.distance);
+    await pointer("touchStart", 100);
+    await pointer("touchMove", 200);
+    await pointer("touchEnd");
+    assert.equal(
+      (await snapshot()).lane,
+      1,
+      "a swipe steers through the reopened gap",
     );
-    await liveSwitch.page.waitForFunction(() => window.__house.runner?.z === 0);
+    await page.waitForFunction(
+      (i) => window.__house.runner.index > i,
+      miss.index,
+    );
+    await page.waitForSelector("[data-assist]");
+    const jump = await snapshot();
+    assert.equal(jump.beat.kind, "jump");
+    await page.tap("[data-assist]");
+    const assisted = await snapshot();
+    assert.equal(assisted.index, jump.index + 1);
+    assert.equal(assisted.phase, "running");
+    assert.equal(assisted.chapter, jump.chapter);
+    assert.equal(
+      await page.evaluate(
+        () => window.__house.memory.latestByGame["sector-sprint"],
+      ),
+      undefined,
+    );
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.keyboard.press("ArrowLeft");
+    assert.equal((await snapshot()).lane, 0);
+    await page.screenshot({ path: resolve(output, "landscape-1280.png") });
+    await page.waitForFunction(
+      (i) => window.__house.runner.index > i,
+      assisted.index,
+    );
+  } finally {
+    await context.close();
   }
-  const beforeSwitch = await liveSwitch.page.evaluate(() => window.__house.runner);
-  assert.deepEqual(beforeSwitch.visited, ["market"]);
-  assert.equal(beforeSwitch.choices.market, 0);
-  assert.ok(beforeSwitch.elapsedMs > 0);
-  await liveSwitch.page.emulateMedia({ reducedMotion: "reduce" });
-  await liveSwitch.page.waitForSelector(".runner-story");
-  const afterSwitch = await liveSwitch.page.evaluate(() => window.__house.runner);
-  for (const key of ["visited", "choices", "bag", "marks", "x", "y"])
-    assert.deepEqual(afterSwitch[key], beforeSwitch[key], `${key} survives the route switch`);
-  assert.ok(afterSwitch.elapsedMs >= beforeSwitch.elapsedMs, "the foreground budget continues instead of restarting");
-  assert.match(await liveSwitch.page.locator(".runner-story").innerText(), /raised sign route|shaded street/i);
-  await liveSwitch.context.close();
-  const capped = await open(
-    { width: 375, height: 812 },
-    { narrated: true, clock: true },
-  );
-  await capped.page.clock.fastForward(600001);
-  await capped.page.waitForSelector(".curtain-call");
-  assert.equal(
-    await capped.page.evaluate(
-      () => window.__house.memory.latestByGame["sector-sprint"],
-    ),
-    undefined,
-  );
-  await capped.context.close();
-  const early = await open({ width: 375, height: 812 }, { narrated: true });
-  await early.page.click('[data-visit="home"]');
-  assert.match(await early.page.locator(".journey-dialog").innerText(), /Follow the paper route|ready/i);
-  assert.equal(
-    await early.page.evaluate(
-      () => window.__house.memory.latestByGame["sector-sprint"],
-    ),
-    undefined,
-  );
-  await early.context.close();
-  const reload = await open({ width: 375, height: 812 });
-  await reload.page.reload();
-  await reload.page.waitForSelector(".runner-restore-banner");
-  assert.equal(await reload.page.evaluate(() => window.__house.active), null);
-  await reload.context.close();
-  const blur = await open({ width: 375, height: 812 });
-  await blur.page.click("[data-map]");
-  await blur.page.click('[data-visit="market"]');
-  await blur.page.waitForFunction(() => window.__house.runner.walking);
-  await blur.page.evaluate(() => window.dispatchEvent(new Event("blur")));
-  const before = await blur.page.evaluate(() => window.__house.runner);
-  await blur.page.waitForTimeout(150);
-  assert.equal(
-    await blur.page.evaluate(() => window.__house.runner.x),
-    before.x,
-  );
-  await blur.page.evaluate(() => window.dispatchEvent(new Event("focus")));
-  await blur.page.waitForTimeout(150);
-  assert.equal(
-    await blur.page.evaluate(() => window.__house.runner.walking),
-    false,
-  );
-  await blur.context.close();
-  assert.deepEqual(external, []);
-  assert.deepEqual(harness.errors, []);
+}
+try {
+  const results = await Promise.all([
+    run("city", "classic", { width: 1440, height: 900 }),
+    run("zombie", "switchback", { width: 375, height: 812 }),
+  ]);
   await writeFile(
     resolve(output, "performance.json"),
     JSON.stringify(results, null, 2),
   );
-  console.log(
-    "Chandigarh exploration, all destinations, idle/release/cancel/blur, completion, early home, cap, narrated equivalence, phone layouts and 4x CPU frames passed.",
-    JSON.stringify(results.map(({ frameSamples, ...result }) => result)),
+  await recovery();
+  assert.deepEqual(harness.errors, []);
+  assert.ok(
+    harness.requests.every((url) => new URL(url).origin === harness.origin),
   );
 } finally {
   await harness.close();

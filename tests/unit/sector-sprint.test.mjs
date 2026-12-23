@@ -1,184 +1,451 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import ts from "typescript";
-import { readFile } from "node:fs/promises";
-const source = await readFile(
-  new URL("../../apps/house/src/sector-sprint.ts", import.meta.url),
-  "utf8",
+import {
+  GATES,
+  JOURNEY_BOUNDARY_MS,
+  PLACES,
+  TURNS,
+  assist,
+  choosePad,
+  command,
+  completedJourney,
+  course,
+  createJourney,
+  currentBeat,
+  height,
+  locationAt,
+  pads,
+  promptFor,
+  retry,
+  speed,
+  stepJourney,
+  upcomingPad,
+} from "../../apps/house/src/sector-sprint.ts";
+
+const variants = ["city", "zombie"].flatMap((mode) =>
+  ["classic", "switchback"].map((pattern) => [mode, pattern]),
 );
-const code = ts.transpileModule(source, {
-  compilerOptions: {
-    target: ts.ScriptTarget.ES2022,
-    module: ts.ModuleKind.ES2022,
-  },
-}).outputText;
-const G = await import(
-  `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`
-);
-test("standing still never advances the character or animates walking", () => {
-  let s = G.createJourney();
-  for (let i = 0; i < 600; i++) s = G.stepJourney(s, { x: 0, y: 0 }, 16.67);
-  assert.equal(s.x, 310);
-  assert.equal(s.y, 946);
-  assert.equal(s.walking, false);
-  assert.equal(s.stride, 0);
-});
-test("all authored destinations are connected and paths stay on the walk mesh", () => {
-  for (const from of G.PLACES)
-    for (const to of G.PLACES) {
-      const route = G.routeTo(from.point, to.point);
-      assert.ok(route.length, `${from.id} to ${to.id}`);
-      assert.ok(route.every((p) => G.walkable(p.x, p.y)));
-      assert.ok(
-        Math.hypot(route.at(-1).x - to.point.x, route.at(-1).y - to.point.y) <
-          18,
-      );
+
+function waitFor(state, condition, ms = 16) {
+  for (let i = 0; i < 2500; i++) {
+    if (condition(state)) return state;
+    state = stepJourney(state, ms);
+  }
+  assert.fail("No progress while waiting for " + JSON.stringify(state));
+}
+
+function untilBeat(mode, pattern, at) {
+  let state = createJourney(mode, pattern);
+  while (currentBeat(state)?.at < at) state = assist(state);
+  assert.equal(currentBeat(state).at, at);
+  return state;
+}
+
+function steer(state, lane) {
+  while (state.lane !== lane)
+    state = command(state, state.lane < lane ? "right" : "left");
+  return state;
+}
+
+// Use ordinary inputs, including shots fired in the same frame as steering.
+// Never assign the position or grant a crossing.
+function playBeat(s, ms = 16) {
+  const b = currentBeat(s);
+  const act = waitFor(s, (t) => (b.at - t.distance) / speed(t) <= 0.78, ms);
+  let next = act;
+  if (b.kind === "jump" || b.kind === "slide") next = command(act, b.kind);
+  else if (b.kind === "turn")
+    next = command(act, b.lane < 0 ? "left" : "right");
+  else {
+    next = steer(act, b.lane);
+    if (b.kind === "zombie") {
+      next = command(next, "fire");
+      if (b.armor > 1) {
+        next = waitFor(next, (t) => t.hits >= 1, ms);
+        next = command(next, "fire");
+      }
     }
+  }
+  return waitFor(next, (t) => t.index !== s.index || t.phase !== "running", ms);
+}
+
+test("the two routes share the city, bends and diamond gates, while Switchback changes the actions", () => {
+  assert.deepEqual(
+    PLACES.map((p) => p.name),
+    [
+      "Sector 8",
+      "Sector 9",
+      "Sector 10",
+      "Sector 11",
+      "Sector 17",
+      "Capitol Complex",
+      "Mohali",
+      "Panchkula",
+      "Sukhna Lake",
+    ],
+  );
+  assert.equal(JOURNEY_BOUNDARY_MS, 600000);
+  assert.equal(GATES.length, 5);
+  assert.equal(GATES.at(-1).at, 1380);
+  assert.deepEqual(
+    TURNS.map((b) => b.lane),
+    [-1, 1, -1, 1, -1, 1],
+  );
+  for (const pattern of ["classic", "switchback"]) {
+    const day = course("city", pattern),
+      night = course("zombie", pattern);
+    assert.deepEqual(
+      night.filter((b) => b.kind !== "zombie"),
+      day,
+    );
+    assert.deepEqual(
+      day.filter((b) => b.kind === "turn"),
+      TURNS,
+    );
+    assert.deepEqual(
+      day.filter((b) => b.kind === "diamond"),
+      GATES,
+    );
+    assert.equal(night.filter((b) => b.kind === "zombie").length, 20);
+    assert.ok(night.every((b, i) => !i || b.at > night[i - 1].at));
+    assert.ok(
+      PLACES.every((p) =>
+        day.some((b) => locationAt(b.at) === p && b.kind !== "diamond"),
+      ),
+    );
+  }
+  for (const kind of ["dodge", "jump", "slide", "zombie"]) {
+    const signature = (p) =>
+      course("zombie", p)
+        .filter((b) => b.kind === kind)
+        .map((b) => [b.at, b.lane]);
+    assert.notDeepEqual(signature("classic"), signature("switchback"));
+  }
 });
-test("a commanded walk arrives, stops, and manual input cancels its route", () => {
-  let s = G.createJourney();
-  s = { ...s, route: G.routeTo(s, G.place("market").point) };
-  for (let i = 0; i < 3000 && s.route.length; i++)
-    s = G.stepJourney(s, { x: 0, y: 0 }, 16.67);
-  assert.equal(s.route.length, 0);
-  assert.equal(G.nearby(s)?.id, "market");
-  s = G.stepJourney(s, { x: 0, y: 0 }, 16.67);
-  assert.equal(s.walking, false);
-  s = { ...s, route: G.routeTo(s, G.place("home").point) };
-  s = G.stepJourney(s, { x: 1, y: 0 }, 16.67);
-  assert.equal(s.route.length, 0);
+
+for (const [mode, pattern] of variants) {
+  test(
+    mode +
+      " " +
+      pattern +
+      " plays from the first crossing to Sukhna at high and low refresh rates",
+    () => {
+      const times = [];
+      for (const ms of [1000 / 120, 1000 / 60, 33, 65]) {
+        let s = createJourney(mode, pattern);
+        for (const b of course(mode, pattern)) {
+          assert.equal(currentBeat(s), b);
+          assert.equal(completedJourney(s), false);
+          const walked = playBeat(s, ms);
+          assert.notEqual(walked.phase, "retry", b.name + " at " + ms + "ms");
+          assert.equal(
+            walked.chapter,
+            s.chapter + Number(b.kind === "diamond"),
+          );
+          assert.equal(walked.index, s.index + 1);
+          s = walked;
+        }
+        assert.equal(completedJourney(s), true);
+        assert.equal(s.distance, GATES.at(-1).at);
+        assert.equal(assist(s), s);
+        assert.equal(retry(s), s);
+        assert.equal(command(s, "jump"), s);
+        assert.equal(stepJourney(s, 100), s);
+        times.push(s.time);
+      }
+      assert.ok(Math.max(...times) - Math.min(...times) < 1e-6);
+    },
+  );
+
+  test(
+    mode +
+      " " +
+      pattern +
+      " never advances through an unattended obstacle; any miss can be replayed or assisted",
+    () => {
+      let s = createJourney(mode, pattern);
+      for (const b of course(mode, pattern)) {
+        let idle = s;
+        if ((b.kind === "diamond" || b.kind === "dodge") && b.lane === s.lane)
+          idle = steer(idle, b.lane === 0 ? 1 : 0);
+        if (b.kind === "turn")
+          idle = command(idle, b.lane === 1 ? "left" : "right");
+        const miss = waitFor(idle, (t) => t.phase !== "running", 65);
+        assert.equal(miss.phase, "retry", b.name);
+        assert.equal(miss.index, s.index);
+        assert.equal(miss.distance, b.at);
+        assert.equal(miss.chapter, s.chapter);
+        assert.equal(stepJourney(miss, 600_000), miss);
+        assert.equal(command(miss, "jump"), miss);
+        const again = retry(miss);
+        assert.ok((b.at - again.distance) / speed(again) > 0.9, b.name);
+        assert.ok(again.distance >= s.distance);
+        assert.equal(currentBeat(again), b);
+        assert.equal(again.chapter, s.chapter);
+        assert.equal(again.time, miss.time);
+        const played = playBeat(again, 65);
+        s = assist(miss);
+        assert.equal(played.index, s.index);
+        assert.equal(played.chapter, s.chapter);
+        assert.equal(played.phase, s.phase);
+        assert.equal(s.distance, b.at);
+      }
+      assert.equal(completedJourney(s), true);
+    },
+  );
+
+  test(
+    mode +
+      " " +
+      pattern +
+      " practice starts after the selected crossing and cannot become a Gallery completion",
+    () => {
+      for (const p of PLACES) {
+        let s = createJourney(mode, pattern, p.at);
+        assert.equal(s.practice, true);
+        assert.equal(locationAt(s.distance), p);
+        assert.ok(currentBeat(s).at > s.distance);
+        assert.ok((currentBeat(s).at - s.distance) / speed(s) > 0.9);
+        assert.equal(s.chapter, GATES.filter((b) => b.at <= p.at).length);
+        assert.equal(
+          s.index,
+          course(mode, pattern).filter((b) => b.at <= p.at).length,
+        );
+        while (currentBeat(s)) s = assist(s);
+        assert.equal(s.phase, "arrived");
+        assert.equal(completedJourney(s), false);
+      }
+      assert.throws(() => createJourney(mode, pattern, 950), RangeError);
+    },
+  );
+}
+
+test("a delayed frame is capped and collision uses the instant of crossing", () => {
+  const initial = createJourney();
+  assert.equal(stepJourney(initial, -10), initial);
+  assert.equal(stepJourney(initial, NaN), initial);
+  assert.equal(stepJourney(initial, 120_000).distance, speed(initial) * 0.065);
+  const s = untilBeat("city", "classic", 80);
+  const start = { ...s, distance: 80 - speed(s) * 1.01 };
+  let flying = command(start, "jump");
+  for (let i = 0; i < 20; i++) flying = stepJourney(flying, 50);
+  assert.ok(height(flying) > 0);
+  const landed = stepJourney(flying, 65);
+  assert.equal(landed.jump, 0);
+  assert.equal(
+    landed.index,
+    s.index + 1,
+    "the feet passed the rail before landing",
+  );
+  assert.equal(landed.phase, "running");
 });
-test("buildings, rose beds and lake are solid; diagonal travel has no speed bonus", () => {
-  assert.equal(G.walkable(1350, 100), false);
-  assert.equal(G.walkable(810, 520), false);
-  assert.equal(G.walkable(800, 380), false);
-  const s = G.createJourney();
-  const straight = G.stepJourney(s, { x: 1, y: 0 }, 16);
-  const diagonal = G.stepJourney(s, { x: 1, y: 1 }, 16);
-  assert.ok(
-    Math.abs(
-      Math.hypot(diagonal.x - s.x, diagonal.y - s.y) - (straight.x - s.x),
-    ) < 0.001,
+
+test("a jump only buffers near landing, and sliding cancels it", () => {
+  const air = command(createJourney(), "jump");
+  assert.equal(command(air, "jump"), air);
+  const descending = waitFor(air, (s) => s.jump < 0.15);
+  const queued = command(descending, "jump");
+  assert.equal(queued.jump, descending.jump);
+  assert.equal(queued.jumpQueued, true);
+  const airborne = waitFor(queued, (s) => s.jump > 0.8);
+  assert.equal(airborne.jumpQueued, false);
+  const slide = command(queued, "slide");
+  assert.equal(slide.jumpQueued, false);
+  assert.equal(slide.jump, 0);
+  assert.ok(slide.slide > 0);
+});
+
+test("firing takes the physical lane into account and turning away cancels a queued shot", () => {
+  const s = untilBeat("zombie", "classic", 102);
+  assert.equal(promptFor(s), "Aim left");
+  assert.equal(command(s, "fire").hits, 0);
+  const aimed = steer(s, -1);
+  const armed = command(aimed, "fire");
+  assert.equal(armed.hits, 0);
+  assert.equal(armed.fireQueued, true);
+  assert.equal(stepJourney(armed, 65).hits, 0);
+  const cancelled = command(armed, "right");
+  assert.equal(cancelled.fireQueued, false);
+  assert.equal(waitFor(cancelled, (t) => t.phase === "retry", 65).hits, 0);
+  const hit = waitFor(armed, (t) => t.hits === 1);
+  assert.ok(Math.abs(hit.x + 1) < 0.19);
+  assert.ok(hit.shotLength < 27);
+  assert.equal(hit.fireQueued, false);
+  assert.equal(promptFor(hit), "Path clear");
+  const day = createJourney();
+  assert.equal(command(day, "fire"), day);
+});
+
+test("armour requires distinct shots; a miss, retry and text handoff preserve the first hit", () => {
+  const s = untilBeat("zombie", "classic", 646);
+  assert.equal(promptFor(s), "Fire twice");
+  const hit = command(s, "fire");
+  assert.equal(hit.hits, 1);
+  assert.equal(promptFor(hit), "Fire");
+  const second = command(hit, "fire");
+  assert.equal(second.hits, 1);
+  assert.equal(stepJourney(second, 50).hits, 1);
+  const cleared = waitFor(second, (t) => t.hits === 2);
+  assert.equal(promptFor(cleared), "Path clear");
+  const miss = waitFor(hit, (t) => t.phase === "retry");
+  const again = retry(miss);
+  assert.equal(again.hits, 1);
+  assert.equal(command(again, "fire").hits, 2);
+  const handoff = assist(again);
+  assert.equal(handoff.hits, 0);
+  assert.equal(handoff.chapter, s.chapter);
+  assert.equal(handoff.index, s.index + 1);
+  assert.equal(handoff.time, again.time);
+  assert.equal(handoff.fireQueued, false);
+});
+
+test("rapid paired taps during a cross-road move fire separately after alignment", () => {
+  const start = untilBeat("zombie", "classic", 800);
+  assert.equal(start.lane, 1);
+  const linedUp = steer(start, -1);
+  const both = command(command(linedUp, "fire"), "fire");
+  assert.equal(both.hits, 0);
+  const one = waitFor(both, (s) => s.hits === 1);
+  assert.ok(one.x < -0.8);
+  const two = waitFor(one, (s) => s.hits === 2);
+  assert.ok(two.time - one.time >= 0.19);
+  assert.equal(two.fireQueued, false);
+  const unarmed = waitFor(command(both, "right"), (s) => s.phase === "retry");
+  assert.equal(unarmed.hits, 0);
+});
+
+for (const [mode, pattern] of variants) {
+  test(
+    mode +
+      " " +
+      pattern +
+      " can take or skip every optional detour with ordinary controls",
+    () => {
+      const route = pads(mode, pattern);
+      const boosts = new Set(route.map((p) => p.boost));
+      assert.deepEqual(
+        boosts,
+        new Set(
+          mode === "zombie"
+            ? ["spring", "guard", "pulse"]
+            : ["spring", "guard"],
+        ),
+      );
+      for (const take of [true, false]) {
+        let s = createJourney(mode, pattern);
+        let count = 0;
+        for (const b of course(mode, pattern)) {
+          const p = upcomingPad(s);
+          if (p) {
+            assert.equal(p, route[count++]);
+            assert.notEqual(b.kind, "turn");
+            assert.ok(TURNS.every((t) => p.at < t.at - 2 || p.at > t.at + 22));
+            assert.ok((p.at - s.distance) / speed(s) >= 1 - 0.065);
+            assert.ok((b.at - p.at) / speed(s) >= 1);
+            const decision = choosePad(s, take);
+            assert.equal(decision.distance, p.at);
+            assert.equal(decision.time, s.time);
+            assert.equal(decision.index, s.index);
+            assert.equal(decision.chapter, s.chapter);
+            assert.equal(decision.boost, take ? p.boost : s.boost);
+            assert.equal(choosePad(decision, !take), decision);
+            const lane = take ? p.lane : p.lane === 0 ? 1 : 0;
+            s = waitFor(steer(s, lane), (t) => t.distance >= p.at, 65);
+            assert.equal(s.lastPadAt, p.at);
+            assert.equal(s.boost, decision.boost);
+            assert.equal(upcomingPad(s), undefined);
+          }
+          s = playBeat(s, 65);
+          assert.notEqual(s.phase, "retry", b.name);
+          assert.equal(s.rescued, false);
+        }
+        assert.equal(count, route.length);
+        assert.ok(completedJourney(s));
+        assert.equal(upcomingPad(s), undefined);
+      }
+    },
+  );
+}
+
+test("spring extends one jump, expires on launch and never refills during a retry", () => {
+  const start = untilBeat("city", "switchback", 72);
+  const charged = choosePad(start, true);
+  const early = (s) =>
+    command(
+      waitFor(s, (t) => 72 - t.distance < 1.3 * speed(t)),
+      "jump",
+    );
+  const boosted = early(charged);
+  assert.ok(boosted.boostedJump);
+  assert.equal(boosted.boost, null);
+  assert.equal(command(boosted, "slide").boostedJump, false);
+  const landed = waitFor(boosted, (t) => !t.jump);
+  assert.equal(landed.index, start.index + 1);
+  assert.equal(landed.boostedJump, false);
+  assert.equal(command(landed, "jump").boostedJump, false);
+  assert.equal(assist(charged).boost, null);
+  const miss = waitFor(
+    early(choosePad(start, false)),
+    (s) => s.phase === "retry",
+  );
+  const again = retry(miss);
+  assert.ok(again.distance < charged.distance);
+  assert.equal(upcomingPad(again), undefined);
+  assert.equal(
+    waitFor(steer(again, charged.lane), (s) => s.distance >= charged.distance)
+      .boost,
+    null,
   );
 });
-test("the authored Chandigarh route opens in order and encounter results are idempotent", () => {
-  let s = G.createJourney();
-  for (const blocked of ["roses", "craft", "lake", "home"])
-    assert.equal(G.acceptEncounter(s, blocked, 0), s);
-  for (const id of ["market", "roses", "craft", "lake", "home"]) {
-    const before = s;
-    s = G.acceptEncounter(s, id, 1);
-    assert.notEqual(s, before, id);
-    assert.equal(G.acceptEncounter(s, id, 0), s);
+
+test("guard saves one missed movement and never crosses a diamond or defeats a zombie", () => {
+  const charged = choosePad(untilBeat("city", "classic", 245), true);
+  assert.equal(assist(charged).boost, "guard");
+  assert.equal(playBeat(charged).boost, "guard");
+  const saved = waitFor(charged, (t) => t.index > charged.index);
+  assert.equal(saved.rescued, true);
+  assert.equal(saved.boost, null);
+  assert.equal(playBeat(saved).rescued, false);
+  const miss = waitFor(saved, (t) => t.phase === "retry");
+  assert.equal(miss.rescued, false);
+  for (const [mode, at] of [
+    ["city", 200],
+    ["zombie", 21],
+  ]) {
+    const target = { ...untilBeat(mode, "classic", at), boost: "guard" };
+    const blocked = waitFor(target, (s) => s.phase !== "running");
+    assert.equal(blocked.phase, "retry");
+    assert.equal(blocked.index, target.index);
+    assert.equal(blocked.boost, "guard");
   }
-  assert.deepEqual(s.bag, ["paper", "route", "spring", "wayfinder"]);
-  assert.equal(s.companion, true);
-  assert.equal(G.completedJourney(s), true);
-  assert.equal(s.finished, true);
-  assert.equal(G.stepJourney(s, { x: 1, y: 0 }, 50), s);
-});
-test("early home does not claim a full journey; long frames are bounded", () => {
-  const initial = G.createJourney();
-  let s = G.acceptEncounter(initial, "home", 0);
-  assert.equal(s, initial);
-  assert.equal(s.finished, false);
-  assert.equal(G.completedJourney(s), false);
-  s = G.stepJourney(G.createJourney(), { x: 1, y: 0 }, 20000);
-  assert.ok(s.x - 310 <= G.WALK_SPEED * 0.05 + 0.001);
-  assert.equal(G.JOURNEY_BOUNDARY_MS, 600000);
-});
-test("power-ups change jump height, air time and dash reach", () => {
-  function flight(power) {
-    let s = { ...G.createJourney(), power, x: 700, y: 600 };
-    s = G.stepJourney(s, { x: 0, y: 0, jump: true }, 16);
-    let peak = s.z,
-      frames = 1;
-    while (s.z > 0 && frames < 400) {
-      s = G.stepJourney(s, { x: 0, y: 0 }, 16);
-      peak = Math.max(peak, s.z);
-      frames++;
-    }
-    return { peak, frames };
-  }
-  const plain = flight(null),
-    spring = flight("spring"),
-    glide = flight("glide");
-  assert.ok(spring.peak > plain.peak * 1.6);
-  assert.ok(glide.frames > plain.frames * 1.7);
-  function dash(power) {
-    let s = {
-      ...G.createJourney(),
-      power,
-      x: 700,
-      y: 600,
-      facing: { x: 1, y: 0 },
-    };
-    s = G.stepJourney(s, { x: 1, y: 0, dash: true }, 16);
-    for (let i = 0; i < 18; i++) s = G.stepJourney(s, { x: 1, y: 0 }, 16);
-    return s.x;
-  }
-  assert.ok(dash("dash") > dash(null) + 30);
-});
-test("airborne marks require a jump and completed courses put one real errand prop in the bag", () => {
-  let s = G.createJourney();
-  for (const mark of G.COURSE_MARKS.filter((m) => m.owner === "market")) {
-    s = { ...s, x: mark.point.x, y: mark.point.y, z: 0, vz: 0, route: [] };
-    s = G.stepJourney(s, { x: 0, y: 0 }, 16);
-    assert.equal(s.marks.includes(mark.id), false);
-    s = G.stepJourney(s, { x: 0, y: 0, jump: true }, 16);
-    for (let i = 0; i < 65; i++) s = G.stepJourney(s, { x: 0, y: 0 }, 16);
-    assert.ok(s.marks.includes(mark.id));
-  }
-  assert.deepEqual(s.bag, ["paper"]);
-  assert.ok(s.visited.includes("market"));
-});
-test("spring pads bounce and grounded crates stop travel without erasing progress", () => {
-  let s = { ...G.createJourney(), x: 745, y: 583 };
-  s = G.stepJourney(s, { x: 0, y: 0 }, 16);
-  assert.ok(s.vz > 300);
-  s = { ...G.createJourney(), x: 1173, y: 682, bag: ["paper"] };
-  s = G.stepJourney(s, { x: 1, y: 0 }, 50);
-  assert.ok(s.bumpMs > 0);
-  assert.deepEqual(s.bag, ["paper"]);
 });
 
-test("the courtyard toy opens through three readable scarf deflections with an assisted equivalent", () => {
-  const craftMarks = G.COURSE_MARKS.filter((mark) => mark.owner === "craft").map((mark) => mark.id);
-  let s = G.createJourney();
-  for (const id of ["market", "roses"]) s = G.acceptEncounter(s, id, 0);
-  s = { ...s, x: G.place("craft").point.x, y: G.place("craft").point.y, marks: craftMarks };
-  for (let phase = 1; phase <= 3; phase++) {
-    while (s.toySignalMs > 0) s = G.stepJourney(s, { x: 0, y: 0 }, 50);
-    s = G.stepJourney(s, { x: 0, y: 0, dash: true }, 16);
-    assert.equal(s.toyPhase, phase);
-  }
-  assert.ok(s.visited.includes("craft"));
-  assert.ok(s.bag.includes("spring"));
-
-  let assisted = G.createJourney();
-  assisted = G.acceptEncounter(assisted, "market", 0);
-  assisted = G.acceptEncounter(assisted, "roses", 1);
-  assisted = G.acceptEncounter(assisted, "craft", 1);
-  assert.equal(assisted.toyPhase, 3);
-  assert.equal(assisted.choices.craft, 1);
-});
-
-const worldSource = await readFile(new URL('../../apps/house/src/sector-sprint-world.ts', import.meta.url), 'utf8');
-const frames = await readFile(new URL('../../apps/house/src/assets/gurpreet-frames.json', import.meta.url), 'utf8');
-const worldCode = ts.transpileModule(worldSource, {
-  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 },
-}).outputText
-  .replace(/import characterFrames from "[^"]+";/, `const characterFrames = ${frames};`)
-  .replace('"./sector-sprint.js"', JSON.stringify(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`));
-const { cameraFor } = await import(`data:text/javascript;base64,${Buffer.from(worldCode).toString('base64')}`);
-test('camera fills short wide windows without extending beyond the painted world', () => {
-  for (const [width, height] of [[1228, 430], [2500, 400], [1300, 610], [360, 570]]) {
-    for (const position of [{x: 0, y: 0}, {x: 720, y: 600}, {x: 1500, y: 990}]) {
-      const camera = cameraFor(position, width, height);
-      assert.ok(camera.x >= 0 && camera.y >= 0);
-      assert.ok(camera.x + camera.width <= G.WORLD_WIDTH + 1e-8);
-      assert.ok(camera.y + camera.height <= G.WORLD_HEIGHT + 1e-8);
-      assert.ok(Math.abs(camera.width / camera.height - width / height) < 1e-8);
-    }
+test("pulse replaces guard, waits for physical alignment and breaks armour in one shot", () => {
+  for (const [pattern, at] of [
+    ["classic", 507],
+    ["switchback", 501],
+  ]) {
+    const s = untilBeat("zombie", pattern, at);
+    const charged = choosePad({ ...s, boost: "guard" }, true);
+    assert.equal(charged.boost, "pulse");
+    assert.equal(assist(charged).boost, null);
+    const offTarget = command(charged, "fire");
+    assert.equal(offTarget.hits, 0);
+    assert.equal(offTarget.boost, "pulse");
+    const aimed = steer(offTarget, currentBeat(s).lane);
+    assert.equal(promptFor(aimed), "Fire");
+    const queued = command(aimed, "fire");
+    assert.equal(queued.boost, "pulse");
+    assert.equal(queued.fireQueued, true);
+    const hit = waitFor(queued, (t) => t.hits > 0);
+    assert.equal(hit.hits, 2);
+    assert.equal(hit.boost, null);
+    assert.equal(hit.fireQueued, false);
+    assert.equal(promptFor(hit), "Path clear");
+    const gate = choosePad(untilBeat("zombie", pattern, 630), true);
+    const next = playBeat(gate);
+    assert.equal(next.boost, "pulse");
+    assert.equal(currentBeat(next).armor, 2);
+    assert.equal(playBeat(next).boost, null);
   }
 });
