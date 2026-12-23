@@ -1,5 +1,5 @@
-import "@fontsource-variable/newsreader";
-import "@fontsource-variable/geist";
+import "@fontsource-variable/newsreader/index.css";
+import "@fontsource-variable/geist/index.css";
 import "../../../tokens.css";
 import "./house.css";
 import "./diamond-run.css";
