@@ -6347,8 +6347,8 @@
       "source_location": "L281",
       "_origin": "ast",
       "id": "apps_session_src_night_core_nindovanight",
-      "community": 20,
-      "community_name": "finishSession",
+      "community": 122,
+      "community_name": "active-session.ts",
       "norm_label": "nindovanight"
     },
     {
@@ -6711,7 +6711,7 @@
       "_origin": "ast",
       "id": "apps_session_src_rasoi_core_nindovarasoi",
       "community": 47,
-      "community_name": "restoreActiveSession",
+      "community_name": "beginSession",
       "norm_label": "nindovarasoi"
     },
     {
@@ -6798,8 +6798,8 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "apps_session_src_session_legacy_active_session_keys",
-      "community": 47,
-      "community_name": "restoreActiveSession",
+      "community": 197,
+      "community_name": "clearActiveSession",
       "norm_label": "legacy_active_session_keys"
     },
     {
@@ -7029,8 +7029,8 @@
       "source_location": "L91",
       "_origin": "ast",
       "id": "apps_session_src_session_safestorage",
-      "community": 47,
-      "community_name": "restoreActiveSession",
+      "community": 197,
+      "community_name": "clearActiveSession",
       "norm_label": "safestorage()"
     },
     {
@@ -7041,7 +7041,7 @@
       "_origin": "ast",
       "id": "apps_session_src_session_setstatus",
       "community": 47,
-      "community_name": "restoreActiveSession",
+      "community_name": "beginSession",
       "norm_label": "setstatus()"
     },
     {
@@ -7062,8 +7062,8 @@
       "source_location": "L114",
       "_origin": "ast",
       "id": "apps_session_src_session_iconsvg",
-      "community": 7,
-      "community_name": "session.ts",
+      "community": 20,
+      "community_name": "finishSession",
       "norm_label": "iconsvg()"
     },
     {
@@ -7074,7 +7074,7 @@
       "_origin": "ast",
       "id": "apps_session_src_session_createboarddom",
       "community": 47,
-      "community_name": "restoreActiveSession",
+      "community_name": "beginSession",
       "norm_label": "createboarddom()"
     },
     {
@@ -7085,7 +7085,7 @@
       "_origin": "ast",
       "id": "apps_session_src_session_tilebyid",
       "community": 47,
-      "community_name": "restoreActiveSession",
+      "community_name": "beginSession",
       "norm_label": "tilebyid()"
     },
     {
@@ -7096,7 +7096,7 @@
       "_origin": "ast",
       "id": "apps_session_src_session_tilebutton",
       "community": 47,
-      "community_name": "restoreActiveSession",
+      "community_name": "beginSession",
       "norm_label": "tilebutton()"
     },
     {
@@ -7107,7 +7107,7 @@
       "_origin": "ast",
       "id": "apps_session_src_session_updateboarddom",
       "community": 47,
-      "community_name": "restoreActiveSession",
+      "community_name": "beginSession",
       "norm_label": "updateboarddom()"
     },
     {
@@ -7118,7 +7118,7 @@
       "_origin": "ast",
       "id": "apps_session_src_session_persistactivesession",
       "community": 47,
-      "community_name": "restoreActiveSession",
+      "community_name": "beginSession",
       "norm_label": "persistactivesession()"
     },
     {
@@ -7128,8 +7128,8 @@
       "source_location": "L217",
       "_origin": "ast",
       "id": "apps_session_src_session_clearactivesession",
-      "community": 47,
-      "community_name": "restoreActiveSession",
+      "community": 197,
+      "community_name": "clearActiveSession",
       "norm_label": "clearactivesession()"
     },
     {
@@ -7139,8 +7139,8 @@
       "source_location": "L225",
       "_origin": "ast",
       "id": "apps_session_src_session_anchorsessionclock",
-      "community": 20,
-      "community_name": "finishSession",
+      "community": 47,
+      "community_name": "beginSession",
       "norm_label": "anchorsessionclock()"
     },
     {
@@ -7150,8 +7150,8 @@
       "source_location": "L230",
       "_origin": "ast",
       "id": "apps_session_src_session_readactivesessionraw",
-      "community": 47,
-      "community_name": "restoreActiveSession",
+      "community": 197,
+      "community_name": "clearActiveSession",
       "norm_label": "readactivesessionraw()"
     },
     {
@@ -7162,7 +7162,7 @@
       "_origin": "ast",
       "id": "apps_session_src_session_restoreactivesession",
       "community": 47,
-      "community_name": "restoreActiveSession",
+      "community_name": "beginSession",
       "norm_label": "restoreactivesession()"
     },
     {
@@ -7183,8 +7183,8 @@
       "source_location": "L281",
       "_origin": "ast",
       "id": "apps_session_src_session_beginsession",
-      "community": 20,
-      "community_name": "finishSession",
+      "community": 47,
+      "community_name": "beginSession",
       "norm_label": "beginsession()"
     },
     {
@@ -7206,7 +7206,7 @@
       "_origin": "ast",
       "id": "apps_session_src_session_animatepair",
       "community": 47,
-      "community_name": "restoreActiveSession",
+      "community_name": "beginSession",
       "norm_label": "animatepair()"
     },
     {
@@ -7217,7 +7217,7 @@
       "_origin": "ast",
       "id": "apps_session_src_session_selecttile",
       "community": 47,
-      "community_name": "restoreActiveSession",
+      "community_name": "beginSession",
       "norm_label": "selecttile()"
     },
     {
@@ -7228,7 +7228,7 @@
       "_origin": "ast",
       "id": "apps_session_src_session_hint",
       "community": 47,
-      "community_name": "restoreActiveSession",
+      "community_name": "beginSession",
       "norm_label": "hint()"
     },
     {
@@ -7239,7 +7239,7 @@
       "_origin": "ast",
       "id": "apps_session_src_session_settle",
       "community": 47,
-      "community_name": "restoreActiveSession",
+      "community_name": "beginSession",
       "norm_label": "settle()"
     },
     {
@@ -7271,8 +7271,8 @@
       "source_location": "L473",
       "_origin": "ast",
       "id": "apps_session_src_session_nowms",
-      "community": 137,
-      "community_name": "enforceBoundary",
+      "community": 20,
+      "community_name": "finishSession",
       "norm_label": "nowms()"
     },
     {
@@ -7315,8 +7315,8 @@
       "source_location": "L508",
       "_origin": "ast",
       "id": "apps_session_src_session_renderdrift",
-      "community": 7,
-      "community_name": "session.ts",
+      "community": 20,
+      "community_name": "finishSession",
       "norm_label": "renderdrift()"
     },
     {
@@ -7337,8 +7337,8 @@
       "source_location": "L529",
       "_origin": "ast",
       "id": "apps_session_src_session_enforceboundary",
-      "community": 137,
-      "community_name": "enforceBoundary",
+      "community": 20,
+      "community_name": "finishSession",
       "norm_label": "enforceboundary()"
     },
     {
@@ -7348,8 +7348,8 @@
       "source_location": "L553",
       "_origin": "ast",
       "id": "apps_session_src_session_advanceby",
-      "community": 137,
-      "community_name": "enforceBoundary",
+      "community": 20,
+      "community_name": "finishSession",
       "norm_label": "advanceby()"
     },
     {
@@ -9054,7 +9054,7 @@
       "_origin": "ast",
       "id": "reference_test_demo",
       "community": 137,
-      "community_name": "enforceBoundary",
+      "community_name": "state",
       "norm_label": "test-demo.mjs"
     },
     {
@@ -9065,7 +9065,7 @@
       "_origin": "ast",
       "id": "reference_test_demo_errors",
       "community": 137,
-      "community_name": "enforceBoundary",
+      "community_name": "state",
       "norm_label": "errors"
     },
     {
@@ -9076,7 +9076,7 @@
       "_origin": "ast",
       "id": "reference_test_demo_page",
       "community": 137,
-      "community_name": "enforceBoundary",
+      "community_name": "state",
       "norm_label": "page"
     },
     {
@@ -9087,7 +9087,7 @@
       "_origin": "ast",
       "id": "reference_test_demo_state",
       "community": 137,
-      "community_name": "enforceBoundary",
+      "community_name": "state",
       "norm_label": "state()"
     },
     {
@@ -9974,7 +9974,7 @@
       "label": ".removeItem()",
       "file_type": "code",
       "source_file": "tests/browser/house.mjs",
-      "source_location": "L880",
+      "source_location": "L884",
       "_origin": "ast",
       "id": "tests_browser_house_storage_removeitem",
       "community": 167,
@@ -9985,7 +9985,7 @@
       "label": ".setItem()",
       "file_type": "code",
       "source_file": "tests/browser/house.mjs",
-      "source_location": "L884",
+      "source_location": "L888",
       "_origin": "ast",
       "id": "tests_browser_house_storage_setitem",
       "community": 168,
@@ -39636,7 +39636,7 @@
       "relation": "indirect_call",
       "confidence": "INFERRED",
       "source_file": "tests/browser/house.mjs",
-      "source_location": "L804",
+      "source_location": "L808",
       "weight": 1.0,
       "_origin": "ast",
       "context": "argument",
@@ -47549,5 +47549,5 @@
       "source_file": "reference/nindova-master-brief.md"
     }
   ],
-  "built_at_commit": "0255ca2c08a339dfce39dd2e06fccc0385d69cc0"
+  "built_at_commit": "7bff23d4fb6cd112c845dda49846476139558d36"
 }

@@ -810,8 +810,8 @@
     "semantic_hash": ""
   },
   "tests/browser/house.mjs": {
-    "mtime": 1798053965.9870496,
-    "ast_hash": "bd09060dcc7f4d422b83bc0ea865b05a",
+    "mtime": 1798055581.0896232,
+    "ast_hash": "afbde37df48b5428fd3a6d0e0ff737c8",
     "semantic_hash": ""
   },
   "apps/house/index.html": {

@@ -1,16 +1,16 @@
 # Graph Report - Nindova  (2026-12-23)
 
 ## Corpus Check
-- 220 files · ~309,133 words
+- 220 files · ~309,171 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1725 nodes · 2381 edges · 202 communities (132 shown, 70 thin omitted)
+- 1725 nodes · 2381 edges · 203 communities (133 shown, 70 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 107 edges (avg confidence: 0.66)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0255ca2c`
+- Built from commit: `7bff23d4`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -62,7 +62,7 @@
 - chandigarh-world source
 - Nindova: games worth spending time with
 - RasoiDebug
-- restoreActiveSession
+- beginSession
 - Layered kitchen tile capture
 - visual-identity source
 - dawn-core.test.mjs
@@ -149,7 +149,7 @@
 - Provenance version 2
 - Punjabi and Indian Material World
 - Ten-minute foreground arbiter
-- enforceBoundary
+- state
 - brand-assets.test.mjs
 - copy-contract.test.mjs
 - house-state.test.mjs
@@ -201,6 +201,7 @@
 - svgo
 - Nindova v0.8.0 — Chandigarh Diamond Run
 - house-navigation.ts
+- clearActiveSession
 - 0011-layer-rasoi-and-keep-replay-deliberate.md
 - Board contract
 - quick-play.mjs
@@ -245,7 +246,7 @@
 - **Rasoi Dawn Visual Composition** — apps_site_public_media_rasoi_dawn_rasoi_dawn_image, apps_site_public_media_rasoi_dawn_first_light_kitchen, apps_site_public_media_rasoi_dawn_brass_plate_arrangement, apps_site_public_media_rasoi_dawn_warm_dawn_palette [INFERRED 0.95]
 - **Bounded Session Decision and Proof** — reference_nindova_master_brief_two_loop_law, reference_nindova_demo_fixed_session_state_arc, docs_adr_0005_cap_the_real_session_at_fifteen_minutes_fifteen_minute_session_cap [INFERRED 0.95]
 
-## Communities (202 total, 70 thin omitted)
+## Communities (203 total, 70 thin omitted)
 
 ### Community 0 - "host.mjs"
 Cohesion: 0.11
@@ -276,8 +277,8 @@ Cohesion: 0.09
 Nodes (21): compilerOptions, lib, module, moduleResolution, noEmit, skipLibCheck, strict, target (+13 more)
 
 ### Community 7 - "session.ts"
-Cohesion: 0.07
-Nodes (35): NindovaDawn, boardElement, boardShell, boardStatus, closeDawn(), currentDawnEligibility(), dawnButton, dawnCanvas (+27 more)
+Cohesion: 0.08
+Nodes (33): NindovaDawn, boardElement, boardShell, boardStatus, closeDawn(), currentDawnEligibility(), dawnButton, dawnCanvas (+25 more)
 
 ### Community 8 - "night-core.ts"
 Cohesion: 0.12
@@ -324,8 +325,8 @@ Cohesion: 0.50
 Nodes (3): Deepen House boundaries and browser evidence, Evidence boundary, Preserved product constraints
 
 ### Community 20 - "finishSession"
-Cohesion: 0.28
-Nodes (13): NindovaNight, anchorSessionClock(), beginSession(), clearClosureTimers(), element(), enterDrift(), enterRest(), finishSession() (+5 more)
+Cohesion: 0.22
+Nodes (15): advanceBy(), clearClosureTimers(), element(), enforceBoundary(), enterDrift(), enterRest(), finishSession(), iconSvg() (+7 more)
 
 ### Community 21 - "BUILD-PLAN source"
 Cohesion: 0.33
@@ -419,9 +420,9 @@ Nodes (37): Diamond Run artwork and map data, Tricity map, Architecture and migr
 Cohesion: 0.12
 Nodes (9): RasoiDebug, RasoiTileSnapshot, SessionState, Window, RasoiMotifId, BoundaryOutcome, BoundaryThresholds, NindovaBoundary (+1 more)
 
-### Community 47 - "restoreActiveSession"
-Cohesion: 0.25
-Nodes (16): NindovaRasoi, animatePair(), clearActiveSession(), createBoardDom(), hint(), LEGACY_ACTIVE_SESSION_KEYS, persistActiveSession(), readActiveSessionRaw() (+8 more)
+### Community 47 - "beginSession"
+Cohesion: 0.33
+Nodes (14): NindovaRasoi, anchorSessionClock(), animatePair(), beginSession(), createBoardDom(), hint(), persistActiveSession(), restoreActiveSession() (+6 more)
 
 ### Community 48 - "Layered kitchen tile capture"
 Cohesion: 0.20
@@ -673,7 +674,7 @@ Nodes (3): href(), DeniedAudioContext, root
 
 ### Community 122 - "active-session.ts"
 Cohesion: 0.17
-Nodes (15): ActiveSessionDecoded, ActiveSessionEnding, ActiveSessionLimits, ActiveSessionPhase, ActiveSessionRecord, ActiveSessionRejection, decodeActiveSession(), decodeStoredSession() (+7 more)
+Nodes (16): ActiveSessionDecoded, ActiveSessionEnding, ActiveSessionLimits, ActiveSessionPhase, ActiveSessionRecord, ActiveSessionRejection, decodeActiveSession(), decodeStoredSession() (+8 more)
 
 ### Community 124 - "Q: How is Sector Sprint's runner state, input, Canvas renderer, audio loop, mobile performance, and reduced-motion route structured?"
 Cohesion: 0.50
@@ -695,9 +696,9 @@ Nodes (3): output, root, samples
 Cohesion: 0.67
 Nodes (3): Cultural Visual Guardrails, Punjabi and Indian Material World, Theme and Behavior Independence
 
-### Community 137 - "enforceBoundary"
-Cohesion: 0.29
-Nodes (6): advanceBy(), enforceBoundary(), nowMs(), errors, page, state()
+### Community 137 - "state"
+Cohesion: 0.50
+Nodes (3): errors, page, state()
 
 ### Community 192 - "street-life.ts"
 Cohesion: 0.20
@@ -714,6 +715,10 @@ Nodes (4): Chandigarh Diamond Run, Downloads, Multiplayer for 2–6 players, Nin
 ### Community 196 - "house-navigation.ts"
 Cohesion: 0.18
 Nodes (9): createHouseNavigation(), HistoryMode, HouseDestination, HouseNavigationState, HouseView, HouseViewOptions, NavigationOptions, PendingDestination (+1 more)
+
+### Community 197 - "clearActiveSession"
+Cohesion: 0.50
+Nodes (4): clearActiveSession(), LEGACY_ACTIVE_SESSION_KEYS, readActiveSessionRaw(), safeStorage()
 
 ### Community 199 - "Board contract"
 Cohesion: 0.50
@@ -753,9 +758,9 @@ Nodes (3): output, root, states
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `createHouseNavigation()` connect `house-navigation.ts` to `enforceBoundary`, `house.ts`, `rooms.ts`, `restoreActiveSession`?**
+- **Why does `createHouseNavigation()` connect `house-navigation.ts` to `state`, `house.ts`, `rooms.ts`, `beginSession`?**
   _High betweenness centrality (0.074) - this node is a cross-community bridge._
-- **Why does `settle()` connect `restoreActiveSession` to `enforceBoundary`, `house-navigation.ts`, `finishSession`, `session.ts`?**
+- **Why does `settle()` connect `beginSession` to `house-navigation.ts`, `finishSession`, `session.ts`?**
   _High betweenness centrality (0.066) - this node is a cross-community bridge._
 - **Why does `GRAND_SALON` connect `rooms.ts` to `host.mjs`, `house.ts`, `house-navigation.ts`, `house-state.ts`, `salon-board.ts`, `salon-table-lifecycle.ts`?**
   _High betweenness centrality (0.031) - this node is a cross-community bridge._

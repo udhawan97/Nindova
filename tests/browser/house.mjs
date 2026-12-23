@@ -342,6 +342,9 @@ try {
   await navigation.page.waitForSelector(".floor-plan");
   await navigation.page.waitForFunction((expected) => Math.abs(window.scrollY - expected) <= 2, rememberedHomeScroll);
   await navigation.page.click('[data-category="pattern-line"]');
+  // Navigation restores scroll and focuses main on the next frame. Wait for
+  // that handoff before simulating the player's own scroll down the category.
+  await navigation.page.waitForSelector("#houseMain:focus");
   await navigation.page.locator('[data-game="pattern-court"]').evaluate((button) => button.scrollIntoView({ block: "center" }));
   const rememberedCategoryScroll = await navigation.page.evaluate(() => window.scrollY);
   assert.ok(rememberedCategoryScroll > 0, "the category has a meaningful table position to restore");
@@ -360,6 +363,7 @@ try {
   for (const backMethod of ["browser", "visible"]) {
     const confirmedBack = await openHouse({ width: 320, height: 568 }, { reducedMotion: "reduce" });
     await confirmedBack.page.click('[data-category="pattern-line"]');
+    await confirmedBack.page.waitForSelector("#houseMain:focus");
     await confirmedBack.page.locator('[data-game="pattern-court"]').evaluate((button) => button.scrollIntoView({ block: "center" }));
     const confirmedCategoryScroll = await confirmedBack.page.evaluate(() => window.scrollY);
     assert.ok(confirmedCategoryScroll > 0, `${backMethod} confirmation starts from a meaningful category position`);
