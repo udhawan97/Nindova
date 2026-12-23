@@ -2384,7 +2384,7 @@
       "label": "view()",
       "file_type": "code",
       "source_file": "apps/house/src/house.ts",
-      "source_location": "L1161",
+      "source_location": "L1165",
       "_origin": "ast",
       "id": "apps_house_src_house_view",
       "community": 2,
@@ -2395,7 +2395,7 @@
       "label": "active()",
       "file_type": "code",
       "source_file": "apps/house/src/house.ts",
-      "source_location": "L1162",
+      "source_location": "L1166",
       "_origin": "ast",
       "id": "apps_house_src_house_active",
       "community": 2,
@@ -2406,7 +2406,7 @@
       "label": "runner()",
       "file_type": "code",
       "source_file": "apps/house/src/house.ts",
-      "source_location": "L1164",
+      "source_location": "L1168",
       "_origin": "ast",
       "id": "apps_house_src_house_runner",
       "community": 2,
@@ -8808,7 +8808,7 @@
       "label": ".getContext()",
       "file_type": "code",
       "source_file": "tests/browser/diamond-access.mjs",
-      "source_location": "L361",
+      "source_location": "L362",
       "_origin": "ast",
       "id": "tests_browser_diamond_access_htmlcanvaselement_getcontext",
       "community": 191,
@@ -9135,21 +9135,10 @@
       "norm_label": "enterrunneraction()"
     },
     {
-      "label": "enterRunnerNarrated()",
-      "file_type": "code",
-      "source_file": "tests/browser/house.mjs",
-      "source_location": "L237",
-      "_origin": "ast",
-      "id": "tests_browser_house_enterrunnernarrated",
-      "community": 36,
-      "community_name": "house.mjs",
-      "norm_label": "enterrunnernarrated()"
-    },
-    {
       "label": "completeRunnerStory()",
       "file_type": "code",
       "source_file": "tests/browser/house.mjs",
-      "source_location": "L248",
+      "source_location": "L237",
       "_origin": "ast",
       "id": "tests_browser_house_completerunnerstory",
       "community": 36,
@@ -9160,7 +9149,7 @@
       "label": "keyboardActivate()",
       "file_type": "code",
       "source_file": "tests/browser/house.mjs",
-      "source_location": "L259",
+      "source_location": "L248",
       "_origin": "ast",
       "id": "tests_browser_house_keyboardactivate",
       "community": 36,
@@ -9171,7 +9160,7 @@
       "label": "get()",
       "file_type": "code",
       "source_file": "tests/browser/house.mjs",
-      "source_location": "L289",
+      "source_location": "L278",
       "_origin": "ast",
       "id": "tests_browser_house_get",
       "community": 36,
@@ -9182,7 +9171,7 @@
       "label": ".removeItem()",
       "file_type": "code",
       "source_file": "tests/browser/house.mjs",
-      "source_location": "L897",
+      "source_location": "L886",
       "_origin": "ast",
       "id": "tests_browser_house_storage_removeitem",
       "community": 167,
@@ -9193,7 +9182,7 @@
       "label": ".setItem()",
       "file_type": "code",
       "source_file": "tests/browser/house.mjs",
-      "source_location": "L901",
+      "source_location": "L890",
       "_origin": "ast",
       "id": "tests_browser_house_storage_setitem",
       "community": 168,
@@ -9526,8 +9515,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_browser_seed_asserted",
-      "community": 24,
-      "community_name": "evidence-harness.mjs",
+      "community": 198,
+      "community_name": "seed-asserted.mjs",
       "norm_label": "seed-asserted.mjs"
     },
     {
@@ -9537,8 +9526,8 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "tests_browser_seed_asserted_root",
-      "community": 24,
-      "community_name": "evidence-harness.mjs",
+      "community": 198,
+      "community_name": "seed-asserted.mjs",
       "norm_label": "root"
     },
     {
@@ -9548,8 +9537,8 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "tests_browser_seed_asserted_output",
-      "community": 24,
-      "community_name": "evidence-harness.mjs",
+      "community": 198,
+      "community_name": "seed-asserted.mjs",
       "norm_label": "output"
     },
     {
@@ -9559,8 +9548,8 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "tests_browser_seed_asserted_states",
-      "community": 24,
-      "community_name": "evidence-harness.mjs",
+      "community": 198,
+      "community_name": "seed-asserted.mjs",
       "norm_label": "states"
     },
     {
@@ -11528,8 +11517,8 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "docs_layered_rasoi_plan_board_contract",
-      "community": 197,
-      "community_name": "Board contract",
+      "community": 22,
+      "community_name": "Layered Rasoi plan",
       "norm_label": "board contract"
     },
     {
@@ -11539,8 +11528,8 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "docs_layered_rasoi_plan_geometry",
-      "community": 197,
-      "community_name": "Board contract",
+      "community": 22,
+      "community_name": "Layered Rasoi plan",
       "norm_label": "geometry"
     },
     {
@@ -11550,8 +11539,8 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "docs_layered_rasoi_plan_availability",
-      "community": 197,
-      "community_name": "Board contract",
+      "community": 22,
+      "community_name": "Layered Rasoi plan",
       "norm_label": "availability"
     },
     {
@@ -11561,8 +11550,8 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "docs_layered_rasoi_plan_solvability",
-      "community": 197,
-      "community_name": "Board contract",
+      "community": 22,
+      "community_name": "Layered Rasoi plan",
       "norm_label": "solvability"
     },
     {
@@ -11726,8 +11715,8 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "docs_quiet_depth_plan_board_profiles",
-      "community": 198,
-      "community_name": "Board profiles",
+      "community": 26,
+      "community_name": "Quiet Depth plan",
       "norm_label": "board profiles"
     },
     {
@@ -11737,8 +11726,8 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "docs_quiet_depth_plan_gentle_stack",
-      "community": 198,
-      "community_name": "Board profiles",
+      "community": 26,
+      "community_name": "Quiet Depth plan",
       "norm_label": "gentle stack"
     },
     {
@@ -11748,8 +11737,8 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "docs_quiet_depth_plan_deeper_stack",
-      "community": 198,
-      "community_name": "Board profiles",
+      "community": 26,
+      "community_name": "Quiet Depth plan",
       "norm_label": "deeper stack"
     },
     {
@@ -11759,8 +11748,8 @@
       "source_location": "L44",
       "_origin": "ast",
       "id": "docs_quiet_depth_plan_shared_proof",
-      "community": 198,
-      "community_name": "Board profiles",
+      "community": 26,
+      "community_name": "Quiet Depth plan",
       "norm_label": "shared proof"
     },
     {
@@ -11858,8 +11847,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "docs_adr_0011_layer_rasoi_and_keep_replay_deliberate",
-      "community": 196,
-      "community_name": "0011-layer-rasoi-and-keep-replay-deliberate.md",
+      "community": 43,
+      "community_name": "bedtime-game-evidence.md",
       "norm_label": "0011-layer-rasoi-and-keep-replay-deliberate.md"
     },
     {
@@ -11869,8 +11858,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "docs_adr_0011_layer_rasoi_and_keep_replay_deliberate_layer_rasoi_and_keep_replay_deliberate",
-      "community": 196,
-      "community_name": "0011-layer-rasoi-and-keep-replay-deliberate.md",
+      "community": 43,
+      "community_name": "bedtime-game-evidence.md",
       "norm_label": "layer rasoi and keep replay deliberate"
     },
     {
@@ -11880,8 +11869,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "docs_adr_0012_add_tonight_only_depth_and_image_drift",
-      "community": 196,
-      "community_name": "0011-layer-rasoi-and-keep-replay-deliberate.md",
+      "community": 43,
+      "community_name": "bedtime-game-evidence.md",
       "norm_label": "0012-add-tonight-only-depth-and-image-drift.md"
     },
     {
@@ -11891,8 +11880,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "docs_adr_0012_add_tonight_only_depth_and_image_drift_add_tonight_only_depth_and_optional_image_drift",
-      "community": 196,
-      "community_name": "0011-layer-rasoi-and-keep-replay-deliberate.md",
+      "community": 43,
+      "community_name": "bedtime-game-evidence.md",
       "norm_label": "add tonight-only depth and optional image drift"
     },
     {
@@ -12947,8 +12936,8 @@
       "source_location": "L58",
       "_origin": "ast",
       "id": "docs_research_bedtime_game_evidence_2_evening_light_arousal_and_media_displacement",
-      "community": 23,
-      "community_name": "Bedtime game evidence brief",
+      "community": 197,
+      "community_name": "2. Evening light, arousal, and media displacement",
       "norm_label": "2. evening light, arousal, and media displacement"
     },
     {
@@ -12958,8 +12947,8 @@
       "source_location": "L60",
       "_origin": "ast",
       "id": "docs_research_bedtime_game_evidence_light",
-      "community": 23,
-      "community_name": "Bedtime game evidence brief",
+      "community": 197,
+      "community_name": "2. Evening light, arousal, and media displacement",
       "norm_label": "light"
     },
     {
@@ -12969,8 +12958,8 @@
       "source_location": "L68",
       "_origin": "ast",
       "id": "docs_research_bedtime_game_evidence_cognitive_and_emotional_arousal",
-      "community": 23,
-      "community_name": "Bedtime game evidence brief",
+      "community": 197,
+      "community_name": "2. Evening light, arousal, and media displacement",
       "norm_label": "cognitive and emotional arousal"
     },
     {
@@ -12980,8 +12969,8 @@
       "source_location": "L72",
       "_origin": "ast",
       "id": "docs_research_bedtime_game_evidence_time_displacement_and_bedtime_boundaries",
-      "community": 23,
-      "community_name": "Bedtime game evidence brief",
+      "community": 197,
+      "community_name": "2. Evening light, arousal, and media displacement",
       "norm_label": "time displacement and bedtime boundaries"
     },
     {
@@ -13068,8 +13057,8 @@
       "source_location": "L152",
       "_origin": "ast",
       "id": "docs_research_bedtime_game_evidence_conservative_product_constraints",
-      "community": 23,
-      "community_name": "Bedtime game evidence brief",
+      "community": 196,
+      "community_name": "Conservative product constraints",
       "norm_label": "conservative product constraints"
     },
     {
@@ -13079,8 +13068,8 @@
       "source_location": "L154",
       "_origin": "ast",
       "id": "docs_research_bedtime_game_evidence_session_and_stopping",
-      "community": 23,
-      "community_name": "Bedtime game evidence brief",
+      "community": 196,
+      "community_name": "Conservative product constraints",
       "norm_label": "session and stopping"
     },
     {
@@ -13090,8 +13079,8 @@
       "source_location": "L162",
       "_origin": "ast",
       "id": "docs_research_bedtime_game_evidence_challenge",
-      "community": 23,
-      "community_name": "Bedtime game evidence brief",
+      "community": 196,
+      "community_name": "Conservative product constraints",
       "norm_label": "challenge"
     },
     {
@@ -13101,8 +13090,8 @@
       "source_location": "L169",
       "_origin": "ast",
       "id": "docs_research_bedtime_game_evidence_match_feedback",
-      "community": 23,
-      "community_name": "Bedtime game evidence brief",
+      "community": 196,
+      "community_name": "Conservative product constraints",
       "norm_label": "match feedback"
     },
     {
@@ -13112,8 +13101,8 @@
       "source_location": "L176",
       "_origin": "ast",
       "id": "docs_research_bedtime_game_evidence_light_and_transition_away_from_the_screen",
-      "community": 23,
-      "community_name": "Bedtime game evidence brief",
+      "community": 196,
+      "community_name": "Conservative product constraints",
       "norm_label": "light and transition away from the screen"
     },
     {
@@ -13123,8 +13112,8 @@
       "source_location": "L183",
       "_origin": "ast",
       "id": "docs_research_bedtime_game_evidence_accessibility_and_trust",
-      "community": 23,
-      "community_name": "Bedtime game evidence brief",
+      "community": 196,
+      "community_name": "Conservative product constraints",
       "norm_label": "accessibility and trust"
     },
     {
@@ -22558,7 +22547,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/house/src/house.ts",
-      "source_location": "L1162",
+      "source_location": "L1166",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_house_src_house",
@@ -22569,7 +22558,7 @@
       "relation": "indirect_call",
       "confidence": "INFERRED",
       "source_file": "apps/house/src/house.ts",
-      "source_location": "L1167",
+      "source_location": "L1171",
       "weight": 1.0,
       "_origin": "ast",
       "context": "collection",
@@ -22925,7 +22914,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/house/src/house.ts",
-      "source_location": "L1163",
+      "source_location": "L1167",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_house_src_house",
@@ -22936,7 +22925,7 @@
       "relation": "indirect_call",
       "confidence": "INFERRED",
       "source_file": "apps/house/src/house.ts",
-      "source_location": "L1166",
+      "source_location": "L1170",
       "weight": 1.0,
       "_origin": "ast",
       "context": "collection",
@@ -23303,7 +23292,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/house/src/house.ts",
-      "source_location": "L1164",
+      "source_location": "L1168",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_house_src_house",
@@ -23438,7 +23427,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/house/src/house.ts",
-      "source_location": "L1161",
+      "source_location": "L1165",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_house_src_house",
@@ -24793,7 +24782,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "apps/house/src/house.ts",
-      "source_location": "L1164",
+      "source_location": "L1168",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_house_src_house_runner",
@@ -36672,7 +36661,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/browser/house.mjs",
-      "source_location": "L248",
+      "source_location": "L237",
       "weight": 1.0,
       "_origin": "ast",
       "source": "tests_browser_house",
@@ -36705,17 +36694,6 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/browser/house.mjs",
-      "source_location": "L237",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "tests_browser_house",
-      "target": "tests_browser_house_enterrunnernarrated",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/browser/house.mjs",
       "source_location": "L29",
       "weight": 1.0,
       "_origin": "ast",
@@ -36727,7 +36705,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/browser/house.mjs",
-      "source_location": "L289",
+      "source_location": "L278",
       "weight": 1.0,
       "_origin": "ast",
       "source": "tests_browser_house",
@@ -36749,7 +36727,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/browser/house.mjs",
-      "source_location": "L259",
+      "source_location": "L248",
       "weight": 1.0,
       "_origin": "ast",
       "source": "tests_browser_house",
@@ -36856,18 +36834,6 @@
       "_origin": "ast",
       "source": "tests_browser_house_completestackgame",
       "target": "tests_browser_house_hanoimoves",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/browser/house.mjs",
-      "source_location": "L249",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "tests_browser_house_completerunnerstory",
-      "target": "tests_browser_house_enterrunnernarrated",
       "confidence_score": 1.0
     },
     {
@@ -44395,5 +44361,5 @@
       "source_file": "reference/nindova-master-brief.md"
     }
   ],
-  "built_at_commit": "dbe1105755e2ae6c4eadd83b4364579d9fbd6a29"
+  "built_at_commit": "ab9926263bac4dc82e049700bbe4d12e2c2a00c8"
 }

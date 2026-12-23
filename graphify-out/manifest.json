@@ -790,8 +790,8 @@
     "semantic_hash": ""
   },
   "apps/house/src/house.ts": {
-    "mtime": 1798050482.2996383,
-    "ast_hash": "73c2191c1f8e4f1834f263789138d9cb",
+    "mtime": 1798050521.1146867,
+    "ast_hash": "1a4a1ee3b21a5aa62491e2c675306960",
     "semantic_hash": ""
   },
   "apps/house/src/vite-env.d.ts": {
@@ -810,8 +810,8 @@
     "semantic_hash": ""
   },
   "tests/browser/house.mjs": {
-    "mtime": 1798050426.9526665,
-    "ast_hash": "f00a6088480a727e43267c9eec72a28d",
+    "mtime": 1798050521.1154692,
+    "ast_hash": "d8a00794153ec8241acde646de290243",
     "semantic_hash": ""
   },
   "apps/house/index.html": {
@@ -1290,8 +1290,8 @@
     "semantic_hash": ""
   },
   "tests/browser/diamond-access.mjs": {
-    "mtime": 1798050499.537028,
-    "ast_hash": "d771305b4115d97bbcbdeb9c21f6f9b6",
+    "mtime": 1798050521.1151626,
+    "ast_hash": "3b4ccdd292fe18226cf449f87c425443",
     "semantic_hash": ""
   },
   "apps/house/public/three-license.txt": {

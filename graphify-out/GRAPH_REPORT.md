@@ -1,16 +1,16 @@
 # Graph Report - Nindova  (2026-12-23)
 
 ## Corpus Check
-- 205 files · ~300,509 words
+- 205 files · ~300,493 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1628 nodes · 2200 edges · 199 communities (130 shown, 69 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 99 edges (avg confidence: 0.66)
+- 1627 nodes · 2198 edges · 199 communities (132 shown, 67 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 99 edges (avg confidence: 0.66)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `dbe11057`
+- Built from commit: `ab992626`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -199,9 +199,9 @@
 - street-life.ts
 - svgo
 - Nindova v0.8.0 — Chandigarh Diamond Run
-- 0011-layer-rasoi-and-keep-replay-deliberate.md
-- Board contract
-- Board profiles
+- Conservative product constraints
+- 2. Evening light, arousal, and media displacement
+- seed-asserted.mjs
 
 ## God Nodes (most connected - your core abstractions)
 1. `scripts` - 29 edges
@@ -241,7 +241,7 @@
 - **Rasoi Dawn Visual Composition** — apps_site_public_media_rasoi_dawn_rasoi_dawn_image, apps_site_public_media_rasoi_dawn_first_light_kitchen, apps_site_public_media_rasoi_dawn_brass_plate_arrangement, apps_site_public_media_rasoi_dawn_warm_dawn_palette [INFERRED 0.95]
 - **Bounded Session Decision and Proof** — reference_nindova_master_brief_two_loop_law, reference_nindova_demo_fixed_session_state_arc, docs_adr_0005_cap_the_real_session_at_fifteen_minutes_fifteen_minute_session_cap [INFERRED 0.95]
 
-## Communities (199 total, 69 thin omitted)
+## Communities (199 total, 67 thin omitted)
 
 ### Community 0 - "finishCompletedGame"
 Cohesion: 0.15
@@ -328,24 +328,24 @@ Cohesion: 0.33
 Nodes (6): ADR 0021 supersession, BUILD-PLAN source, Deferred native Wall, Historical browser-first baseline, Immutable Night delivery constraints, Verification before publication
 
 ### Community 22 - "Layered Rasoi plan"
-Cohesion: 0.25
-Nodes (8): Acceptance gates, Experience sequence, Explicitly out, Feedback contract, Layered Rasoi plan, Open access, Outcome, Rest and replay contract
+Cohesion: 0.17
+Nodes (12): Acceptance gates, Availability, Board contract, Experience sequence, Explicitly out, Feedback contract, Geometry, Layered Rasoi plan (+4 more)
 
 ### Community 23 - "Bedtime game evidence brief"
-Cohesion: 0.07
-Nodes (27): 0. Why sleep matters—and how to say it without fear, 1. Interactive screen games and sleepiness, 2. Evening light, arousal, and media displacement, 3. Cognitive distraction and serial diverse imagining, 4. Memory evidence: pair matching is not general memory improvement, 5. Why “dopamine effect” is not supportable, 6. Why rankings, streaks and weekly performance are the wrong layer, 7. Candidate post-board transitions (+19 more)
+Cohesion: 0.12
+Nodes (17): 0. Why sleep matters—and how to say it without fear, 1. Interactive screen games and sleepiness, 3. Cognitive distraction and serial diverse imagining, 4. Memory evidence: pair matching is not general memory improvement, 5. Why “dopamine effect” is not supportable, 6. Why rankings, streaks and weekly performance are the wrong layer, 7. Candidate post-board transitions, 8. Open-source reference-product scan (+9 more)
 
 ### Community 24 - "evidence-harness.mjs"
-Cohesion: 0.16
-Nodes (11): root, attemptAll(), availablePort(), createBrowserEvidenceHarness(), startPreview(), stopPreview(), root, output (+3 more)
+Cohesion: 0.22
+Nodes (8): root, attemptAll(), availablePort(), createBrowserEvidenceHarness(), startPreview(), stopPreview(), root, root
 
 ### Community 25 - "sector-sprint-world.ts"
 Cohesion: 0.14
 Nodes (28): buildCity(), FOUNTAINS, Kit, locate(), obstacle(), openHand(), palette(), road() (+20 more)
 
 ### Community 26 - "Quiet Depth plan"
-Cohesion: 0.18
-Nodes (11): Decision, Global closure, Implementation slices, Match confirmation, No weekly grade, Open and local boundary, Quiet Depth plan, Rasoi Image Drift (+3 more)
+Cohesion: 0.13
+Nodes (15): Board profiles, Decision, Deeper stack, Gentle stack, Global closure, Implementation slices, Match confirmation, No weekly grade (+7 more)
 
 ### Community 27 - "devDependencies"
 Cohesion: 0.12
@@ -385,7 +385,7 @@ Nodes (3): Make Sector Sprint a one-hit jetpack gauntlet, Evidence boundary, Rep
 
 ### Community 36 - "house.mjs"
 Cohesion: 0.15
-Nodes (12): completePatternGame(), completeRunnerStory(), completeStackGame(), enterRunnerNarrated(), externalRequests, hanoiMoves(), keyboardActivate(), output (+4 more)
+Nodes (10): completePatternGame(), completeStackGame(), externalRequests, hanoiMoves(), keyboardActivate(), output, publishedHouseText, root (+2 more)
 
 ### Community 37 - "Visual system"
 Cohesion: 0.40
@@ -402,6 +402,10 @@ Nodes (14): escape(), renderAaduStudy(), renderBoardLines(), renderChoice(), ren
 ### Community 41 - "compilerOptions"
 Cohesion: 0.18
 Nodes (10): compilerOptions, noEmit, noImplicitAny, strict, strictNullChecks, useUnknownInCatchVariables, extends, include (+2 more)
+
+### Community 43 - "bedtime-game-evidence.md"
+Cohesion: 0.18
+Nodes (4): Layer Rasoi and keep replay deliberate, Add tonight-only depth and optional Image Drift, Add the adult Nindova House while preserving the Night Room, Add a fail-closed assessment-readiness contract
 
 ### Community 44 - "chandigarh-world source"
 Cohesion: 0.20
@@ -707,18 +711,22 @@ Nodes (9): autos, carts, conversations, Pose, Shape, shirts, skins, trousers (+1
 Cohesion: 0.50
 Nodes (4): overrides, svgo, css-select, css-what
 
-### Community 197 - "Board contract"
-Cohesion: 0.50
-Nodes (4): Availability, Board contract, Geometry, Solvability
+### Community 196 - "Conservative product constraints"
+Cohesion: 0.33
+Nodes (6): Accessibility and trust, Challenge, Conservative product constraints, Light and transition away from the screen, Match feedback, Session and stopping
 
-### Community 198 - "Board profiles"
+### Community 197 - "2. Evening light, arousal, and media displacement"
 Cohesion: 0.50
-Nodes (4): Board profiles, Deeper stack, Gentle stack, Shared proof
+Nodes (4): 2. Evening light, arousal, and media displacement, Cognitive and emotional arousal, Light, Time displacement and bedtime boundaries
+
+### Community 198 - "seed-asserted.mjs"
+Cohesion: 0.50
+Nodes (3): output, root, states
 
 ## Knowledge Gaps
 - **783 isolated node(s):** `name`, `version`, `license`, `private`, `type` (+778 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **69 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **67 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Work-memory lessons
 
