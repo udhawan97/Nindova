@@ -1,0 +1,17 @@
+{
+  "name": "nindova-play-rooms",
+  "main": "apps/rooms/worker.mjs",
+  "compatibility_date": "2026-09-01",
+  "send_metrics": false,
+  "dependencies_instrumentation": { "enabled": false },
+  "observability": { "enabled": false },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/rooms/availability.json", "/rooms/session"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "Room" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+}

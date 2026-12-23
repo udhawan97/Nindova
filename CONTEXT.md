@@ -11,8 +11,13 @@ _Avoid_: casino, arcade, assessment platform
 
 **Grand Salon**
 
-The entertainment room containing eight authored games, organized behind five category doors, with five chapters, studies, or encounters each. Progress is local to the current chosen game and never becomes a population comparison, intelligence claim, streak, randomized reward, or endless attention loop.
+The entertainment room containing eight authored games, organized behind five category doors, with five chapters, studies, or encounters each. Solo progress is local to the current chosen game and never becomes a population comparison, intelligence claim, streak, randomized reward, or endless attention loop.
 _Avoid_: test center, leaderboard, daily challenge
+
+**Multiplayer**
+
+An optional room at `/rooms/` where 2–6 adults race through the same first three puzzles of one of seven Salon games. The first player whose third solution the server accepts wins. The host can reopen the lobby for another game. The server holds room state in memory. Each room lasts at most 15 minutes, including replays. There are no scores, accounts or Gallery entries. Diamond Run and the Night Room stay solo. See [ADR 0024](./docs/adr/0024-multiplayer-rooms.md).
+_Avoid_: leaderboard, public matchmaking, full traditional match
 
 **Chandigarh: Diamond Run**
 

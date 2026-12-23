@@ -4,7 +4,7 @@ import type { PatternState } from "./pattern-court.js";
 export const HOUSE_STORAGE_KEY = "nindova:house:v2";
 export const HOUSE_LEGACY_STORAGE_KEY = "nindova:house:v1";
 export const HOUSE_ACTIVE_STORAGE_KEY = "nindova:house:active:v1";
-const HOUSE_AUDIENCE_KEY = "nindova:house:adult-audience:v1";
+export const HOUSE_AUDIENCE_KEY = "nindova:house:adult-audience:v1";
 export const HOUSE_SCHEMA_VERSION = 2 as const;
 export const HOUSE_RULESET_VERSION = "entertainment-1" as const;
 

@@ -14,13 +14,14 @@ test("release-facing copy preserves the quiet-depth contract", async () => {
   const runtime = await source("apps/session/src/session.ts");
   const houseShell = await source("apps/house/index.html");
   const houseRuntime = await source("apps/house/src/house.ts");
+  const salonBoard = await source("apps/house/src/salon-board.ts");
   const houseState = await source("apps/house/src/house-state.ts");
   const landing = await source("apps/site/src/pages/index.astro");
   const docsRoot = resolve(root, "apps/site/src/content/docs");
   const docPaths = (await readdir(docsRoot, { recursive: true }))
     .filter((path) => typeof path === "string" && path.endsWith(".md"));
   const docs = (await Promise.all(docPaths.map((path) => readFile(resolve(docsRoot, path), "utf8")))).join("\n");
-  const interactiveCopy = `${session}\n${runtime}\n${houseShell}\n${houseRuntime}\n${houseState}\n${landing}`;
+  const interactiveCopy = `${session}\n${runtime}\n${houseShell}\n${houseRuntime}\n${salonBoard}\n${houseState}\n${landing}`;
   const releaseCopy = `${interactiveCopy}\n${docs}`;
 
   for (const required of [

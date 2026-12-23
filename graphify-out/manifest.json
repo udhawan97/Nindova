@@ -50,13 +50,13 @@
     "semantic_hash": "9da5b344274fa94c0650dcb1a257aacc"
   },
   "apps/site/src/pages/index.astro": {
-    "mtime": 1798053502.3163002,
-    "ast_hash": "8393db4b9969f167b0b6056d9836e675",
+    "mtime": 1798054975.8325841,
+    "ast_hash": "57a776f0e5b72cd5cec0b1b29bdc802c",
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1798052888.5013392,
-    "ast_hash": "ef5e81191e829eebead6229d85a18716",
+    "mtime": 1798054975.833839,
+    "ast_hash": "7c1d7cd2584e324934d51a96141f9693",
     "semantic_hash": ""
   },
   "reference/test-demo.mjs": {
@@ -65,9 +65,9 @@
     "semantic_hash": "91ba03aa84511b05ef9d4019ea71b8e4"
   },
   "scripts/compose-build.mjs": {
-    "mtime": 1785873237.8181384,
-    "ast_hash": "7390db69247e907084ada78a7d34b6c8",
-    "semantic_hash": "7390db69247e907084ada78a7d34b6c8"
+    "mtime": 1798054623.2490242,
+    "ast_hash": "44ebcb2cfc8424aeaf1c2ffaac83e35c",
+    "semantic_hash": ""
   },
   "scripts/run-seed-observational.mjs": {
     "mtime": 1785713903.5915327,
@@ -95,8 +95,8 @@
     "semantic_hash": "44760275ff12740a77232d7665e36615"
   },
   "tests/browser/pwa-offline.mjs": {
-    "mtime": 1798052888.528811,
-    "ast_hash": "b52ed6ad662732850b276c323c72365b",
+    "mtime": 1798054975.8330774,
+    "ast_hash": "3aec4983d22b9a4bfcfdef30c0bf7868",
     "semantic_hash": ""
   },
   "tests/browser/seed-asserted.mjs": {
@@ -140,13 +140,13 @@
     "semantic_hash": "938df30602889721e037bc1f25fd53ed"
   },
   "CONTEXT.md": {
-    "mtime": 1798046139.7037954,
-    "ast_hash": "74e473d2f6fb252c5bba2d995c58ec9e",
+    "mtime": 1798055037.1044621,
+    "ast_hash": "6eb76c4e2085a7ba05888934c17665d8",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1798053175.0761354,
-    "ast_hash": "58e908c1decaff3cb1160f6b9c4c5db8",
+    "mtime": 1798055074.4654586,
+    "ast_hash": "e54ef81d17bf330424177c6f563b6439",
     "semantic_hash": ""
   },
   "apps/session/index.html": {
@@ -160,8 +160,8 @@
     "semantic_hash": ""
   },
   "apps/site/src/content/docs/docs/architecture.md": {
-    "mtime": 1798053441.6357048,
-    "ast_hash": "f0b73966b7a6ac2b671b1d4667ce7835",
+    "mtime": 1798055013.0164819,
+    "ast_hash": "72674d03f7f1e122a51e1bb80fc4d00d",
     "semantic_hash": ""
   },
   "apps/site/src/content/docs/docs/dawn.md": {
@@ -170,8 +170,8 @@
     "semantic_hash": "63ec946421747cc2e27a8bd06efc96b3"
   },
   "apps/site/src/content/docs/docs/getting-started.md": {
-    "mtime": 1798053175.0774424,
-    "ast_hash": "d65ca0fa7ae9b5d465072de58916bfd9",
+    "mtime": 1798055074.464795,
+    "ast_hash": "0625e590f2140134dd2b6cd19bd92589",
     "semantic_hash": ""
   },
   "apps/site/src/content/docs/docs/index.md": {
@@ -200,13 +200,13 @@
     "semantic_hash": "9251370f0ad526545ecb97bc10a90ad8"
   },
   "apps/site/src/content/docs/docs/privacy-local-state.md": {
-    "mtime": 1798052888.5134854,
-    "ast_hash": "fceb478eb422878986fd788723fa0726",
+    "mtime": 1798055037.1048427,
+    "ast_hash": "cc98aa62f4859a3b13151b2e4cfd03d3",
     "semantic_hash": ""
   },
   "apps/site/src/content/docs/docs/product-contract.md": {
-    "mtime": 1798046139.703935,
-    "ast_hash": "dcec94de85debf68830251e9834e8caa",
+    "mtime": 1798054975.8334353,
+    "ast_hash": "b69553957364c177c4b0ded5b9b981eb",
     "semantic_hash": ""
   },
   "apps/site/src/content/docs/docs/research-receipts.md": {
@@ -220,8 +220,8 @@
     "semantic_hash": ""
   },
   "apps/site/src/content/docs/docs/testing.md": {
-    "mtime": 1798053441.6349707,
-    "ast_hash": "b46214b0a369a7198af136f1aa28dd9c",
+    "mtime": 1798055335.2030528,
+    "ast_hash": "340f4abb147ac44c4677046360f0c3c4",
     "semantic_hash": ""
   },
   "docs/BUILD-PLAN.md": {
@@ -470,8 +470,8 @@
     "semantic_hash": "cb3fd11ecef1947bf031d26033207170"
   },
   "THIRD_PARTY_NOTICES.md": {
-    "mtime": 1798047447.316272,
-    "ast_hash": "6bfe15ca673e9ad63fc2a81f3f63be76",
+    "mtime": 1798054985.61236,
+    "ast_hash": "12e774e697bc5bee617863d45a3faecd",
     "semantic_hash": ""
   },
   "apps/site/public/licenses/geist-OFL-1.1.txt": {
@@ -485,9 +485,9 @@
     "semantic_hash": "1738a90899631a6ba5dff435d25a0627"
   },
   "tests/unit/copy-contract.test.mjs": {
-    "mtime": 1786057081.4332402,
-    "ast_hash": "a3c31efcf58f3dbd26919da7b548dd0d",
-    "semantic_hash": "a3c31efcf58f3dbd26919da7b548dd0d"
+    "mtime": 1798054214.847459,
+    "ast_hash": "9dec6ef68685d5604d288efe70cecc6a",
+    "semantic_hash": ""
   },
   "docs/QUIET-DEPTH-PLAN.md": {
     "mtime": 1785787384.0363646,
@@ -790,14 +790,14 @@
     "semantic_hash": ""
   },
   "apps/house/src/house.ts": {
-    "mtime": 1798053468.1921725,
-    "ast_hash": "3a4a3ef7a9c82f1246d9d603f68c2e50",
+    "mtime": 1798054975.8317037,
+    "ast_hash": "20944e75b5901767221769de1dbb7085",
     "semantic_hash": ""
   },
   "apps/house/src/vite-env.d.ts": {
-    "mtime": 1785873237.8044548,
-    "ast_hash": "0352474ba2918efe13895edbc3780d94",
-    "semantic_hash": "0352474ba2918efe13895edbc3780d94"
+    "mtime": 1798054434.0142322,
+    "ast_hash": "8dcedf0521381dbfeeecfcd07ea5bd2d",
+    "semantic_hash": ""
   },
   "apps/house/tsconfig.json": {
     "mtime": 1785873237.8047974,
@@ -860,8 +860,8 @@
     "semantic_hash": "64922aedbc5d284a6490c0b35d0b6f8b"
   },
   "apps/site/src/content/docs/docs/downloads.md": {
-    "mtime": 1798050115.349384,
-    "ast_hash": "de1c908f84a9752634ce6cb2cf5b0b95",
+    "mtime": 1798055074.465277,
+    "ast_hash": "a97f67fd477fa366af57a2d4f7c1d5ec",
     "semantic_hash": ""
   },
   "apps/site/public/media/nindova-house.png": {
@@ -930,8 +930,8 @@
     "semantic_hash": ""
   },
   "apps/house/src/house-state.ts": {
-    "mtime": 1798050482.3002348,
-    "ast_hash": "b8c4efa3cbf64a9e3c76f85b4d4b577e",
+    "mtime": 1798054434.013234,
+    "ast_hash": "f5ea4a5f0087a68f3fd03393bb18f07c",
     "semantic_hash": ""
   },
   "apps/house/src/salon-catalog.ts": {
@@ -995,9 +995,9 @@
     "semantic_hash": ""
   },
   "tests/browser/evidence-harness.mjs": {
-    "mtime": 1787716839.3501463,
-    "ast_hash": "0ebc2506a75da5e35555f1a648b26e6f",
-    "semantic_hash": "0ebc2506a75da5e35555f1a648b26e6f"
+    "mtime": 1798054820.5127091,
+    "ast_hash": "8bda409461c2065a11db2260e4838e66",
+    "semantic_hash": ""
   },
   "tests/unit/browser-evidence-harness.test.mjs": {
     "mtime": 1786672861.1913633,
@@ -1155,8 +1155,8 @@
     "semantic_hash": "c83e3990740817e36da091744025f5be"
   },
   ".github/workflows/release.yml": {
-    "mtime": 1792351192.0934076,
-    "ast_hash": "7a5026ec4cdd616bb07eea075fd44c6c",
+    "mtime": 1798054985.598681,
+    "ast_hash": "24a702643341646986cb049b497e0140",
     "semantic_hash": ""
   },
   "docs/releases/v0.5.0.md": {
@@ -1260,8 +1260,8 @@
     "semantic_hash": ""
   },
   "apps/house/src/chandigarh.ts": {
-    "mtime": 1798049482.1669526,
-    "ast_hash": "b94489db9d096641d4143e2b47fb7ca0",
+    "mtime": 1798055335.2015748,
+    "ast_hash": "3174561a8952c093f6a627b4ebbccec7",
     "semantic_hash": ""
   },
   "apps/house/src/runner-models.ts": {
@@ -1350,8 +1350,8 @@
     "semantic_hash": ""
   },
   "docs/releases/v0.8.0.md": {
-    "mtime": 1798053175.0751197,
-    "ast_hash": "b315da9c05bff68454622196480d7987",
+    "mtime": 1798055074.464978,
+    "ast_hash": "fd6379867375789cf07eb1899950ce90",
     "semantic_hash": ""
   },
   "tests/browser/diamond-performance.mjs": {
@@ -1365,13 +1365,78 @@
     "semantic_hash": ""
   },
   "apps/house/src/quick-play.ts": {
-    "mtime": 1798052394.0407925,
-    "ast_hash": "e0d52db638cfdec6a048e243e8660b9d",
+    "mtime": 1798054434.0125327,
+    "ast_hash": "ebb9296786303a523a2e1230e894a893",
     "semantic_hash": ""
   },
   "tests/browser/quick-play.mjs": {
-    "mtime": 1798053589.2455022,
-    "ast_hash": "f4eb2fbcc1a059cb7d05b7b059bd07f3",
+    "mtime": 1798055335.2023656,
+    "ast_hash": "787c9efd2b404bea5be57a7d126f5a5b",
+    "semantic_hash": ""
+  },
+  "apps/house/src/rooms.ts": {
+    "mtime": 1798054975.8300169,
+    "ast_hash": "ce758efd1715237db30683b185343356",
+    "semantic_hash": ""
+  },
+  "apps/house/src/salon-board.ts": {
+    "mtime": 1798054203.0749247,
+    "ast_hash": "ba3bc14b7eadc875a0b65d09f08c2f59",
+    "semantic_hash": ""
+  },
+  "apps/rooms/engine.mjs": {
+    "mtime": 1798054947.0428457,
+    "ast_hash": "3db474f84429b2a38128bd072383c816",
+    "semantic_hash": ""
+  },
+  "apps/rooms/host.mjs": {
+    "mtime": 1798054666.456351,
+    "ast_hash": "34826806d795974e2d5dee84c6c406fe",
+    "semantic_hash": ""
+  },
+  "apps/rooms/service.mjs": {
+    "mtime": 1798054646.8153243,
+    "ast_hash": "69b277bacd538ce61bdb886e9e9e8d9a",
+    "semantic_hash": ""
+  },
+  "apps/rooms/worker.mjs": {
+    "mtime": 1798054646.818369,
+    "ast_hash": "f125a3f1c1e2f60b25d280293a7359fc",
+    "semantic_hash": ""
+  },
+  "apps/site/public/rooms/availability.json": {
+    "mtime": 1798054463.3990023,
+    "ast_hash": "5140c563f8f056f636ee5ea6b82e729b",
+    "semantic_hash": ""
+  },
+  "apps/site/src/pages/rooms.astro": {
+    "mtime": 1798055074.4658704,
+    "ast_hash": "313242973eebc36b2052166fde75972a",
+    "semantic_hash": ""
+  },
+  "tests/browser/rooms.mjs": {
+    "mtime": 1798055369.431139,
+    "ast_hash": "fe18debccfb3261d8ddcea63ceb497cb",
+    "semantic_hash": ""
+  },
+  "tests/rooms/rules.mjs": {
+    "mtime": 1798054985.5886745,
+    "ast_hash": "ce7ed4aa7dd17126d3692da6ea29c5f5",
+    "semantic_hash": ""
+  },
+  "tests/rooms/service.mjs": {
+    "mtime": 1798054891.3561828,
+    "ast_hash": "b371e9bfd414e9d8b5fd8e6d77a233b6",
+    "semantic_hash": ""
+  },
+  "apps/site/public/licenses/rooms-qr.txt": {
+    "mtime": 1798054985.60945,
+    "ast_hash": "5258c7ee0df565e81c7da9bcdd1288d3",
+    "semantic_hash": ""
+  },
+  "docs/adr/0024-multiplayer-rooms.md": {
+    "mtime": 1798055074.4651356,
+    "ast_hash": "eaa39a3cacefb2dcf7f17e7a47d22654",
     "semantic_hash": ""
   }
 }

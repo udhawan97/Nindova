@@ -15,7 +15,8 @@ Anything that makes tonight harder to leave is a bug.
 
 - Five category doors group eight games, each with five authored chapters, tactical studies, or Acts and a deterministic curtain call.
 - Navakankari, Aadu Puli Aattam, and Pallanguzhi remain visibly labeled sourced authored rule studies. Their documented scopes, included mechanics, and omitted full-match rules must remain available from the play surface. They are not complete matches or claims of one definitive pan-Indian ruleset.
-- Chapter position is allowed inside the chosen entertainment game. There is no leaderboard, streak, randomized reward, social comparison, or attention-pressure language.
+- Solo games show your current chapter. There is no leaderboard, streak, randomized reward or attention-pressure language.
+- Multiplayer is optional. A room shares nicknames, puzzle progress and one winner for each round. It closes within 15 minutes and leaves the Gallery untouched.
 - Chandigarh: Diamond Run has five landmark crossings. City Run and the optional Zombie Run share the route and the same local Gallery entry. Both support assisted actions and text play. District practice never writes a completion. An unfinished run closes after ten foreground minutes. Pausing, hiding the tab, losing focus or opening the exit confirmation suspends the clock. Reload and unfinished closure record no completion.
 - Completion is recorded only as a versioned entertainment result. The Gallery keeps at most one replaceable result per game.
 - Entertainment play does not produce an assessment result or infer a cognitive trait.

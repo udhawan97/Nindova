@@ -60,13 +60,14 @@ async function waitForPreviewReady(server, readyText) {
 }
 
 async function startPreview(
-  { root, previewRoot, port, environment = {}, readyText = "Nindova preview" },
+  { root, previewRoot, port, environment = {}, rooms = false, readyText = rooms ? "Nindova rooms" : "Nindova preview" },
   { spawnProcess = spawn, awaitReady = waitForPreviewReady } = {},
 ) {
   const selectedPort = port ?? await availablePort();
-  const server = spawnProcess(process.execPath, [resolve(root, "scripts/serve.mjs"), previewRoot], {
+  const args = rooms ? [resolve(root, previewRoot, "rooms/host.mjs")] : [resolve(root, "scripts/serve.mjs"), previewRoot];
+  const server = spawnProcess(process.execPath, args, {
     cwd: root,
-    env: { ...process.env, ...environment, NINDOVA_PREVIEW_PORT: String(selectedPort) },
+    env: rooms ? { PORT: String(selectedPort) } : { ...process.env, ...environment, NINDOVA_PREVIEW_PORT: String(selectedPort) },
     stdio: ["ignore", "pipe", "pipe"],
   });
   try {
@@ -131,6 +132,7 @@ export async function createBrowserEvidenceHarness({
   previewRoot,
   port,
   previewEnvironment,
+  rooms = false,
   launchOptions = {},
   cleanup = [],
 } = {}, {
@@ -143,7 +145,7 @@ export async function createBrowserEvidenceHarness({
   try {
     preview = previewRoot
       ? await startPreview(
-        { root, previewRoot, port, environment: previewEnvironment },
+        { root, previewRoot, port, rooms, environment: previewEnvironment },
         { spawnProcess, awaitReady: awaitPreviewReady },
       )
       : null;

@@ -22,7 +22,8 @@ try {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 375);
   const publicCopy = await page.locator("body").innerText();
   assert.match(publicCopy, /Five doors\.\s+Eight authored endings\./);
-  assert.ok(publicCopy.includes("no account · no comparison · no app telemetry"));
+  assert.ok(publicCopy.includes("no account · no public ranking · no app telemetry"));
+  assert.ok(publicCopy.includes("Multiplayer shares your nickname and progress"));
   const rootPath = mountPath ? `/${mountPath}/` : "/";
   const landingLinks = {
     house: await page.locator('a.button-primary').first().getAttribute("href"),

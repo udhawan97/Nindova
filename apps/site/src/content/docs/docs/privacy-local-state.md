@@ -1,11 +1,21 @@
 ---
 title: Privacy and local state
-description: What Nindova House and the Night Room store, what their offline caches contain, and what never leaves the device.
+description: What solo play stores on your device, what a multiplayer room shares and how long each record lasts.
 ---
 
 ## Runtime boundary
 
-The House and Night Room make same-origin static requests only. They have no account, analytics, app telemetry, advertising, app-controlled remote logging, social SDK, or third-party runtime requests. The House bundles Three.js locally. A static host may retain operational access logs outside the app's control. Generated Dawn stills and loops remain in-memory blobs until the person explicitly saves or shares them.
+Solo House games and the Night Room make same-origin static requests only. Multiplayer connects to the server that serves the room. Players need no account. Nindova has no analytics, app telemetry, advertising or app-controlled remote logging. Hosting providers may retain operational access logs outside the app’s control. Generated Dawn stills and loops remain in memory until you explicitly save or share them.
+
+## Multiplayer
+
+Use a nickname you are happy to share. Anyone with the invite or code can join an open lobby with space. Use a trusted network for LAN play, which sends data over plain HTTP. For Internet play, open an HTTPS invite.
+
+- **Other players** see your nickname, readiness, connection status, current puzzle and who won. Each player receives their own board and private reconnect token.
+- **The room server** receives your nickname, room code, credentials, readiness changes, game actions and update requests. It can read individual moves. It holds player IDs, tokens, last contact, boards, progress and the winner in memory. The app saves no match history, scores or Gallery entries.
+- **Your tab** can keep the code and token in `sessionStorage` under `nindova:room:v1` to reconnect on reload. Leaving or receiving an expiry response clears the ticket. With storage blocked, reloading can lose your place. The invite link and QR code contain the room address and code only.
+
+After 12 seconds without contact you appear as reconnecting. After 60 seconds your place expires. The host role can pass to another player. The room closes within 15 minutes of creation, including replays, or earlier if everyone leaves or the server restarts. The server periodically removes expired rooms from memory. These limits apply to the game state. Hosting providers control their own access logs.
 
 ## House records
 

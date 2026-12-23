@@ -11,7 +11,7 @@
 
 <p align="center"><strong>Every room knows when to close.</strong></p>
 
-Nindova is a private, offline-ready house of authored browser games for adults 18 and over. Quick play puts all eight games on the first page. The five category doors let you browse by how you like to play. A deliberately separate Night Room holds one self-ending Masala Mound Session. There are no accounts, public rankings, ads, or app telemetry.
+Nindova is a house of browser games for adults 18 and over. Quick play offers eight offline-ready solo games. Seven also support [multiplayer](#multiplayer) on a shared room host. The separate Night Room holds one self-ending Masala Mound Session. Players need no accounts. There are no public rankings, ads or app telemetry.
 
 <p align="center">
   <a href="https://udhawan97.github.io/Nindova/#quick-play"><strong>Quick play</strong></a>
@@ -32,11 +32,24 @@ Nindova is a private, offline-ready house of authored browser games for adults 1
 | Start | Choose it for | Boundary |
 | --- | --- | --- |
 | [Nindova House](https://udhawan97.github.io/Nindova/house/) | Eight current authored games and the local Gallery | Five fixed parts per table; replay begins only by choosing again |
+| [Multiplayer](#multiplayer) | Race friends on separate phones or computers | 2–6 players on one room host, three puzzles per round |
 | [Night Room](https://udhawan97.github.io/Nindova/play/) | A bounded wind-down Session | Hidden automatic settle and a hard 15-minute ceiling |
 | [Standalone Night HTML](https://github.com/udhawan97/Nindova/releases/download/v0.8.0/nindova-v0.8.0.html) | One portable tagged file | Night Room only; no manifest or service worker |
 | [Current source](#run-current-source) | The full House, Night Room, site, docs, and standalone output | Requires Node.js 24 or newer |
 
-The live site is built from `main`. **v0.8.0 — Chandigarh Diamond Run** is the current tagged release. Choose a runner and follow the Gedi Route through the Tricity to Sukhna Lake in [Diamond Run](https://udhawan97.github.io/Nindova/house/#game/sector-sprint). The Night Room and its boundaries are unchanged.
+In **v0.8.0 — Chandigarh Diamond Run**, choose a runner and follow the Gedi Route through the Tricity to Sukhna Lake in [Diamond Run](https://udhawan97.github.io/Nindova/house/#game/sector-sprint). The Night Room and its boundaries are unchanged.
+
+## Multiplayer
+
+On a trusted Wi-Fi network, one computer with Node.js 24 or newer can host everyone. From the root of the extracted [web ZIP](https://github.com/udhawan97/Nindova/releases/download/v0.8.0/nindova-web-v0.8.0.zip), run `node rooms/host.mjs --lan`. From a source checkout with dependencies installed, use `npm run build && npm run rooms`. Keep the terminal open. LAN traffic uses plain HTTP.
+
+1. Open the printed **Nindova LAN** address. Pick a nickname, choose **Create a room** and select any Salon puzzle game. Diamond Run stays solo.
+2. Share the QR code, invite link or six-character code with friends. Everyone needs the same host address. Guests choose **Join room** and **I’m ready**.
+3. Choose **Start** beside the chosen game. Everyone gets the same first three puzzles on separate boards. The server holds all boards briefly for a shared start. Connection speed can still affect play. The first person whose third solution the server accepts wins.
+
+The host can choose **Play another game** to reopen the lobby. The room closes within 15 minutes of creation, including replays. There are no scores or Gallery entries.
+
+For friends on different networks, open the invite from an HTTPS room host. [Set up a Cloudflare Worker](https://deploy.workers.cloudflare.com/?url=https://github.com/udhawan97/Nindova) using the included `wrangler.jsonc`. This creates a new repository copy and requires a signed-in owner. See the [online host instructions](./apps/site/src/content/docs/docs/downloads.md#host-online). GitHub Pages serves the static site and setup guide.
 
 ## The Grand Salon
 
@@ -60,7 +73,7 @@ The current source gives each table its own physical stage without making decora
 
 ![Gurpreet on the 3D Chandigarh course in Diamond Run](./apps/site/public/media/sector-sprint.png)
 
-The Salon has no score, streak, randomized reward, social comparison, or assessment output. Its Gallery may keep only the latest completion fact for each game, and the whole Gallery can be cleared from the interface.
+The solo Salon has no score, streak, randomized reward, social comparison or assessment output. Its Gallery may keep only the latest solo completion for each game, and the whole Gallery can be cleared from the interface.
 
 ## The Night Room
 
@@ -85,20 +98,21 @@ The Two-Loop Law governs the Night Room: satisfaction belongs inside one bounded
 
 ## Private by design
 
-- Runtime requests are same-origin and static. There is no account, analytics, advertising, app telemetry, app-controlled remote logging, or third-party runtime service.
+- Solo play and the Night Room use same-origin static requests. Nindova has no analytics, advertising, app telemetry or app-controlled remote logging.
+- Multiplayer sends nicknames, room credentials and moves to the room server. It holds boards and progress in memory. Other players see nicknames, readiness, connection status, puzzle position and the winner. The tab can keep a reconnect token. [Read about room data](./apps/site/src/content/docs/docs/privacy-local-state.md#multiplayer).
 - House and Night Room use separate local-storage namespaces, manifests, workers, and offline caches.
 - The House stores a local adult-audience acknowledgement and at most one replaceable entertainment result per game.
 - The Night Room stores only the latest completion facts needed for Dawn, safe legacy migration data when present, and an optional local “Same time tomorrow?” intention.
-- Active play stays in same-tab session storage. Diamond Run timing, failures, input, and coordinates are never persisted.
+- Solo puzzle recovery uses same-tab session storage. Diamond Run timing, failures, input, and coordinates are never persisted.
 - Dawn images and loops remain local blobs unless explicitly saved or shared.
-- A static hosting provider may retain ordinary access logs outside Nindova's control.
+- Hosting providers may retain ordinary access logs outside Nindova's control.
 
 ## Tagged downloads
 
-The [v0.8.0 release](https://github.com/udhawan97/Nindova/releases/tag/v0.8.0) contains:
+Files for [v0.8.0](https://github.com/udhawan97/Nindova/releases/tag/v0.8.0)
 
 - [Standalone Night Room HTML](https://github.com/udhawan97/Nindova/releases/download/v0.8.0/nindova-v0.8.0.html)
-- [Complete static web archive](https://github.com/udhawan97/Nindova/releases/download/v0.8.0/nindova-web-v0.8.0.zip)
+- [Complete web archive with the LAN host](https://github.com/udhawan97/Nindova/releases/download/v0.8.0/nindova-web-v0.8.0.zip)
 - [SHA-256 checksums](https://github.com/udhawan97/Nindova/releases/download/v0.8.0/SHA256SUMS.txt)
 
 Verify only the tagged file you downloaded:
@@ -107,7 +121,7 @@ Verify only the tagged file you downloaded:
 # Standalone HTML
 grep ' nindova-v0.8.0.html$' SHA256SUMS.txt | shasum -a 256 -c -
 
-# Static web archive
+# Web archive
 grep ' nindova-web-v0.8.0.zip$' SHA256SUMS.txt | shasum -a 256 -c -
 ```
 
@@ -139,6 +153,7 @@ Nindova House is entertainment, not a cognitive assessment. The Night Room is no
 <summary><strong>Contributor map and release gates</strong></summary>
 
 - `apps/house/` — the House shell, navigation transaction, Salon lifecycle, game catalog, Diamond Run table, state, manifest, and worker.
+- `apps/rooms/` — multiplayer rules, Node host and Worker entry point. [ADR 0024](./docs/adr/0024-multiplayer-rooms.md) describes the network boundary. Run `npm run test:rooms` for the rules and browser journeys.
 - `apps/session/` — the Rasoi legality kernel, Night/Dawn state, standalone composition inputs, manifest, and worker.
 - `apps/site/` — the Astro landing page and Starlight documentation.
 - `docs/` — plans, ADRs, evidence ledgers, research, brand provenance, and release records.

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
+import { webkit } from "@playwright/test";
 import { GAMES } from "../../dist/house/salon-catalog.js";
 import { createBrowserEvidenceHarness } from "./evidence-harness.mjs";
 
@@ -9,7 +10,7 @@ const harness = await createBrowserEvidenceHarness({
   root,
   previewRoot: resolve(root, "dist"),
   launchOptions: { args: process.platform === "darwin" ? ["--use-angle=metal"] : [] },
-});
+}, process.argv.includes("--webkit") ? { launchBrowser: () => webkit.launch() } : {});
 const landing = harness.origin + (base ? `/${base}/` : "/");
 const house = `${landing}house/`;
 const admit = "#audienceDialog[open] #enterHouseButton";
@@ -106,6 +107,7 @@ async function checkSwitching() {
       await page.click('[data-game="sector-sprint"]');
     } else await choose("sector-sprint");
     await page.click('[data-runner-route="action"]');
+    await page.locator('#runnerCanvas[data-art="webgl"]').waitFor();
     await page.click("[data-runner-pause]");
     await page.click('[data-overlay] [data-history-back]');
     await page.click("#keepPlayingButton");
@@ -124,6 +126,15 @@ async function checkSwitching() {
 }
 
 try {
+  const rooms = await harness.open({ contextOptions: { viewport: { width: 320, height: 568 } }, target: landing });
+  await rooms.page.locator("a[data-multiplayer]").click();
+  await rooms.page.waitForURL(landing + "rooms/");
+  await rooms.page.locator("#roomGuide").waitFor();
+  assert.equal(await rooms.page.locator("[data-create]").isVisible(), false);
+  assert.equal(await rooms.page.evaluate(() => document.documentElement.scrollWidth), 320);
+  assert.equal(await rooms.page.locator("#roomGuide a").first().evaluate(link => link.href), landing + "docs/downloads/#host-online");
+  assert.ok(!harness.requests.some(url => url.endsWith("/rooms/session")));
+  await rooms.context.close();
   await checkSwitching();
   console.log("Same-tab restore, switch and paused exits from Quick play and rooms passed.");
   for (const [width, height] of [[320, 568], [375, 812], [1440, 900]]) {
@@ -141,7 +152,11 @@ try {
     }
     await site.context.close();
 
-    const { page, context } = await harness.open({ contextOptions, target: house });
+    const { page, context } = await harness.open({
+      contextOptions, target: house,
+      // Plain HTTP on a LAN doesn't expose the secure-context UUID helper.
+      adapters: width === 375 ? [() => Object.defineProperty(crypto, "randomUUID", { value: undefined })] : [],
+    });
     await page.locator(admit).click();
     await checkDirectory(page, "house");
     for (const game of GAMES) {

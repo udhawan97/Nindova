@@ -1,0 +1,81 @@
+---
+import "@fontsource-variable/newsreader/index.css";
+import "@fontsource-variable/geist/index.css";
+import "../../../../tokens.css";
+import "../../../house/src/house.css";
+import "../../../house/src/rooms.css";
+import { quickArt } from "../../../house/src/quick-art";
+import publicFacts from "../../../../public-facts.json";
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; connect-src 'self'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+    <meta name="referrer" content="same-origin" />
+    <link rel="icon" href={`${base}/brand/favicon.svg`} />
+    <title>Play together · Nindova</title>
+  </head>
+  <body class="rooms-page">
+    <header class="house-header">
+      <a class="wordmark" href={`${base}/`} aria-label="Nindova home">
+        <img class="wordmark-logo" src={`${base}/brand/nindova-logo-horizontal.svg`} alt="" width="202" height="64" />
+      </a>
+      <a class="back-link" href={`${base}/#quick-play`} data-solo>← Quick play</a>
+      <button type="button" class="back-link" data-leave hidden>Leave room</button>
+    </header>
+    <main class="rooms-main">
+      <p id="roomStatus" role="status" aria-live="polite"></p>
+      <section class="room-welcome" id="roomWelcome">
+        <div class="room-intro">
+          <p class="kicker">Multiplayer · 2–6 players</p>
+          <h1>Play <em>together.</em></h1>
+          <p>Pick a game, share a room code and play on your own screens. First to solve three puzzles wins.</p>
+          <div class="room-fan" aria-hidden="true">
+            {(["pattern-court", "mirror-forge", "lantern-ledger"] as const).map(id => <span set:html={quickArt(id)} />)}
+          </div>
+        </div>
+        <div id="roomPanel" class="room-panel">
+          <p id="roomChecking">Checking room availability…</p>
+          <form id="roomEntry" hidden novalidate>
+            <label for="playerName">Your nickname</label>
+            <input id="playerName" type="text" placeholder="Choose a name" autocomplete="off" maxlength="20" required />
+            <button type="button" class="primary-action" data-create>Create a room <span aria-hidden="true">→</span></button>
+            <span class="room-or">or</span>
+            <label for="roomCode">Room code</label>
+            <div class="room-join">
+              <input type="text" id="roomCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" placeholder="ABC234" required />
+              <button type="submit" class="quiet-action" data-join>Join room</button>
+            </div>
+            <p class="room-note">Use a nickname you’re happy to share. Room data stays in temporary memory on the host. Rooms close within 15 minutes.</p>
+          </form>
+          <div id="roomGuide" hidden>
+            <h2>Join a hosted game</h2>
+            <p>This copy is for solo play. Open the link from your host or scan the room QR code on their screen.</p>
+            <p><a href={`${base}/docs/downloads/#host-online`}>Set up online rooms</a> for friends on different networks.</p>
+            <h3>Playing on the same Wi-Fi?</h3>
+            <p>On one computer with Node.js 24, unpack the web download and run <code>node rooms/host.mjs --lan</code> in that folder. Open the printed LAN address on each phone.</p>
+            <a class="quiet-action" href={publicFacts.latestRelease.webBundleUrl}>Download the room host</a>
+          </div>
+          <noscript>Enable JavaScript to play together.</noscript>
+        </div>
+      </section>
+      <section id="roomView" hidden aria-label="Multiplayer"></section>
+    </main>
+    <dialog id="roomGate" class="audience-dialog" aria-labelledby="roomGateTitle">
+      <img class="dialog-inlay" src={`${base}/brand/nindova-mark.svg`} width="48" height="48" alt="" />
+      <p class="kicker">Nindova · Multiplayer</p>
+      <h1 id="roomGateTitle">Play together</h1>
+      <p>These games are for adults 18 and over. Everyone in the room can see your nickname and progress.</p>
+      <form method="dialog">
+        <button id="enterRooms" class="primary-action" value="enter">I am 18 or older</button>
+        <a class="quiet-link" href={`${base}/#quick-play`}>Return to Quick play</a>
+      </form>
+    </dialog>
+    <script>
+      import "../../../house/src/rooms";
+    </script>
+  </body>
+</html>

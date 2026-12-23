@@ -29,13 +29,20 @@ export function quickPlay(housePath?: string): string {
       ? `<a ${attributes} href="${housePath}#game/${id}">${art}${label}${play}</a>`
       : `<button ${attributes} type="button">${art}${label}${play}</button>`;
   });
+  const rooms = housePath ? housePath.replace(/house\/$/, "rooms/") : "../rooms/";
   return `<section id="quick-play" aria-labelledby="${heading}">
     <div class="quick-heading">
       <h1 id="${heading}" tabindex="-1">Quick play</h1>
       <span class="quick-rule" aria-hidden="true"></span>
-      ${housePath ? '<p>Eight games <span aria-hidden="true">·</span> Adults 18+</p>' : `
+      ${housePath ? '<p>Eight games <span aria-hidden="true">·</span> Adults 18+</p>' : ""}
+      <a class="play-together" data-multiplayer href="${rooms}">
+        <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+          <circle cx="9" cy="8" r="3.25"/><path d="M2.5 20v-1a6.5 6.5 0 0 1 13 0v1M16 5a3.25 3.25 0 0 1 0 6.25M18 14a5 5 0 0 1 3.5 5v1"/>
+        </svg>Multiplayer
+      </a>
+      ${housePath ? "" : `
         <nav aria-label="Explore the House">
-          <button class="house-browse" type="button" data-browse-salon>Rooms <span aria-hidden="true">↓</span></button>
+          <button class="house-browse" type="button" data-browse-salon>Doors <span aria-hidden="true">↓</span></button>
           <button type="button" data-route="gallery">Gallery</button>
           <a href="../play/">Night<span class="quick-room"> Room</span></a>
         </nav>`}

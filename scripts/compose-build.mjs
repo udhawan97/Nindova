@@ -1,4 +1,4 @@
-import { cp, mkdir, rm } from "node:fs/promises";
+import { cp, mkdir, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
@@ -19,4 +19,15 @@ await cp(resolve(sessionOutput, "nindova.html"), resolve(output, "nindova.html")
 await mkdir(resolve(output, "house"), { recursive: true });
 await cp(houseOutput, resolve(output, "house"), { recursive: true });
 
+// The release ZIP can host a game night without installing dependencies.
+for (const file of ["engine.mjs", "service.mjs", "host.mjs"]) {
+  await cp(resolve(root, "apps/rooms", file), resolve(output, "rooms", file));
+}
+await writeFile(resolve(output, ".assetsignore"), "/rooms/*.mjs\n");
+await writeFile(resolve(output, "_headers"), `/*
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: same-origin
+`);
 console.log("Composed dist/: landing, docs, /house/, /play/, and nindova.html");

@@ -11,7 +11,7 @@ The Nindova mark, utensil silhouettes, ornaments, and derived interface assets i
 
 The build and verification workflow also uses these pinned open-source packages without shipping their code in the standalone Session runtime:
 
-- **qrcode 1.5.4** — direct QR generation. [MIT-licensed source](https://github.com/soldair/node-qrcode).
+- **qrcode 1.5.4** — QR generation at build time and in multiplayer rooms, with **dijkstrajs 1.0.3**. [Both MIT notices](./apps/site/public/licenses/rooms-qr.txt) ship with the web bundle. [MIT-licensed source](https://github.com/soldair/node-qrcode).
 - **pngjs 5.0.0** — PNG inspection in browser tests. [MIT-licensed source](https://github.com/lukeapage/pngjs).
 - **jsQR 1.4.0** — QR decoding in browser tests. [Apache-2.0-licensed source](https://github.com/cozmo/jsQR).
 

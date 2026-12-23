@@ -21,6 +21,10 @@ graphify-out/reflections/
 graphify-out/????-??-??/
 
 # Local runtime state and temporary exports
+.wrangler/
+.dev.vars*
+.env
+.env.*
 *.local
 *.log
 *.tmp

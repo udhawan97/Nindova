@@ -44,8 +44,8 @@ jobs:
         run: npx --no-install playwright install --with-deps chromium
       - name: Verify public browser surfaces
         run: npm run test:public
-      - name: Restore root-hosted release
-        run: npm run build
+      - name: Verify rooms and restore the root-hosted release
+        run: npm run test:rooms
       - name: Package and verify downloads
         run: |
           mkdir release-assets

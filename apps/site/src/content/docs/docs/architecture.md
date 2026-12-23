@@ -1,6 +1,6 @@
 ---
 title: Architecture
-description: Deep browser-first boundaries for House navigation, Salon lifecycle, Diamond Run, evidence, Rasoi legality, Night state, PWAs, and Dawn.
+description: How the House, optional multiplayer server, Night Room and two offline applications work together.
 ---
 
 ## Workspace
@@ -8,7 +8,7 @@ description: Deep browser-first boundaries for House navigation, Salon lifecycle
 - **House** — Vite-compiled TypeScript for transactional navigation, five typed category doors, eight game definitions, pure classic-study rules, one Salon lifecycle, same-tab active state, replaceable result provenance, adult acknowledgement, and its scoped worker.
 - **Session** — Vite-compiled TypeScript for the pure Rasoi kernel, native tile interface, boundary clock, optional audio, Night state, and Dawn export.
 - **Site** — Astro landing page and Starlight documentation built from verified product facts and rendered release media.
-- **Composition** — one static root artifact containing the landing page, `/docs/`, `/house/`, `/play/`, and portable `nindova.html`.
+- **Composition** — one root artifact containing the landing page, `/docs/`, `/house/`, `/rooms/`, `/play/`, portable `nindova.html` and the optional Node room host.
 
 ## House boundary
 
@@ -23,6 +23,14 @@ description: Deep browser-first boundaries for House navigation, Salon lifecycle
 `assessment-readiness.ts` is a source-only, fail-closed evidence contract. It is not imported by the House runtime and introduces no route, UI, storage, request, or scoring path. It rejects entertainment results as assessment inputs and keeps research collection and public cognitive output disabled.
 
 The House links to but does not import the Night runtime. `/house/` and `/play/` have separate storage namespaces, manifests, service workers, and browser evidence contracts (`window.__house` and `window.__ct`).
+
+## Multiplayer hosting
+
+`/rooms/` sits outside both offline workers. Its client checks `/rooms/availability.json`. A static copy, including GitHub Pages, returns `enabled: false` and shows setup instructions. A room server enables play and accepts same-origin JSON requests at `POST /rooms/session`. Responses use `Cache-Control: no-store`.
+
+`apps/rooms/service.mjs` issues room codes, limits requests and removes expired rooms. `engine.mjs` runs a separate Salon lifecycle for each player. It validates the caller, round, move sequence and action against the current board. One host action opens identical starting boards. Guests learn about the start by polling. The first valid completion of puzzle three ends the round, so network delay can affect results. Only the caller’s board and token accompany the shared player list.
+
+The [LAN host](../downloads/#host-a-room-on-wi-fi) serves the root build and keeps rooms in process memory. For Internet hosting, `wrangler.jsonc` configures a separate Cloudflare Worker with the built `dist/` assets. `apps/rooms/worker.mjs` routes each room code to a Durable Object that keeps the game in memory. A restart can end play. This configuration assigns no permanent public address. See [multiplayer data and expiry](../privacy-local-state/#multiplayer).
 
 ## Legality kernel
 
