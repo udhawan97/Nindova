@@ -619,7 +619,7 @@ export function createSectorSprintTable(options: TableOptions) {
       return `<section class="run-card"><span class="run-tag">${s.practice ? "Practice complete" : "Sukhna Lake"}</span><h2>${s.practice ? practicePlace : "The crown is lit."}</h2><p>${s.practice ? "This stretch stays out of your Gallery." : runner.finish}</p><button data-finish>${s.practice ? "Leave practice" : "Finish run"}</button></section>`;
     if (paused)
       return `<section class="run-card"><span class="run-tag">${runner.name} · ${s.pattern} · ${s.mode === "city" ? "City Run" : "Zombie Run"}</span><h2>Paused</h2>
-   <button data-resume>Resume</button><button data-runner-story>Read route</button><button data-history-back="category">Exit</button>
+   <button data-resume>Resume</button><button data-runner-story>Read route</button><button data-history-back="game">Exit</button>
    <p>Swipe or use arrows / WASD. Move sideways to change lanes. At a bend, steer once toward the indicated turn. Jump with ↑ or Space and slide with ↓ when the button turns gold. A tick confirms your move. Stay in the diamond’s lane to light it.</p>
    ${s.mode === "zombie" ? "<p>Line up with the zombie. Tap the road or press F to fire. For armoured zombies, fire twice or hold F or Fire.</p>" : ""}${market(s.mode)}${notes}</section>`;
     if (s.phase === "retry")

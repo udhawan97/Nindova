@@ -905,7 +905,7 @@ try {
   await catalog.page.click("[data-clear-gallery]");
   await catalog.page.click("#confirmGalleryClearButton");
   assert.equal(await catalog.page.evaluate(() => Object.keys(window.__house.memory.latestByGame).length), 0);
-  assert.equal(await catalog.page.locator(".gallery-ledger article").filter({ hasText: "No completed reading is kept." }).count(), 8);
+  assert.equal(await catalog.page.locator(".gallery-ledger article").filter({ hasText: "No finished game yet." }).count(), 8);
   assert.match(await catalog.page.locator(".gallery-status").innerText(), /Gallery cleared/i);
   assert.equal(await catalog.page.locator("[data-clear-gallery]").count(), 0, "an empty Gallery exposes no destructive action");
   await catalog.context.close();

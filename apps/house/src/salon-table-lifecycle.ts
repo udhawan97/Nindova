@@ -93,7 +93,8 @@ export function createSalonTableLifecycle(options: LifecycleOptions) {
 
   function publish(persist = true): void {
     const snapshot = cloneActive(active);
-    if (persist) options.persist(snapshot);
+    // Visiting a card or declining admission must not create an unfinished game.
+    if (persist) options.persist(hasMeaningfulProgress() ? snapshot : null);
     options.changed(view());
   }
 

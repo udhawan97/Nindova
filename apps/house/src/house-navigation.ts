@@ -29,7 +29,7 @@ type NavigationOptions = {
   readonly suspendForExit: () => void;
   readonly resumeFromExit: (fromGesture: boolean) => void;
   readonly resetViewState: () => void;
-  readonly render: () => void;
+  readonly render: (requestedGame?: GameId) => void;
   readonly openGame: (gameId: GameId, options: HouseViewOptions) => void;
   readonly changed: (state: HouseNavigationState) => void;
 };
@@ -130,7 +130,8 @@ export function createHouseNavigation(options: NavigationOptions) {
   }
 
   function request(next: HouseDestination, invoker: HTMLElement | null = null, viewOptions: HouseViewOptions = {}): void {
-    if (next.view !== "game" && destination.view === "game" && options.hasActiveTable() && !options.restoreDecisionPending() && options.hasMeaningfulProgress()) {
+    if (destination.view === "game" && options.hasActiveTable() && options.hasMeaningfulProgress()
+      && (next.view === "game" ? next.gameId !== destination.gameId : !options.restoreDecisionPending())) {
       const candidate = invoker ?? document.querySelector<HTMLElement>("[data-history-back]") ?? document.querySelector<HTMLElement>("#gameTitle");
       exitReturnFocus = candidate?.isConnected && candidate !== options.main && candidate !== document.body && candidate !== document.documentElement ? candidate : null;
       const requestedScroll = Math.max(0, viewOptions.scrollY ?? 0);
@@ -157,7 +158,11 @@ export function createHouseNavigation(options: NavigationOptions) {
     pendingExitDestination = null;
     cancelledExitDestination = null;
     exitReturnFocus = null;
-    commit(next.destination, { scrollY: next.scrollY });
+    if (next.destination.view === "game") {
+      options.openGame(next.destination.gameId, { historyMode: "replace", scrollY: next.scrollY });
+    } else {
+      commit(next.destination, { scrollY: next.scrollY });
+    }
   }
 
   function cancelExit(fromGesture: boolean): void {
@@ -195,15 +200,16 @@ export function createHouseNavigation(options: NavigationOptions) {
 
   function applyLocation(initial = false, restoredScroll = 0): void {
     const next = destinationFromHash();
-    if (initial && options.discardedRunner) {
+    if (initial && options.discardedRunner && (next.view !== "game" || next.gameId === "sector-sprint")) {
       history.replaceState({ nindovaHouse: true, nindovaHouseDepth: currentHistoryDepth(), nindovaHouseView: "home", nindovaHouseParentView: history.state?.nindovaHouseParentView, scrollY: 0 }, "", `${location.pathname}${location.search}`);
       commit({ view: "home" }, { historyMode: "none" });
       return;
     }
-    if (initial && destination.view === "game" && options.hasActiveTable()) {
+    if (initial && destination.view === "game" && options.hasActiveTable() && options.hasMeaningfulProgress()) {
+      const requested = next.view === "game" && next.gameId !== destination.gameId ? next.gameId : undefined;
       writeRouteHash(destination, "replace");
       publish();
-      options.render();
+      options.render(requested);
       settle({ scrollY: restoredScroll });
       return;
     }

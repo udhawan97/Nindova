@@ -50,8 +50,8 @@
     "semantic_hash": "9da5b344274fa94c0650dcb1a257aacc"
   },
   "apps/site/src/pages/index.astro": {
-    "mtime": 1798052497.845219,
-    "ast_hash": "1bf6b914a578536914d40fb9cd63d082",
+    "mtime": 1798053502.3163002,
+    "ast_hash": "8393db4b9969f167b0b6056d9836e675",
     "semantic_hash": ""
   },
   "package.json": {
@@ -160,8 +160,8 @@
     "semantic_hash": ""
   },
   "apps/site/src/content/docs/docs/architecture.md": {
-    "mtime": 1798052888.5059037,
-    "ast_hash": "390201e434028ffa8e15c538a4f75fbb",
+    "mtime": 1798053441.6357048,
+    "ast_hash": "f0b73966b7a6ac2b671b1d4667ce7835",
     "semantic_hash": ""
   },
   "apps/site/src/content/docs/docs/dawn.md": {
@@ -220,8 +220,8 @@
     "semantic_hash": ""
   },
   "apps/site/src/content/docs/docs/testing.md": {
-    "mtime": 1798053175.078458,
-    "ast_hash": "2b434c561bf1f704e947e680ddc4f2a8",
+    "mtime": 1798053441.6349707,
+    "ast_hash": "b46214b0a369a7198af136f1aa28dd9c",
     "semantic_hash": ""
   },
   "docs/BUILD-PLAN.md": {
@@ -790,8 +790,8 @@
     "semantic_hash": ""
   },
   "apps/house/src/house.ts": {
-    "mtime": 1798053146.6071715,
-    "ast_hash": "882f169c26f7b8a4f77fdfa4a5c496ab",
+    "mtime": 1798053468.1921725,
+    "ast_hash": "3a4a3ef7a9c82f1246d9d603f68c2e50",
     "semantic_hash": ""
   },
   "apps/house/src/vite-env.d.ts": {
@@ -810,8 +810,8 @@
     "semantic_hash": ""
   },
   "tests/browser/house.mjs": {
-    "mtime": 1798053210.6244369,
-    "ast_hash": "985e256c98fd69f0e882628cd322431b",
+    "mtime": 1798053441.6341944,
+    "ast_hash": "07d1524bfb700f38773fd096b5aea072",
     "semantic_hash": ""
   },
   "apps/house/index.html": {
@@ -865,9 +865,9 @@
     "semantic_hash": ""
   },
   "apps/site/public/media/nindova-house.png": {
-    "mtime": 1790415144.4385016,
-    "ast_hash": "55c734076b553fc4b78a65b7e422e07b",
-    "semantic_hash": "55c734076b553fc4b78a65b7e422e07b"
+    "mtime": 1798053502.2999454,
+    "ast_hash": "977afac0db9fd3f738aae13463259c25",
+    "semantic_hash": ""
   },
   "apps/site/public/media/sector-sprint.png": {
     "mtime": 1798049549.490186,
@@ -945,8 +945,8 @@
     "semantic_hash": "9267e46e490001aa6b469546c75b61fd"
   },
   "apps/house/src/sector-sprint-table.ts": {
-    "mtime": 1798050458.5062196,
-    "ast_hash": "b83b02a638070c2384e7999204b1f0b1",
+    "mtime": 1798053441.6538205,
+    "ast_hash": "fb6f8d0bd4a246ce4f9e887269dd1236",
     "semantic_hash": ""
   },
   "apps/house/src/stack-architect.ts": {
@@ -985,13 +985,13 @@
     "semantic_hash": "47fae268c9ec3ff63601460ba65e9dcb"
   },
   "apps/house/src/house-navigation.ts": {
-    "mtime": 1798050691.8505294,
-    "ast_hash": "02b8cda262f6cc015ad5dfb11ac2d77d",
+    "mtime": 1798053468.1910648,
+    "ast_hash": "d101667c0c1234019fd50de9820f038e",
     "semantic_hash": ""
   },
   "apps/house/src/salon-table-lifecycle.ts": {
-    "mtime": 1798050442.7114494,
-    "ast_hash": "01c6b1a4b974d179042f27b1a52ad63a",
+    "mtime": 1798053441.6426191,
+    "ast_hash": "b0035925b15fc9110e9e28d80a0dbccb",
     "semantic_hash": ""
   },
   "tests/browser/evidence-harness.mjs": {
@@ -1010,8 +1010,8 @@
     "semantic_hash": "3bc04f8c76fb714f27360626fa51c5f1"
   },
   "tests/unit/salon-table-lifecycle.test.mjs": {
-    "mtime": 1798050442.713047,
-    "ast_hash": "cc7b2949749d0966291fdb0763fbed15",
+    "mtime": 1798053441.6436558,
+    "ast_hash": "c2e3c34c4b5dd267357326faff21ddab",
     "semantic_hash": ""
   },
   "docs/adr/0020-deepen-house-boundaries-and-browser-evidence.md": {
@@ -1370,8 +1370,8 @@
     "semantic_hash": ""
   },
   "tests/browser/quick-play.mjs": {
-    "mtime": 1798053146.6083336,
-    "ast_hash": "926fa6b9808bae74242cf5e9ff12b062",
+    "mtime": 1798053589.2455022,
+    "ast_hash": "f4eb2fbcc1a059cb7d05b7b059bd07f3",
     "semantic_hash": ""
   }
 }

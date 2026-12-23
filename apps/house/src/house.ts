@@ -224,11 +224,12 @@ function openCategory(categoryId: DoorCategoryId) {
 
 function startGame(gameId: GameId, options: ViewOptions = {}, quick = false) {
   const game = getGame(gameId);
-  fromQuickPlay = quick || (options.historyMode === "none" && history.state?.nindovaHouseParentView !== "category");
+  fromQuickPlay = quick || (options.historyMode !== undefined && history.state?.nindovaHouseParentView !== "category");
   sectorTable.close();
   closeHouseAudio();
   clearChapterTransition();
   clearStackMove();
+  runnerRestoreWasDiscarded = false;
   tableLifecycle.open(gameId);
   navigation.commit(
     { view: "game", gameId, categoryId: game.categoryId },
@@ -252,11 +253,11 @@ function gameSigil(gameId: GameId): string {
   return `<span class="game-sigil game-sigil-${gameId}" aria-hidden="true">${Array.from({ length: pieces }, (_, index) => `<i style="--sigil-index:${index}"></i>`).join("")}</span>`;
 }
 
-function render() {
+function render(requestedGame?: GameId) {
   if (view === "home") renderHome();
   else if (view === "category") renderCategory();
   else if (view === "gallery") renderGallery();
-  else renderGame();
+  else renderGame(requestedGame);
 }
 
 function focusElement(selector: string, options: { readonly reveal?: boolean } = {}) {
@@ -429,7 +430,7 @@ function renderGallery() {
   `;
 }
 
-function renderGame() {
+function renderGame(requestedGame?: GameId) {
   if (!active && !pendingRunnerChoice) return route("home");
   const game = pendingRunnerChoice ? getGame("sector-sprint") : getGame(active!.gameId);
   const runnerView = game.kind === "runner" ? sectorTable.view() : null;
@@ -454,7 +455,7 @@ function renderGame() {
         ${pendingRunnerChoice
           ? renderRunnerPrelude(reducedMotion.matches)
           : restoreDecisionPending
-            ? renderRestoreGate(game)
+            ? renderRestoreGate(game, requestedGame)
             : game.kind === "runner"
               ? runnerView?.markup ?? ""
               : game.id === "pattern-court"
@@ -482,18 +483,21 @@ function renderTableGuide(game: GameDefinition): string {
   </aside>`;
 }
 
-function renderRestoreGate(game: GameDefinition): string {
+function renderRestoreGate(game: GameDefinition, requestedGame?: GameId): string {
   if (!active) return "";
   const unit = GRAND_SALON.part(game.id, active.chapter).unit;
+  const requested = requestedGame && getGame(requestedGame);
   return `
     <section class="table-gate restore-gate" aria-labelledby="restoreTitle">
       <div class="gate-sigil" aria-hidden="true"><i></i><span></span><i></i></div>
       <p class="kicker">Unfinished table found</p>
       <h2 id="restoreTitle">Continue ${escape(game.title)}?</h2>
-      <p>${unit} ${active.chapter + 1} is still held in this tab. Continuing keeps that exact ${unit.toLowerCase()}; starting over creates a fresh five-${unit.toLowerCase()} reading.</p>
+      <p>${unit} ${active.chapter + 1} is saved in this tab. ${requested ? `Switching to ${escape(requested.title)} will close this unfinished game.` : "Starting over clears your progress in this game."}</p>
       <div class="gate-actions">
         <button class="primary-action" type="button" data-restore="continue">Continue ${unit.toLowerCase()}</button>
-        <button class="quiet-action" type="button" data-restore="restart">Start over</button>
+        ${requested
+          ? `<button class="quiet-action" type="button" data-restore="switch" data-next-game="${requested.id}">Switch to ${escape(requested.title)}</button>`
+          : '<button class="quiet-action" type="button" data-restore="restart">Start over</button>'}
         <button class="text-action" type="button" data-restore="exit">Exit to ${fromQuickPlay ? "Quick play" : "the Salon"}</button>
       </div>
       <p class="gate-note">Nothing is recorded until the fifth ${unit.toLowerCase()} closes.</p>
@@ -967,7 +971,8 @@ document.addEventListener("click", (event) => {
   const target = event.target as Element;
   const backButton = target.closest<HTMLElement>("[data-history-back]");
   if (backButton) {
-    const fallback = backButton.dataset.historyBack as View;
+    const targetView = backButton.dataset.historyBack;
+    const fallback = targetView === "game" ? (fromQuickPlay ? "home" : "category") : targetView as View;
     navigation.back(destinationForView(fallback), backButton);
     return;
   }
@@ -1013,6 +1018,8 @@ document.addEventListener("click", (event) => {
       statusMessage = `${unit} ${active.chapter + 1} restored in this tab.`;
       render();
       navigation.settle({ focusSelector: restored.focusSelector });
+    } else if (choice === "switch" && GRAND_SALON.hasGame(restoreButton.dataset.nextGame)) {
+      startGame(restoreButton.dataset.nextGame, { historyMode: "replace" }, true);
     } else if (choice === "restart") {
       const gameId = active.gameId;
       startGame(gameId, { historyMode: "none" });

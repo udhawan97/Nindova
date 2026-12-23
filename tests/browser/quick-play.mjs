@@ -5,7 +5,11 @@ import { createBrowserEvidenceHarness } from "./evidence-harness.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
 const base = process.env.NINDOVA_PREVIEW_BASE?.replace(/^\/+|\/+$/g, "") ?? "";
-const harness = await createBrowserEvidenceHarness({ root, previewRoot: resolve(root, "dist") });
+const harness = await createBrowserEvidenceHarness({
+  root,
+  previewRoot: resolve(root, "dist"),
+  launchOptions: { args: process.platform === "darwin" ? ["--use-angle=metal"] : [] },
+});
 const landing = harness.origin + (base ? `/${base}/` : "/");
 const house = `${landing}house/`;
 const admit = "#audienceDialog[open] #enterHouseButton";
@@ -68,19 +72,74 @@ async function launch(page, { id, title, kind }, { fromSite = false, firstVisit 
   }
 }
 
+
+async function checkSwitching() {
+  const { page, context } = await harness.open({ contextOptions: { viewport: { width: 375, height: 812 } }, target: landing });
+  const choose = (id) => page.click(`[data-quick-game="${id}"]`);
+  await choose("pattern-court");
+  await page.locator(admit).click();
+  await page.click("[data-pattern-assist]");
+  const saved = await page.evaluate(() => window.__house.active);
+  await page.goBack();
+  await choose("mirror-forge");
+  await page.locator('[data-restore="switch"]').waitFor();
+  assert.deepEqual(await page.evaluate(() => window.__house.active), saved);
+  await page.click('[data-restore="continue"]');
+  assert.deepEqual(await page.evaluate(() => window.__house.active), saved);
+  await page.goBack();
+  await choose("stack-architect");
+  await page.click('[data-restore="switch"]');
+  await page.waitForURL(house + "#game/stack-architect");
+  await page.click('[data-peg="0"]');
+  await page.goto(house + "#game/mirror-forge");
+  await page.click("#keepPlayingButton");
+  assert.equal(await page.evaluate(() => window.__house.active.selectedPeg), 0);
+  await page.goto(house + "#game/mirror-forge");
+  await page.click("#leaveTableButton");
+  await page.locator(".mirror-stage").waitFor();
+  assert.equal(await page.evaluate(() => window.__house.active.gameId), "mirror-forge");
+  await page.locator(back).click();
+
+  for (const fromDoor of [false, true]) {
+    if (fromDoor) {
+      await page.click('[data-category="motion-route"]');
+      await page.click('[data-game="sector-sprint"]');
+    } else await choose("sector-sprint");
+    await page.click('[data-runner-route="action"]');
+    await page.click("[data-runner-pause]");
+    await page.click('[data-overlay] [data-history-back]');
+    await page.click("#keepPlayingButton");
+    await page.click('[data-overlay] [data-history-back]');
+    await page.click("#leaveTableButton");
+    await page.locator(fromDoor ? "#categoryTitle" : "#quick-play").waitFor();
+  }
+  await page.goto(landing);
+  await choose("sector-sprint");
+  await page.click('[data-runner-route="narrated"]');
+  await page.goBack();
+  await choose("lantern-ledger");
+  await page.locator("[data-cover-memory]").waitFor();
+  assert.equal(await page.locator(".runner-restore-banner").count(), 0);
+  await context.close();
+}
+
 try {
+  await checkSwitching();
+  console.log("Same-tab restore, switch and paused exits from Quick play and rooms passed.");
   for (const [width, height] of [[320, 568], [375, 812], [1440, 900]]) {
     const contextOptions = { viewport: { width, height }, hasTouch: width < 768, isMobile: width < 768 };
-    const site = await harness.context(contextOptions);
+    const site = await harness.open({ contextOptions, target: landing });
+    await checkDirectory(site.page, "landing");
+    await site.page.click('[data-quick-game="pattern-court"]');
+    await site.page.click('#audienceDialog a');
+    await site.page.waitForURL(landing);
     for (const [index, game] of GAMES.entries()) {
-      // Fresh tabs keep the adult acknowledgement without restoring another table.
-      const { page } = await harness.page(site);
-      await page.goto(landing);
-      if (index === 0) await checkDirectory(page, "landing");
-      await launch(page, game, { fromSite: true, firstVisit: index === 0 });
-      await page.close();
+      // Reuse the same tab so native Back cannot hide a stale recovery marker.
+      await launch(site.page, game, { fromSite: true, firstVisit: index === 0 });
+      await site.page.goBack();
+      await site.page.waitForURL(landing);
     }
-    await site.close();
+    await site.context.close();
 
     const { page, context } = await harness.open({ contextOptions, target: house });
     await page.locator(admit).click();

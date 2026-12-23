@@ -23,6 +23,7 @@ test("the Grand Salon lifecycle owns Pattern Court construction and chapter adva
   lifecycle.open("pattern-court");
   const first = lifecycle.view().active;
   assert.equal(first.runId, "run-1");
+  assert.equal(persisted.at(-1), null, "an untouched game must not preempt the next launch");
   assert.equal(lifecycle.hasMeaningfulProgress(), false);
 
   assert.equal(lifecycle.interact({ type: "answer", choiceIndex: 0 }).kind, "noop");

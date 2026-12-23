@@ -40,7 +40,7 @@ The authored Gentle geometry has 24 base, 8 middle, and 4 top Tiles. Deeper has 
 
 ## Browser evidence boundary
 
-`tests/browser/evidence-harness.mjs` owns preview startup, Chromium launch, contexts, explicit capability adapters, console and page failure capture, request capture, and teardown. All twelve browser journeys use it. Adapters may expose an unavailable local browser capability, such as deterministic animation frames or denied audio, but may not fulfill routes, invent product responses, suppress errors, or bypass product state.
+`tests/browser/evidence-harness.mjs` owns preview startup, Chromium launch, contexts, explicit capability adapters, console and page failure capture, request capture, and teardown. The browser journeys use it. Adapters may expose an unavailable local browser capability, such as deterministic animation frames or denied audio, but may not fulfill routes, invent product responses, suppress errors, or bypass product state.
 
 The standalone Night HTML and installable Night PWA remain separate journeys. House and Night cache ownership, HTTP-cache-cleared cold entry, same-origin static requests, and zero app telemetry remain direct product assertions rather than harness assumptions.
 
