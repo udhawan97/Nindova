@@ -14,7 +14,7 @@ Navakankari, Aadu Puli Aattam, and Pallanguzhi are presented as sourced authored
 ## Start here
 
 - [Getting started](./getting-started/) covers the House, Night standalone file, local workspace, and composed PWA build.
-- [Downloads](./downloads/) separates the current live House, live Night PWA, tagged v0.7.0 files, checksums, and source build.
+- [Downloads](./downloads/) separates the current live House, live Night PWA, tagged v0.8.0 files, checksums, and source build.
 - [Product contract](./product-contract/) records the promises every implementation must keep.
 - [Chandigarh: Diamond Run](./sector-sprint/) explains City Run, Zombie Run, controls, text play and recovery.
 - [Rasoi Pairs Session](./nightly-arc/) defines free tiles, pairing, help, settlement, and closure.
@@ -28,4 +28,4 @@ Navakankari, Aadu Puli Aattam, and Pallanguzhi are presented as sourced authored
 - [Research receipts](./research-receipts/) states the behavioral evidence and its limits.
 - [Roadmap](./roadmap/), [Known limitations](./known-limitations/), and [Deferred iOS Wall](./ios-wall/) distinguish the release from future work.
 
-The current House is live from `main`; v0.7.0 packages the synchronized House, Night Room, site, docs, and standalone Night file. The iOS Wall remains deferred. “Not now” in the browser demonstrates voluntary re-entry; it is not proof of native Screen Time interception.
+The live House follows `main`. The v0.8.0 web archive includes Diamond Run, the other House tables, Night Room, site, docs and standalone Night file. The iOS Wall remains deferred. “Not now” in the browser demonstrates voluntary re-entry; it is not proof of native Screen Time interception.

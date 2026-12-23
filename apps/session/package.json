@@ -1,6 +1,6 @@
 {
   "name": "@nindova/session",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
@@ -10,6 +10,6 @@
     "typecheck": "tsc --noEmit && tsc --project tsconfig.session.json"
   },
   "devDependencies": {
-    "vite": "8.1.5"
+    "vite": "8.4.5"
   }
 }

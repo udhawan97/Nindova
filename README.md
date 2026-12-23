@@ -20,7 +20,7 @@ Nindova is a private, offline-ready house of authored browser games for adults 1
   ·
   <a href="https://udhawan97.github.io/Nindova/docs/"><strong>Read the docs</strong></a>
   ·
-  <a href="https://github.com/udhawan97/Nindova/releases/tag/v0.7.0"><strong>Download v0.7.0</strong></a>
+  <a href="https://github.com/udhawan97/Nindova/releases/tag/v0.8.0"><strong>Download v0.8.0</strong></a>
 </p>
 
 ![The current Nindova House floor plan, with the separate Night Room, five Grand Salon doors, and local Gallery](./apps/site/public/media/nindova-house.png)
@@ -31,10 +31,10 @@ Nindova is a private, offline-ready house of authored browser games for adults 1
 | --- | --- | --- |
 | [Nindova House](https://udhawan97.github.io/Nindova/house/) | Eight current authored games and the local Gallery | Five fixed parts per table; replay begins only by choosing again |
 | [Night Room](https://udhawan97.github.io/Nindova/play/) | A bounded wind-down Session | Hidden automatic settle and a hard 15-minute ceiling |
-| [Standalone Night HTML](https://github.com/udhawan97/Nindova/releases/download/v0.7.0/nindova-v0.7.0.html) | One portable tagged file | Night Room only; no manifest or service worker |
+| [Standalone Night HTML](https://github.com/udhawan97/Nindova/releases/download/v0.8.0/nindova-v0.8.0.html) | One portable tagged file | Night Room only; no manifest or service worker |
 | [Current source](#run-current-source) | The full House, Night Room, site, docs, and standalone output | Requires Node.js 24 or newer |
 
-The live site is built from `main`. **v0.7.0 — The Long Way Home** is the current tagged release. It turns Pattern Court into a five-part construction game, gives every Salon table a visible goal and instructions, and rebuilds the Chandigarh route around an authored Sector 22 to Sector 17 outing. The Night Room and its boundaries are unchanged.
+The live site is built from `main`. **v0.8.0 — Chandigarh Diamond Run** is the current tagged release. Choose a runner and follow the Gedi Route through the Tricity to Sukhna Lake in [Diamond Run](https://udhawan97.github.io/Nindova/house/#game/sector-sprint). The Night Room and its boundaries are unchanged.
 
 ## The Grand Salon
 
@@ -54,7 +54,7 @@ The current source gives each table its own physical stage without making decora
 
 **Chandigarh: Diamond Run** starts on the tree-lined Gedi / Azaadi Route through Sectors 8–11. Jump the fountain jets in Sector 17, turn beside the Palace of Assembly and weave through Brutalist concrete screens. A stadium stretch in Mohali and terraced gardens in Panchkula lead to a final diamond on the Sukhna Lake promenade. The game compresses real places into a fictional course.
 
-**City Run** follows the route at sunset. **Zombie Run** adds fictional zombies and a pulse gun after dark. Both offer Classic and Switchback patterns, assisted crossings and a text route. Practice any district without changing the Gallery. A run closes after ten foreground minutes. See the [controls and route guide](./apps/site/src/content/docs/docs/sector-sprint.md) and [design decision](./docs/adr/0023-chandigarh-diamond-run.md). Diamond Run is part of the current source build. The v0.7.0 archive retains its original outing.
+**City Run** follows the route at sunset. **Zombie Run** adds fictional zombies and a pulse gun after dark. Both offer Classic and Switchback patterns, assisted crossings and a text route. Practice any district without changing the Gallery. A run closes after ten foreground minutes. See the [controls and route guide](./apps/site/src/content/docs/docs/sector-sprint.md) and [design decision](./docs/adr/0023-chandigarh-diamond-run.md).
 
 ![Gurpreet on the 3D Chandigarh course in Diamond Run](./apps/site/public/media/sector-sprint.png)
 
@@ -93,20 +93,20 @@ The Two-Loop Law governs the Night Room: satisfaction belongs inside one bounded
 
 ## Tagged downloads
 
-The [v0.7.0 release](https://github.com/udhawan97/Nindova/releases/tag/v0.7.0) contains:
+The [v0.8.0 release](https://github.com/udhawan97/Nindova/releases/tag/v0.8.0) contains:
 
-- [Standalone Night Room HTML](https://github.com/udhawan97/Nindova/releases/download/v0.7.0/nindova-v0.7.0.html)
-- [Complete static web archive](https://github.com/udhawan97/Nindova/releases/download/v0.7.0/nindova-web-v0.7.0.zip)
-- [SHA-256 checksums](https://github.com/udhawan97/Nindova/releases/download/v0.7.0/SHA256SUMS.txt)
+- [Standalone Night Room HTML](https://github.com/udhawan97/Nindova/releases/download/v0.8.0/nindova-v0.8.0.html)
+- [Complete static web archive](https://github.com/udhawan97/Nindova/releases/download/v0.8.0/nindova-web-v0.8.0.zip)
+- [SHA-256 checksums](https://github.com/udhawan97/Nindova/releases/download/v0.8.0/SHA256SUMS.txt)
 
 Verify only the tagged file you downloaded:
 
 ```sh
 # Standalone HTML
-grep ' nindova-v0.7.0.html$' SHA256SUMS.txt | shasum -a 256 -c -
+grep ' nindova-v0.8.0.html$' SHA256SUMS.txt | shasum -a 256 -c -
 
 # Static web archive
-grep ' nindova-web-v0.7.0.zip$' SHA256SUMS.txt | shasum -a 256 -c -
+grep ' nindova-web-v0.8.0.zip$' SHA256SUMS.txt | shasum -a 256 -c -
 ```
 
 These are ordinary HTML and ZIP files, not signed or notarized native applications. Nindova has no background native updater. Replace a tagged file manually; a live PWA refreshes its static cache after a successful online visit.

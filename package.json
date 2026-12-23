@@ -1,6 +1,6 @@
 {
   "name": "nindova-workspace",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
@@ -50,6 +50,13 @@
     "jsqr": "1.4.0",
     "pngjs": "5.0.0",
     "qrcode": "1.5.4",
+    "svgo": "4.1.0",
     "typescript": "6.0.3"
+  },
+  "overrides": {
+    "svgo": {
+      "css-select": "7.0.0",
+      "css-what": "8.1.0"
+    }
   }
 }

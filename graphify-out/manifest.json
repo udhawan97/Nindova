@@ -10,8 +10,8 @@
     "semantic_hash": "c08b366e6dbd26101b28ede4695b9cd0"
   },
   "apps/session/package.json": {
-    "mtime": 1790415023.8062253,
-    "ast_hash": "ff0f63b943f476e7dc62d2605b97909a",
+    "mtime": 1798050115.3062296,
+    "ast_hash": "39086f21a0a8d9d2b4e2259262c91897",
     "semantic_hash": ""
   },
   "apps/session/src/contracts.ts": {
@@ -40,8 +40,8 @@
     "semantic_hash": ""
   },
   "apps/site/package.json": {
-    "mtime": 1792351192.0936735,
-    "ast_hash": "4552e2666d14311bd236e13d3835ed42",
+    "mtime": 1798050115.3108976,
+    "ast_hash": "4a9fadae576474e4296ef9c2c6d71e1c",
     "semantic_hash": ""
   },
   "apps/site/src/content.config.ts": {
@@ -55,8 +55,8 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1798046480.6194916,
-    "ast_hash": "045d6a3da5f63f03526677d396e7924b",
+    "mtime": 1798050115.3015027,
+    "ast_hash": "e7c247ab30b1f598fcf802a4046cb2b9",
     "semantic_hash": ""
   },
   "reference/test-demo.mjs": {
@@ -95,8 +95,8 @@
     "semantic_hash": "44760275ff12740a77232d7665e36615"
   },
   "tests/browser/pwa-offline.mjs": {
-    "mtime": 1798047248.8279293,
-    "ast_hash": "ff475ecda7a0167fb7b8c778e2cc7de0",
+    "mtime": 1798048598.578484,
+    "ast_hash": "e3ac43252ae94b9675a85748256db705",
     "semantic_hash": ""
   },
   "tests/browser/seed-asserted.mjs": {
@@ -145,8 +145,8 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1798046139.7034276,
-    "ast_hash": "e467b2e3dff42c78626e4b324c6b5931",
+    "mtime": 1798050115.3480427,
+    "ast_hash": "bb50e43276ccca4f2198bb66e865c08c",
     "semantic_hash": ""
   },
   "apps/session/index.html": {
@@ -160,8 +160,8 @@
     "semantic_hash": ""
   },
   "apps/site/src/content/docs/docs/architecture.md": {
-    "mtime": 1798046122.542767,
-    "ast_hash": "c07759398bb1594db8948ea13573e861",
+    "mtime": 1798048598.5783682,
+    "ast_hash": "83633a53ea8c1fa1a99230bd59528e04",
     "semantic_hash": ""
   },
   "apps/site/src/content/docs/docs/dawn.md": {
@@ -170,13 +170,13 @@
     "semantic_hash": "63ec946421747cc2e27a8bd06efc96b3"
   },
   "apps/site/src/content/docs/docs/getting-started.md": {
-    "mtime": 1798046122.5414753,
-    "ast_hash": "03c827174d1599346d6f55e1439574f7",
+    "mtime": 1798050115.348816,
+    "ast_hash": "d5594596fa5216da5610d3b4f645bf5c",
     "semantic_hash": ""
   },
   "apps/site/src/content/docs/docs/index.md": {
-    "mtime": 1798046122.5412815,
-    "ast_hash": "3c88470a3ac30b306a873e0b0a4f507d",
+    "mtime": 1798050115.3484926,
+    "ast_hash": "e790ffa5ba313e62ff13f17532fc7d19",
     "semantic_hash": ""
   },
   "apps/site/src/content/docs/docs/ios-wall.md": {
@@ -200,8 +200,8 @@
     "semantic_hash": "9251370f0ad526545ecb97bc10a90ad8"
   },
   "apps/site/src/content/docs/docs/privacy-local-state.md": {
-    "mtime": 1798046139.704588,
-    "ast_hash": "48203968ddca6910f8673cf2fe302e3f",
+    "mtime": 1798048598.5782442,
+    "ast_hash": "0a9e43e78f0fa304dec78e4ec0f6d505",
     "semantic_hash": ""
   },
   "apps/site/src/content/docs/docs/product-contract.md": {
@@ -215,8 +215,8 @@
     "semantic_hash": "d9652f2265ec6d5a346e085a592e8206"
   },
   "apps/site/src/content/docs/docs/roadmap.md": {
-    "mtime": 1798046139.7041924,
-    "ast_hash": "409d665ee8566fec991b3881ea869292",
+    "mtime": 1798050115.3492036,
+    "ast_hash": "0ef16033949b843ccee7ae00c86de11a",
     "semantic_hash": ""
   },
   "apps/site/src/content/docs/docs/testing.md": {
@@ -455,13 +455,13 @@
     "semantic_hash": "d82b998ec66d551fbdb0ae2215ebc8d1"
   },
   "apps/site/public/play-qr.svg": {
-    "mtime": 1798047788.1768582,
+    "mtime": 1798049555.2479305,
     "ast_hash": "9557448d4a3c6237efa8fe2648d21fa0",
     "semantic_hash": "9557448d4a3c6237efa8fe2648d21fa0"
   },
   "public-facts.json": {
-    "mtime": 1790415213.4314415,
-    "ast_hash": "cb6361217c3c638145228d521d228f75",
+    "mtime": 1798050115.348222,
+    "ast_hash": "c78514780a498eb6baa9a50ab9cf78bb",
     "semantic_hash": ""
   },
   "tests/fixtures/recipe-two.mjs": {
@@ -515,8 +515,8 @@
     "semantic_hash": ""
   },
   "tests/browser/public-surface.mjs": {
-    "mtime": 1798046480.6183596,
-    "ast_hash": "0e11deae4c5a08c028691e6d58f593e0",
+    "mtime": 1798049659.115787,
+    "ast_hash": "e5a00eae914351051ce3eb0f76da4b35",
     "semantic_hash": ""
   },
   "tests/unit/brand-assets.test.mjs": {
@@ -780,13 +780,13 @@
     "semantic_hash": "6c19e5773b5dbc9d6ccd9d552b422d71"
   },
   "apps/house/package.json": {
-    "mtime": 1798045640.2818215,
-    "ast_hash": "0d19a99e91082e9d524e32a23c52162f",
+    "mtime": 1798050115.3086553,
+    "ast_hash": "d0781a870e80efdd356871359a7a2a7c",
     "semantic_hash": ""
   },
   "apps/house/public/sw.js": {
-    "mtime": 1798046115.8561232,
-    "ast_hash": "d7e1dc4fd9db6c27984285c0b4f502e6",
+    "mtime": 1798048598.5780282,
+    "ast_hash": "ffc06ca49b62c305efbd7cd4f800a5a2",
     "semantic_hash": ""
   },
   "apps/house/src/house.ts": {
@@ -845,13 +845,13 @@
     "semantic_hash": "2b4fb1daaba81c59ee9c384430421c53"
   },
   "apps/house/src/sector-sprint.ts": {
-    "mtime": 1798047143.8171558,
-    "ast_hash": "1df4fd16fecc1bf9fabda2b29e645eac",
+    "mtime": 1798049332.2053862,
+    "ast_hash": "069712cec9d0f687cd62890d76364b13",
     "semantic_hash": ""
   },
   "tests/unit/sector-sprint.test.mjs": {
-    "mtime": 1798047143.845036,
-    "ast_hash": "7dedc7e73116a22d1c7114862b13c3e2",
+    "mtime": 1798048970.5214953,
+    "ast_hash": "6f87ab370d831558596a0bcb409c84e2",
     "semantic_hash": ""
   },
   "docs/adr/0015-add-the-bounded-sector-sprint.md": {
@@ -860,8 +860,8 @@
     "semantic_hash": "64922aedbc5d284a6490c0b35d0b6f8b"
   },
   "apps/site/src/content/docs/docs/downloads.md": {
-    "mtime": 1790415096.5152738,
-    "ast_hash": "250739cfcb58cd4a4c87b87b87dec342",
+    "mtime": 1798050115.349384,
+    "ast_hash": "de1c908f84a9752634ce6cb2cf5b0b95",
     "semantic_hash": ""
   },
   "apps/site/public/media/nindova-house.png": {
@@ -870,19 +870,19 @@
     "semantic_hash": "55c734076b553fc4b78a65b7e422e07b"
   },
   "apps/site/public/media/sector-sprint.png": {
-    "mtime": 1798047381.0479877,
-    "ast_hash": "e6c6b40540858234c0a1fa90383b5ce9",
+    "mtime": 1798049549.490186,
+    "ast_hash": "0088796883483e4982814acfc561eeb6",
     "semantic_hash": ""
   },
   "tests/browser/sector-sprint-feel.mjs": {
-    "mtime": 1798047375.5687773,
-    "ast_hash": "7148ba7bec8acf7bd200c7b488563f3b",
+    "mtime": 1798049523.3792598,
+    "ast_hash": "4137d2914c960d9e74c7c1c490859979",
     "semantic_hash": ""
   },
   "docs/testing/sector-sprint-game-feel.md": {
-    "mtime": 1789105549.9723432,
-    "ast_hash": "6a71f07d140e61f7680f72b3d83ca5f6",
-    "semantic_hash": "6a71f07d140e61f7680f72b3d83ca5f6"
+    "mtime": 1798049659.1214018,
+    "ast_hash": "5cb388ec45ea40062ab2f778a3eddc75",
+    "semantic_hash": ""
   },
   "apps/house/src/assets/sector-sprint-characters.md": {
     "mtime": 1785969735.2172818,
@@ -945,8 +945,8 @@
     "semantic_hash": "9267e46e490001aa6b469546c75b61fd"
   },
   "apps/house/src/sector-sprint-table.ts": {
-    "mtime": 1798047375.5174425,
-    "ast_hash": "51bc61c717c1bbbee93c2a01263dd1c7",
+    "mtime": 1798049482.014234,
+    "ast_hash": "46add6addfcd319db35dc5f9ae6694ed",
     "semantic_hash": ""
   },
   "apps/house/src/stack-architect.ts": {
@@ -975,8 +975,8 @@
     "semantic_hash": "2206dfab14eb15819bf5266ce7a3640d"
   },
   "apps/site/src/content/docs/docs/sector-sprint.md": {
-    "mtime": 1798047113.6728315,
-    "ast_hash": "311380a97d1f040e63f71ccb6b4c35ce",
+    "mtime": 1798049544.022762,
+    "ast_hash": "3b4aa5a32e652df81477f764c8a908c6",
     "semantic_hash": ""
   },
   "docs/releases/v0.4.2.md": {
@@ -1170,8 +1170,8 @@
     "semantic_hash": "cd50b8b0a7d60c7108aede5d406a6817"
   },
   "apps/house/src/sector-sprint-world.ts": {
-    "mtime": 1798047375.5485904,
-    "ast_hash": "a7fd38737b1d13b0ac2f64016ae9c07a",
+    "mtime": 1798049374.85034,
+    "ast_hash": "6d2119386fd48a814a340307fbbe16a8",
     "semantic_hash": ""
   },
   "apps/house/src/assets/chandigarh-world.md": {
@@ -1260,13 +1260,13 @@
     "semantic_hash": ""
   },
   "apps/house/src/chandigarh.ts": {
-    "mtime": 1798047782.2200878,
-    "ast_hash": "ae290169d5de701d9c47f47d1ce95ef6",
+    "mtime": 1798049482.1669526,
+    "ast_hash": "b94489db9d096641d4143e2b47fb7ca0",
     "semantic_hash": ""
   },
   "apps/house/src/runner-models.ts": {
-    "mtime": 1798046481.018711,
-    "ast_hash": "6ab5bd8fa966add4ba486f892ad5a136",
+    "mtime": 1798049482.235054,
+    "ast_hash": "aa5d94ea31f016661da713e6dab5d857",
     "semantic_hash": ""
   },
   "apps/house/src/street-food.ts": {
@@ -1275,13 +1275,13 @@
     "semantic_hash": ""
   },
   "apps/house/src/street-life.ts": {
-    "mtime": 1798047121.0981266,
-    "ast_hash": "2297f31218418705b3dbe8bd5d09437f",
+    "mtime": 1798049046.3766825,
+    "ast_hash": "273f34ae3a7e33135c8c8a66dfbfc4cd",
     "semantic_hash": ""
   },
   "apps/house/src/tricity-atlas.ts": {
-    "mtime": 1798047375.4004574,
-    "ast_hash": "61bdeffad94e3985086a54835ff7416d",
+    "mtime": 1798049253.1949306,
+    "ast_hash": "d70a626cc6c052be4411224aa6a6ab74",
     "semantic_hash": ""
   },
   "apps/house/src/tricity.ts": {
@@ -1290,8 +1290,8 @@
     "semantic_hash": ""
   },
   "tests/browser/diamond-access.mjs": {
-    "mtime": 1798047125.9355993,
-    "ast_hash": "87a74c6a73420116f2913eaba4064947",
+    "mtime": 1798049869.8941422,
+    "ast_hash": "fa2b836784ff60fdc9bc7e2506b56459",
     "semantic_hash": ""
   },
   "apps/house/public/three-license.txt": {
@@ -1305,8 +1305,8 @@
     "semantic_hash": ""
   },
   "docs/adr/0023-chandigarh-diamond-run.md": {
-    "mtime": 1798047447.3101056,
-    "ast_hash": "424d39457936ed720a8be30e36d47e1f",
+    "mtime": 1798049544.0229006,
+    "ast_hash": "6278c26672d7014887f38bf0873a874d",
     "semantic_hash": ""
   },
   "apps/house/src/assets/diamond-run.webp": {
@@ -1315,8 +1315,43 @@
     "semantic_hash": ""
   },
   "tests/browser/diamond-webkit.mjs": {
-    "mtime": 1798047782.2341392,
-    "ast_hash": "1af39379f44f8334e13df3f16cf5e31c",
+    "mtime": 1798049523.3454072,
+    "ast_hash": "e8a60e5265093e6b35875267747fa7e9",
+    "semantic_hash": ""
+  },
+  "apps/house/src/mosaic.ts": {
+    "mtime": 1798049176.1757665,
+    "ast_hash": "89fa906c4733331a287de8038fc0f504",
+    "semantic_hash": ""
+  },
+  "apps/house/src/plaza.ts": {
+    "mtime": 1798049182.5440977,
+    "ast_hash": "544b33adc05706dabf2a7bc9dabc96f2",
+    "semantic_hash": ""
+  },
+  "apps/house/src/runner-effects.ts": {
+    "mtime": 1798048295.0657513,
+    "ast_hash": "6704bb8d21c8f0d1691398a35abbe0e6",
+    "semantic_hash": ""
+  },
+  "apps/house/src/runner-picker.ts": {
+    "mtime": 1798049374.7769887,
+    "ast_hash": "9b3802ded1580e42007a3cb2f6299e13",
+    "semantic_hash": ""
+  },
+  "apps/house/src/runner-styles.ts": {
+    "mtime": 1798049332.205295,
+    "ast_hash": "31e2962a6f6ca968ca4172a0d6fbd4b3",
+    "semantic_hash": ""
+  },
+  "tests/unit/svg-optimizer.test.mjs": {
+    "mtime": 1798050115.3545837,
+    "ast_hash": "a807ee74a481e2a45091c3a3ada826fb",
+    "semantic_hash": ""
+  },
+  "docs/releases/v0.8.0.md": {
+    "mtime": 1798050115.3578413,
+    "ast_hash": "e5dcef1a1089c18e3431523f8666b916",
     "semantic_hash": ""
   }
 }
