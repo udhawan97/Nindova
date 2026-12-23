@@ -1094,7 +1094,10 @@ export function buildCity(kit: Kit, night: boolean) {
   // Off-road paving stops inside the tightest radius so the fans never invert.
   const lakeStart = 1155;
   const roadColour = new T.Color();
-  for (let start = -48; start < lakeStart + 300; start += 48) {
+  // Keep this hot loop outside the full city builder. WebKit can crash
+  // compiling the combined function on the second run in the same tab.
+  for (let start = -48; start < lakeStart + 300; start += 48) addRoadBlock(start);
+  function addRoadBlock(start: number) {
     const vertices: number[] = [],
       colors: number[] = [];
     for (let d = start; d < start + 48; d += 2) {
