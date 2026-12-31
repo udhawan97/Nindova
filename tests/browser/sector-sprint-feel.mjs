@@ -406,10 +406,16 @@ async function heldTrigger(touch) {
       () =>
         localStorage.setItem("nindova:house:adult-audience:v1", "acknowledged"),
     ],
-    target: harness.origin + "/house/#game/sector-sprint",
     pageOptions: { errorPrefix: "armour " },
   });
   try {
+    if (touch) {
+      // The first target arrives in 1.26 game seconds. CDP latency must not consume that window.
+      const now = Date.now();
+      await page.clock.install({ time: now });
+      await page.clock.pauseAt(now + 1000);
+    }
+    await page.goto(harness.origin + "/house/#game/sector-sprint");
     await page.selectOption("#runStart", "5");
     await page.tap('[data-runner-route="zombie"]');
     await page.waitForSelector('[data-suggested][data-move="fire"]');
@@ -435,11 +441,13 @@ async function heldTrigger(touch) {
       type: "touchCancel",
       touchPoints: [],
     });
-    await page.waitForFunction(() => window.__house.runner.time > 0.29);
+    await page.clock.runFor(320);
+    assert.ok(await page.evaluate(() => window.__house.runner.time > 0.29));
     assert.equal(await page.evaluate(() => window.__house.runner.hits), 0);
     await down();
-    await page.waitForFunction(() => window.__house.runner.hits === 2);
-    await page.waitForFunction(() => window.__house.runner.shot === 0);
+    await page.clock.runFor(640);
+    assert.equal(await page.evaluate(() => window.__house.runner.hits), 2);
+    assert.equal(await page.evaluate(() => window.__house.runner.shot), 0);
     await cdp.send("Input.dispatchTouchEvent", {
       type: "touchEnd",
       touchPoints: [],
