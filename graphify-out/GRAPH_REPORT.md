@@ -1,21 +1,21 @@
-# Graph Report - Nindova  (2026-12-23)
+# Graph Report - Nindova  (2027-01-01)
 
 ## Corpus Check
-- 205 files · ~300,577 words
+- 205 files · ~300,921 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1626 nodes · 2197 edges · 200 communities (130 shown, 70 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 99 edges (avg confidence: 0.66)
+- 1629 nodes · 2203 edges · 200 communities (133 shown, 67 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 99 edges (avg confidence: 0.66)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `91ca1bbf`
+- Built from commit: `6d6d15db`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- salon-table-lifecycle.ts
+- finishCompletedGame
 - classic-studies.ts
 - house.ts
 - Rasoi Pairs Redesign Evidence
@@ -199,10 +199,10 @@
 - street-life.ts
 - svgo
 - Nindova v0.8.0 — Chandigarh Diamond Run
-- 0011-layer-rasoi-and-keep-replay-deliberate.md
-- Board contract
+- renderCategory
+- Conservative product constraints
 - seed-asserted.mjs
-- Board profiles
+- 2. Evening light, arousal, and media displacement
 
 ## God Nodes (most connected - your core abstractions)
 1. `scripts` - 29 edges
@@ -242,11 +242,11 @@
 - **Rasoi Dawn Visual Composition** — apps_site_public_media_rasoi_dawn_rasoi_dawn_image, apps_site_public_media_rasoi_dawn_first_light_kitchen, apps_site_public_media_rasoi_dawn_brass_plate_arrangement, apps_site_public_media_rasoi_dawn_warm_dawn_palette [INFERRED 0.95]
 - **Bounded Session Decision and Proof** — reference_nindova_master_brief_two_loop_law, reference_nindova_demo_fixed_session_state_arc, docs_adr_0005_cap_the_real_session_at_fifteen_minutes_fifteen_minute_session_cap [INFERRED 0.95]
 
-## Communities (200 total, 70 thin omitted)
+## Communities (200 total, 67 thin omitted)
 
-### Community 0 - "salon-table-lifecycle.ts"
-Cohesion: 0.12
-Nodes (27): assistPattern(), createPatternState(), isPatternMark(), marks, PATTERN_PUZZLES, patternConflicts(), PatternMark, PatternPuzzle (+19 more)
+### Community 0 - "finishCompletedGame"
+Cohesion: 0.23
+Nodes (13): clearChapterTransition(), clearStackMove(), closeHouseAudio(), destinationForView(), finishCompletedGame(), getGame, handleSectorTerminal(), renderRunnerBoundary() (+5 more)
 
 ### Community 1 - "classic-studies.ts"
 Cohesion: 0.07
@@ -254,7 +254,7 @@ Nodes (41): AADU_CHAPTERS, AADU_LINES, AADU_POINTS, AaduBoardView, AaduChapter, 
 
 ### Community 2 - "house.ts"
 Cohesion: 0.06
-Nodes (48): audienceDialog, beginRunnerRoute(), cancelGalleryClearButton, celebration, clearChapterTransition(), clearStackMove(), closeHouseAudio(), confirmGalleryClearButton (+40 more)
+Nodes (32): audienceDialog, beginRunnerRoute(), cancelGalleryClearButton, celebration, confirmGalleryClearButton, DebugHouse, describePeg(), enterHouseButton (+24 more)
 
 ### Community 3 - "Rasoi Pairs Redesign Evidence"
 Cohesion: 0.05
@@ -329,12 +329,12 @@ Cohesion: 0.33
 Nodes (6): ADR 0021 supersession, BUILD-PLAN source, Deferred native Wall, Historical browser-first baseline, Immutable Night delivery constraints, Verification before publication
 
 ### Community 22 - "Layered Rasoi plan"
-Cohesion: 0.25
-Nodes (8): Acceptance gates, Experience sequence, Explicitly out, Feedback contract, Layered Rasoi plan, Open access, Outcome, Rest and replay contract
+Cohesion: 0.17
+Nodes (12): Acceptance gates, Availability, Board contract, Experience sequence, Explicitly out, Feedback contract, Geometry, Layered Rasoi plan (+4 more)
 
 ### Community 23 - "Bedtime game evidence brief"
-Cohesion: 0.07
-Nodes (27): 0. Why sleep matters—and how to say it without fear, 1. Interactive screen games and sleepiness, 2. Evening light, arousal, and media displacement, 3. Cognitive distraction and serial diverse imagining, 4. Memory evidence: pair matching is not general memory improvement, 5. Why “dopamine effect” is not supportable, 6. Why rankings, streaks and weekly performance are the wrong layer, 7. Candidate post-board transitions (+19 more)
+Cohesion: 0.12
+Nodes (17): 0. Why sleep matters—and how to say it without fear, 1. Interactive screen games and sleepiness, 3. Cognitive distraction and serial diverse imagining, 4. Memory evidence: pair matching is not general memory improvement, 5. Why “dopamine effect” is not supportable, 6. Why rankings, streaks and weekly performance are the wrong layer, 7. Candidate post-board transitions, 8. Open-source reference-product scan (+9 more)
 
 ### Community 24 - "evidence-harness.mjs"
 Cohesion: 0.22
@@ -345,8 +345,8 @@ Cohesion: 0.14
 Nodes (28): buildCity(), FOUNTAINS, Kit, locate(), obstacle(), openHand(), palette(), road() (+20 more)
 
 ### Community 26 - "Quiet Depth plan"
-Cohesion: 0.18
-Nodes (11): Decision, Global closure, Implementation slices, Match confirmation, No weekly grade, Open and local boundary, Quiet Depth plan, Rasoi Image Drift (+3 more)
+Cohesion: 0.13
+Nodes (15): Board profiles, Decision, Deeper stack, Gentle stack, Global closure, Implementation slices, Match confirmation, No weekly grade (+7 more)
 
 ### Community 27 - "devDependencies"
 Cohesion: 0.12
@@ -365,8 +365,8 @@ Cohesion: 0.16
 Nodes (12): ASSESSMENT_AUTHORIZATION, ASSESSMENT_PROTOCOL_VERSION, AssessmentInputDecision, AssessmentReadiness, evaluateAssessmentReadiness(), EvidenceStatus, hasText(), isReviewedEvidence() (+4 more)
 
 ### Community 31 - "house-state.ts"
-Cohesion: 0.11
-Nodes (26): HOUSE_ACTIVE_SESSION_CODEC, validBase(), ActiveDecodeResult, ActiveGame, ActiveSessionCodec, completeEntertainmentGame(), createHouseStateStore(), emptyHouseState() (+18 more)
+Cohesion: 0.06
+Nodes (52): HOUSE_ACTIVE_SESSION_CODEC, validBase(), ActiveDecodeResult, ActiveGame, ActiveSessionCodec, completeEntertainmentGame(), createHouseStateStore(), emptyHouseState() (+44 more)
 
 ### Community 32 - "session/package.json"
 Cohesion: 0.15
@@ -397,12 +397,16 @@ Cohesion: 0.24
 Nodes (10): bodyPairs, luminance(), motifRules, ratio(), relativeLuminance(), rgbRatio(), root, sessionRatio() (+2 more)
 
 ### Community 40 - "escape"
-Cohesion: 0.21
-Nodes (16): describePeg(), escape(), renderAaduStudy(), renderBoardLines(), renderChoice(), renderChoiceVisual(), renderClassicStudy(), renderGame() (+8 more)
+Cohesion: 0.23
+Nodes (15): escape(), renderAaduStudy(), renderBoardLines(), renderChoice(), renderChoiceVisual(), renderClassicStudy(), renderGame(), renderNavakankariStudy() (+7 more)
 
 ### Community 41 - "compilerOptions"
 Cohesion: 0.18
 Nodes (10): compilerOptions, noEmit, noImplicitAny, strict, strictNullChecks, useUnknownInCatchVariables, extends, include (+2 more)
+
+### Community 43 - "bedtime-game-evidence.md"
+Cohesion: 0.18
+Nodes (4): Layer Rasoi and keep replay deliberate, Add tonight-only depth and optional Image Drift, Add the adult Nindova House while preserving the Night Room, Add a fail-closed assessment-readiness contract
 
 ### Community 44 - "chandigarh-world source"
 Cohesion: 0.20
@@ -497,8 +501,8 @@ Cohesion: 0.33
 Nodes (7): Brass Circular Spice Box, Compact Geometric Legibility, Indigo Brass Cream and Madder Palette, Indigo Rasoi Diamond, Dark Rounded-Square Field, Radial Madder Spice Wells, Nindova Rasoi Diamond Favicon
 
 ### Community 67 - "completeSalonChapter"
-Cohesion: 0.24
-Nodes (12): answerChoice(), doorArt(), completeSalonChapter(), focusElement(), gameSigil(), interactPattern(), render(), renderCategory() (+4 more)
+Cohesion: 0.27
+Nodes (11): answerChoice(), completeSalonChapter(), focusElement(), interactPattern(), playChime(), playSectorTone(), playToneSequence(), render() (+3 more)
 
 ### Community 68 - "diamond-access.mjs"
 Cohesion: 0.26
@@ -692,6 +696,10 @@ Nodes (3): Cultural Visual Guardrails, Punjabi and Indian Material World, Theme 
 Cohesion: 0.33
 Nodes (5): createHouseNavigation(), errors, page, state(), back()
 
+### Community 189 - "public-surface.mjs"
+Cohesion: 0.43
+Nodes (5): actionHref(), checkDownloadDestinations(), localActionUrl(), output, root
+
 ### Community 190 - "runner-models.ts"
 Cohesion: 0.38
 Nodes (7): openRunner(), defaultStyle, kits, runners, RunnerStyle, height(), createPreview()
@@ -704,33 +712,28 @@ Nodes (9): autos, carts, conversations, Pose, Shape, shirts, skins, trousers (+1
 Cohesion: 0.50
 Nodes (4): overrides, svgo, css-select, css-what
 
-### Community 197 - "Board contract"
-Cohesion: 0.50
-Nodes (4): Availability, Board contract, Geometry, Solvability
+### Community 196 - "renderCategory"
+Cohesion: 0.33
+Nodes (6): doorArt(), gameSigil(), getDoorCategory, openCategory(), renderCategory(), renderHome()
+
+### Community 197 - "Conservative product constraints"
+Cohesion: 0.33
+Nodes (6): Accessibility and trust, Challenge, Conservative product constraints, Light and transition away from the screen, Match feedback, Session and stopping
 
 ### Community 198 - "seed-asserted.mjs"
 Cohesion: 0.50
 Nodes (3): output, root, states
 
-### Community 199 - "Board profiles"
+### Community 199 - "2. Evening light, arousal, and media displacement"
 Cohesion: 0.50
-Nodes (4): Board profiles, Deeper stack, Gentle stack, Shared proof
+Nodes (4): 2. Evening light, arousal, and media displacement, Cognitive and emotional arousal, Light, Time displacement and bedtime boundaries
 
 ## Knowledge Gaps
 - **782 isolated node(s):** `name`, `version`, `license`, `private`, `type` (+777 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **70 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **67 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Work-memory lessons
-
-**Preferred sources** — corroborated by past sessions; start here.
-- `house.ts` (6× useful, score=3.838908682) _(code changed — re-verify)_
-- `sector-sprint.ts` (4× useful, score=2.46663823) _(code changed — re-verify)_
-- `requestRoute()` (2× useful, score=1.505421323) _(code changed — re-verify)_
-- `sector-sprint.test.mjs` (2× useful, score=1.229710475) _(code changed — re-verify)_
-- `Theme and Behavior Independence` (2× useful, score=1.218842512)
-- `Rasoi Pairs Session Interface` (2× useful, score=1.20443834) _(code changed — re-verify)_
-- `Dawn` (2× useful, score=1.204240031) _(code changed — re-verify)_
 
 **Known dead ends** — questions that led nowhere; don't re-derive.
 - "Council coverage review of the adult Nindova House entertainment implementation" -> `Offline PWA and Public Surface`, `pwa-offline.mjs`
@@ -739,16 +742,16 @@ Nodes (4): Board profiles, Deeper stack, Gentle stack, Shared proof
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `createHouseNavigation()` connect `createHouseNavigation` to `salon-catalog.ts`, `house.ts`, `beginSession`?**
-  _High betweenness centrality (0.074) - this node is a cross-community bridge._
+  _High betweenness centrality (0.073) - this node is a cross-community bridge._
 - **Why does `settle()` connect `beginSession` to `createHouseNavigation`, `enforceBoundary`, `finishSession`, `session.ts`?**
   _High betweenness centrality (0.065) - this node is a cross-community bridge._
 - **Why does `height()` connect `runner-models.ts` to `diamond-performance.mjs`, `sector-sprint-world.ts`, `sector-sprint.ts`?**
   _High betweenness centrality (0.033) - this node is a cross-community bridge._
 - **What connects `name`, `version`, `license` to the rest of the system?**
   _782 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `salon-table-lifecycle.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.11724137931034483 - nodes in this community are weakly interconnected._
 - **Should `classic-studies.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.07308970099667775 - nodes in this community are weakly interconnected._
 - **Should `house.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.055218855218855216 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05668016194331984 - nodes in this community are weakly interconnected._
+- **Should `Rasoi Pairs Redesign Evidence` be split into smaller, more focused modules?**
+  _Cohesion score 0.052564102564102565 - nodes in this community are weakly interconnected._

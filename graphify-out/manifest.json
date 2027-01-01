@@ -515,8 +515,8 @@
     "semantic_hash": ""
   },
   "tests/browser/public-surface.mjs": {
-    "mtime": 1798049659.115787,
-    "ast_hash": "e5a00eae914351051ce3eb0f76da4b35",
+    "mtime": 1798806016.1193085,
+    "ast_hash": "4f0ea30e28cf202aeba8958f767a1761",
     "semantic_hash": ""
   },
   "tests/unit/brand-assets.test.mjs": {
