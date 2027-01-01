@@ -64,14 +64,18 @@ test("the social card is the publication-sized regenerated artifact", async () =
   assert.doesNotMatch(generator, /bedtime game|one round/i);
 });
 
-test("single-file download instructions isolate the matching checksum row", async () => {
+test("download links and checksum commands match the published files", async () => {
   const { latestRelease } = JSON.parse(await readFile(resolve(root, "public-facts.json"), "utf8"));
+  assert.equal(latestRelease.tag, "v0.7.0", "Advance only after verifying the published assets on GitHub");
   const documents = await Promise.all([
     readFile(resolve(root, "README.md"), "utf8"),
     readFile(resolve(root, "apps/site/src/content/docs/docs/downloads.md"), "utf8"),
   ]);
 
   for (const document of documents) {
+    for (const url of [latestRelease.url, latestRelease.standaloneUrl, latestRelease.webBundleUrl, latestRelease.checksumsUrl]) {
+      assert.ok(document.includes(url), `Missing download link ${url}`);
+    }
     assert.ok(document.includes(`grep ' nindova-${latestRelease.tag}.html$' SHA256SUMS.txt | shasum -a 256 -c -`));
     assert.ok(document.includes(`grep ' nindova-web-${latestRelease.tag}.zip$' SHA256SUMS.txt | shasum -a 256 -c -`));
   }
