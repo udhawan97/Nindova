@@ -20,7 +20,7 @@ Nindova is a private, offline-ready house of authored browser games for adults 1
   ·
   <a href="https://udhawan97.github.io/Nindova/docs/"><strong>Read the docs</strong></a>
   ·
-  <a href="https://github.com/udhawan97/Nindova/releases/tag/v0.8.0"><strong>Download v0.8.0</strong></a>
+  <a href="https://github.com/udhawan97/Nindova/releases/tag/v0.7.0"><strong>Download v0.7.0</strong></a>
 </p>
 
 ![The current Nindova House floor plan, with the separate Night Room, five Grand Salon doors, and local Gallery](./apps/site/public/media/nindova-house.png)
@@ -31,10 +31,10 @@ Nindova is a private, offline-ready house of authored browser games for adults 1
 | --- | --- | --- |
 | [Nindova House](https://udhawan97.github.io/Nindova/house/) | Eight current authored games and the local Gallery | Five fixed parts per table; replay begins only by choosing again |
 | [Night Room](https://udhawan97.github.io/Nindova/play/) | A bounded wind-down Session | Hidden automatic settle and a hard 15-minute ceiling |
-| [Standalone Night HTML](https://github.com/udhawan97/Nindova/releases/download/v0.8.0/nindova-v0.8.0.html) | One portable tagged file | Night Room only; no manifest or service worker |
+| [Standalone Night HTML](https://github.com/udhawan97/Nindova/releases/download/v0.7.0/nindova-v0.7.0.html) | One portable tagged file | Night Room only; no manifest or service worker |
 | [Current source](#run-current-source) | The full House, Night Room, site, docs, and standalone output | Requires Node.js 24 or newer |
 
-The live site is built from `main`. **v0.8.0 — Chandigarh Diamond Run** is the current tagged release. Choose a runner and follow the Gedi Route through the Tricity to Sukhna Lake in [Diamond Run](https://udhawan97.github.io/Nindova/house/#game/sector-sprint). The Night Room and its boundaries are unchanged.
+Play [Chandigarh: Diamond Run](https://udhawan97.github.io/Nindova/house/#game/sector-sprint) in the live House or build it from `main`. The latest published ZIP, **v0.7.0**, includes the earlier Chandigarh outing, **The Long Way Home**.
 
 ## The Grand Salon
 
@@ -93,20 +93,20 @@ The Two-Loop Law governs the Night Room: satisfaction belongs inside one bounded
 
 ## Tagged downloads
 
-The [v0.8.0 release](https://github.com/udhawan97/Nindova/releases/tag/v0.8.0) contains:
+Download [v0.7.0 — The Long Way Home](https://github.com/udhawan97/Nindova/releases/tag/v0.7.0) from GitHub. For City Run and Zombie Run, use the [live House](https://udhawan97.github.io/Nindova/house/#game/sector-sprint).
 
-- [Standalone Night Room HTML](https://github.com/udhawan97/Nindova/releases/download/v0.8.0/nindova-v0.8.0.html)
-- [Complete static web archive](https://github.com/udhawan97/Nindova/releases/download/v0.8.0/nindova-web-v0.8.0.zip)
-- [SHA-256 checksums](https://github.com/udhawan97/Nindova/releases/download/v0.8.0/SHA256SUMS.txt)
+- [Standalone Night Room HTML](https://github.com/udhawan97/Nindova/releases/download/v0.7.0/nindova-v0.7.0.html)
+- [Complete static web archive](https://github.com/udhawan97/Nindova/releases/download/v0.7.0/nindova-web-v0.7.0.zip)
+- [SHA-256 checksums](https://github.com/udhawan97/Nindova/releases/download/v0.7.0/SHA256SUMS.txt)
 
 Verify only the tagged file you downloaded:
 
 ```sh
 # Standalone HTML
-grep ' nindova-v0.8.0.html$' SHA256SUMS.txt | shasum -a 256 -c -
+grep ' nindova-v0.7.0.html$' SHA256SUMS.txt | shasum -a 256 -c -
 
 # Static web archive
-grep ' nindova-web-v0.8.0.zip$' SHA256SUMS.txt | shasum -a 256 -c -
+grep ' nindova-web-v0.7.0.zip$' SHA256SUMS.txt | shasum -a 256 -c -
 ```
 
 These are ordinary HTML and ZIP files, not signed or notarized native applications. Nindova has no background native updater. Replace a tagged file manually; a live PWA refreshes its static cache after a successful online visit.
@@ -150,7 +150,7 @@ npm test
 npm run test:wall-clock
 ```
 
-After explicit release authorization, pushing a `v*` tag triggers `.github/workflows/release.yml`. The workflow requires a matching package version, release notes, and a commit already on `main`; it verifies the source and publishes the standalone HTML, root-hosted web archive, and checksums. Run the complete local browser gate and refresh Graphify before tagging, then freshly download and verify the published artifacts.
+After explicit release authorization, pushing a `v*` tag triggers `.github/workflows/release.yml`. The workflow requires a matching package version, release notes, and a commit already on `main`; it verifies the source and publishes the standalone HTML, root-hosted web archive, and checksums. Run the complete local browser gate and refresh Graphify before tagging, then freshly download and verify the published artifacts. Update `public-facts.json`, the download links and the release assertion in `tests/unit/brand-assets.test.mjs` only after that verification.
 
 Read [CONTEXT.md](./CONTEXT.md), [ADR 0013](./docs/adr/0013-add-the-adult-nindova-house.md), [ADR 0015](./docs/adr/0015-add-the-bounded-sector-sprint.md), [ADR 0019](./docs/adr/0019-group-the-grand-salon-and-add-classic-rule-studies.md), [ADR 0020](./docs/adr/0020-deepen-house-boundaries-and-browser-evidence.md), [ADR 0023](./docs/adr/0023-chandigarh-diamond-run.md), and the [Night Room product contract](./apps/site/src/content/docs/docs/product-contract.md) before changing a boundary.
 
