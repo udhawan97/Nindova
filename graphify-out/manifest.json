@@ -50,8 +50,8 @@
     "semantic_hash": "9da5b344274fa94c0650dcb1a257aacc"
   },
   "apps/site/src/pages/index.astro": {
-    "mtime": 1798047248.8280473,
-    "ast_hash": "af3214d0921cd05f3a37afd61667af73",
+    "mtime": 1798802456.9046936,
+    "ast_hash": "b37373222631b3aa6437b2ebd63dfaf5",
     "semantic_hash": ""
   },
   "package.json": {
@@ -145,8 +145,8 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1798050115.3480427,
-    "ast_hash": "bb50e43276ccca4f2198bb66e865c08c",
+    "mtime": 1798802456.9039674,
+    "ast_hash": "53254d30eceb164d6ddbe6b376a357a9",
     "semantic_hash": ""
   },
   "apps/session/index.html": {
@@ -170,13 +170,13 @@
     "semantic_hash": "63ec946421747cc2e27a8bd06efc96b3"
   },
   "apps/site/src/content/docs/docs/getting-started.md": {
-    "mtime": 1798050115.348816,
-    "ast_hash": "d5594596fa5216da5610d3b4f645bf5c",
+    "mtime": 1798802456.904097,
+    "ast_hash": "6409a27dec2f3ca6a9a80abcecdb0a20",
     "semantic_hash": ""
   },
   "apps/site/src/content/docs/docs/index.md": {
-    "mtime": 1798050115.3484926,
-    "ast_hash": "e790ffa5ba313e62ff13f17532fc7d19",
+    "mtime": 1798802456.9042394,
+    "ast_hash": "f27bbeb542cbb70d3b5371d444da0906",
     "semantic_hash": ""
   },
   "apps/site/src/content/docs/docs/ios-wall.md": {
@@ -215,8 +215,8 @@
     "semantic_hash": "d9652f2265ec6d5a346e085a592e8206"
   },
   "apps/site/src/content/docs/docs/roadmap.md": {
-    "mtime": 1798050115.3492036,
-    "ast_hash": "0ef16033949b843ccee7ae00c86de11a",
+    "mtime": 1798802571.781129,
+    "ast_hash": "3257bc2373aae7caaa487ca21ac2653c",
     "semantic_hash": ""
   },
   "apps/site/src/content/docs/docs/testing.md": {
@@ -460,8 +460,8 @@
     "semantic_hash": "9557448d4a3c6237efa8fe2648d21fa0"
   },
   "public-facts.json": {
-    "mtime": 1798050115.348222,
-    "ast_hash": "c78514780a498eb6baa9a50ab9cf78bb",
+    "mtime": 1798802456.8848817,
+    "ast_hash": "cb6361217c3c638145228d521d228f75",
     "semantic_hash": ""
   },
   "tests/fixtures/recipe-two.mjs": {
@@ -515,14 +515,14 @@
     "semantic_hash": ""
   },
   "tests/browser/public-surface.mjs": {
-    "mtime": 1798049659.115787,
-    "ast_hash": "e5a00eae914351051ce3eb0f76da4b35",
+    "mtime": 1798806016.1193085,
+    "ast_hash": "4f0ea30e28cf202aeba8958f767a1761",
     "semantic_hash": ""
   },
   "tests/unit/brand-assets.test.mjs": {
-    "mtime": 1786672861.1904485,
-    "ast_hash": "dad1fea85bad0931df4d4aa6460e993f",
-    "semantic_hash": "dad1fea85bad0931df4d4aa6460e993f"
+    "mtime": 1798802435.8197975,
+    "ast_hash": "82a33f34f3eb8325355497d28a096022",
+    "semantic_hash": ""
   },
   "apps/site/src/content/docs/docs/visual-identity.md": {
     "mtime": 1798046122.5437605,
@@ -860,8 +860,8 @@
     "semantic_hash": "64922aedbc5d284a6490c0b35d0b6f8b"
   },
   "apps/site/src/content/docs/docs/downloads.md": {
-    "mtime": 1798050115.349384,
-    "ast_hash": "de1c908f84a9752634ce6cb2cf5b0b95",
+    "mtime": 1798802456.9040275,
+    "ast_hash": "021b1363b3e05c8c5d10c87f00ebc99a",
     "semantic_hash": ""
   },
   "apps/site/public/media/nindova-house.png": {
@@ -875,8 +875,8 @@
     "semantic_hash": ""
   },
   "tests/browser/sector-sprint-feel.mjs": {
-    "mtime": 1798050691.8514137,
-    "ast_hash": "6838a35b26c45dc7b38515ef003c2724",
+    "mtime": 1798699103.3844461,
+    "ast_hash": "3acd51b9d4f896f5dfb95cd602696af1",
     "semantic_hash": ""
   },
   "docs/testing/sector-sprint-game-feel.md": {

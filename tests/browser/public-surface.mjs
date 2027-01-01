@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { createBrowserEvidenceHarness } from "./evidence-harness.mjs";
+import publicFacts from "../../public-facts.json" with { type: "json" };
 
 const root = resolve(import.meta.dirname, "../..");
 const output = resolve(root, "artifacts/public-surface");
@@ -18,6 +19,60 @@ async function open(viewport, options = {}) {
   assert.equal(response?.ok(), true);
   await page.locator("header .brand-lockup").waitFor({ state: "visible" });
   return { context, page };
+}
+
+async function actionHref(scope, label, exact = false) {
+  const link = scope.getByRole("link", { name: label, exact });
+  assert.equal(await link.count(), 1, `${prefix} ${label}: expected one link`);
+  assert.equal(await link.isVisible(), true, `${prefix} ${label}: expected a visible link`);
+  const href = await link.getAttribute("href");
+  assert.ok(href, `${prefix} ${label}: missing href`);
+  return href;
+}
+
+async function localActionUrl(page, scope, label, path) {
+  const expected = new URL(path, previewRoot).href;
+  const href = await actionHref(scope, label, true);
+  assert.equal(new URL(href, page.url()).href, expected, `${prefix} ${label}: wrong local destination`);
+  return expected;
+}
+
+async function checkDownloadDestinations(page) {
+  const { latestRelease: release, sourceUrl } = publicFacts;
+  const downloads = page.locator("#downloads");
+  const ledger = downloads.locator(".download-ledger");
+  for (const [label, path] of [
+    ["Enter Nindova House", "house/"],
+    ["Visit the Night Room", "play/"],
+    ["Keep the current Night Room", "nindova.html"],
+  ]) {
+    const href = await actionHref(ledger, label);
+    assert.equal(new URL(href, page.url()).href, new URL(path, previewRoot).href, `${prefix} ${label}: wrong local destination`);
+  }
+  for (const [label, expected] of [
+    [`Download standalone ${release.tag}`, release.standaloneUrl],
+    [`Download static ${release.tag} archive`, release.webBundleUrl],
+    ["Build current source", sourceUrl],
+  ]) {
+    assert.equal(await actionHref(ledger, label), expected, `${prefix} ${label}: wrong destination`);
+  }
+  const note = downloads.locator(".download-note");
+  const checksum = "Verify tagged files with SHA-256";
+  assert.equal(await actionHref(note, checksum, true), release.checksumsUrl, `${prefix} ${checksum}: wrong destination`);
+
+  const guideUrl = await localActionUrl(page, note, "Read the complete download guide", "docs/downloads/");
+  const response = await page.goto(guideUrl);
+  assert.equal(response?.ok(), true, `${prefix} downloads guide did not load`);
+  assert.equal(page.url(), guideUrl, `${prefix} downloads guide redirected`);
+  const guide = page.locator("main");
+  for (const [label, expected] of [
+    [release.name, release.url],
+    ["Standalone HTML", release.standaloneUrl],
+    ["Static web archive", release.webBundleUrl],
+    ["SHA-256 checksums", release.checksumsUrl],
+  ]) {
+    assert.equal(await actionHref(guide, label, true), expected, `${prefix} guide ${label}: wrong destination`);
+  }
 }
 
 try {
@@ -60,6 +115,7 @@ try {
     if ([320, 375, 1440].includes(viewport.width)) {
       await page.screenshot({ path: resolve(output, `landing-${viewport.width}x${viewport.height}.png`), fullPage: true, animations: "disabled" });
     }
+    if (viewport.width === 320) await checkDownloadDestinations(page);
     const docsResponse = await page.goto(`${previewRoot}docs/visual-identity/`);
     assert.equal(docsResponse?.ok(), true);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), viewport.width);
@@ -74,8 +130,9 @@ try {
     if (viewport.width === 320) {
       const gettingStartedResponse = await page.goto(`${previewRoot}docs/getting-started/`);
       assert.equal(gettingStartedResponse?.ok(), true);
-      for (const label of ["Diamond Run guide", "Downloads guide"]) {
-        const linkedResponse = await page.request.get(await page.getByRole("link", { name: label }).evaluate((link) => link.href));
+      for (const [label, path] of [["Diamond Run guide", "docs/sector-sprint/"], ["Downloads guide", "docs/downloads/"]]) {
+        const url = await localActionUrl(page, page, label, path);
+        const linkedResponse = await page.request.get(url);
         assert.equal(linkedResponse.ok(), true, `${label} resolves from Getting started at ${prefix}`);
       }
       await page.goto(previewRoot);

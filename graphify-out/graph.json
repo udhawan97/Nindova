@@ -1133,8 +1133,8 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "apps_house_src_house_art_doorart",
-      "community": 67,
-      "community_name": "completeSalonChapter",
+      "community": 196,
+      "community_name": "renderCategory",
       "norm_label": "doorart()"
     },
     {
@@ -1551,8 +1551,8 @@
       "source_location": "L49",
       "_origin": "ast",
       "id": "apps_house_src_house_getgame",
-      "community": 2,
-      "community_name": "house.ts",
+      "community": 0,
+      "community_name": "finishCompletedGame",
       "norm_label": "getgame"
     },
     {
@@ -1562,8 +1562,8 @@
       "source_location": "L50",
       "_origin": "ast",
       "id": "apps_house_src_house_getdoorcategory",
-      "community": 2,
-      "community_name": "house.ts",
+      "community": 196,
+      "community_name": "renderCategory",
       "norm_label": "getdoorcategory"
     },
     {
@@ -1804,8 +1804,8 @@
       "source_location": "L111",
       "_origin": "ast",
       "id": "apps_house_src_house_clearstackmove",
-      "community": 2,
-      "community_name": "house.ts",
+      "community": 0,
+      "community_name": "finishCompletedGame",
       "norm_label": "clearstackmove()"
     },
     {
@@ -1859,8 +1859,8 @@
       "source_location": "L192",
       "_origin": "ast",
       "id": "apps_house_src_house_destinationforview",
-      "community": 2,
-      "community_name": "house.ts",
+      "community": 0,
+      "community_name": "finishCompletedGame",
       "norm_label": "destinationforview()"
     },
     {
@@ -1870,8 +1870,8 @@
       "source_location": "L205",
       "_origin": "ast",
       "id": "apps_house_src_house_route",
-      "community": 2,
-      "community_name": "house.ts",
+      "community": 0,
+      "community_name": "finishCompletedGame",
       "norm_label": "route()"
     },
     {
@@ -1881,8 +1881,8 @@
       "source_location": "L209",
       "_origin": "ast",
       "id": "apps_house_src_house_requestroute",
-      "community": 2,
-      "community_name": "house.ts",
+      "community": 0,
+      "community_name": "finishCompletedGame",
       "norm_label": "requestroute()"
     },
     {
@@ -1903,8 +1903,8 @@
       "source_location": "L217",
       "_origin": "ast",
       "id": "apps_house_src_house_opencategory",
-      "community": 2,
-      "community_name": "house.ts",
+      "community": 196,
+      "community_name": "renderCategory",
       "norm_label": "opencategory()"
     },
     {
@@ -1914,8 +1914,8 @@
       "source_location": "L222",
       "_origin": "ast",
       "id": "apps_house_src_house_startgame",
-      "community": 2,
-      "community_name": "house.ts",
+      "community": 0,
+      "community_name": "finishCompletedGame",
       "norm_label": "startgame()"
     },
     {
@@ -1947,8 +1947,8 @@
       "source_location": "L246",
       "_origin": "ast",
       "id": "apps_house_src_house_gamesigil",
-      "community": 67,
-      "community_name": "completeSalonChapter",
+      "community": 196,
+      "community_name": "renderCategory",
       "norm_label": "gamesigil()"
     },
     {
@@ -1980,8 +1980,8 @@
       "source_location": "L267",
       "_origin": "ast",
       "id": "apps_house_src_house_clearchaptertransition",
-      "community": 2,
-      "community_name": "house.ts",
+      "community": 0,
+      "community_name": "finishCompletedGame",
       "norm_label": "clearchaptertransition()"
     },
     {
@@ -2002,8 +2002,8 @@
       "source_location": "L283",
       "_origin": "ast",
       "id": "apps_house_src_house_resumechaptertransition",
-      "community": 2,
-      "community_name": "house.ts",
+      "community": 0,
+      "community_name": "finishCompletedGame",
       "norm_label": "resumechaptertransition()"
     },
     {
@@ -2013,8 +2013,8 @@
       "source_location": "L299",
       "_origin": "ast",
       "id": "apps_house_src_house_schedulechaptertransition",
-      "community": 2,
-      "community_name": "house.ts",
+      "community": 0,
+      "community_name": "finishCompletedGame",
       "norm_label": "schedulechaptertransition()"
     },
     {
@@ -2024,8 +2024,8 @@
       "source_location": "L310",
       "_origin": "ast",
       "id": "apps_house_src_house_renderhome",
-      "community": 67,
-      "community_name": "completeSalonChapter",
+      "community": 196,
+      "community_name": "renderCategory",
       "norm_label": "renderhome()"
     },
     {
@@ -2035,8 +2035,8 @@
       "source_location": "L370",
       "_origin": "ast",
       "id": "apps_house_src_house_rendercategory",
-      "community": 67,
-      "community_name": "completeSalonChapter",
+      "community": 196,
+      "community_name": "renderCategory",
       "norm_label": "rendercategory()"
     },
     {
@@ -2178,8 +2178,8 @@
       "source_location": "L683",
       "_origin": "ast",
       "id": "apps_house_src_house_renderstack",
-      "community": 40,
-      "community_name": "escape",
+      "community": 2,
+      "community_name": "house.ts",
       "norm_label": "renderstack()"
     },
     {
@@ -2189,8 +2189,8 @@
       "source_location": "L715",
       "_origin": "ast",
       "id": "apps_house_src_house_describepeg",
-      "community": 40,
-      "community_name": "escape",
+      "community": 2,
+      "community_name": "house.ts",
       "norm_label": "describepeg()"
     },
     {
@@ -2233,8 +2233,8 @@
       "source_location": "L776",
       "_origin": "ast",
       "id": "apps_house_src_house_finishcompletedgame",
-      "community": 2,
-      "community_name": "house.ts",
+      "community": 0,
+      "community_name": "finishCompletedGame",
       "norm_label": "finishcompletedgame()"
     },
     {
@@ -2244,8 +2244,8 @@
       "source_location": "L809",
       "_origin": "ast",
       "id": "apps_house_src_house_renderrunnerboundary",
-      "community": 2,
-      "community_name": "house.ts",
+      "community": 0,
+      "community_name": "finishCompletedGame",
       "norm_label": "renderrunnerboundary()"
     },
     {
@@ -2255,8 +2255,8 @@
       "source_location": "L831",
       "_origin": "ast",
       "id": "apps_house_src_house_handlesectorterminal",
-      "community": 2,
-      "community_name": "house.ts",
+      "community": 0,
+      "community_name": "finishCompletedGame",
       "norm_label": "handlesectorterminal()"
     },
     {
@@ -2321,8 +2321,8 @@
       "source_location": "L888",
       "_origin": "ast",
       "id": "apps_house_src_house_closehouseaudio",
-      "community": 2,
-      "community_name": "house.ts",
+      "community": 0,
+      "community_name": "finishCompletedGame",
       "norm_label": "closehouseaudio()"
     },
     {
@@ -2343,8 +2343,8 @@
       "source_location": "L906",
       "_origin": "ast",
       "id": "apps_house_src_house_playtonesequence",
-      "community": 2,
-      "community_name": "house.ts",
+      "community": 67,
+      "community_name": "completeSalonChapter",
       "norm_label": "playtonesequence()"
     },
     {
@@ -2354,8 +2354,8 @@
       "source_location": "L935",
       "_origin": "ast",
       "id": "apps_house_src_house_playsectortone",
-      "community": 2,
-      "community_name": "house.ts",
+      "community": 67,
+      "community_name": "completeSalonChapter",
       "norm_label": "playsectortone()"
     },
     {
@@ -2365,8 +2365,8 @@
       "source_location": "L957",
       "_origin": "ast",
       "id": "apps_house_src_house_playchime",
-      "community": 2,
-      "community_name": "house.ts",
+      "community": 67,
+      "community_name": "completeSalonChapter",
       "norm_label": "playchime()"
     },
     {
@@ -2431,8 +2431,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_house_src_pattern_court",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 31,
+      "community_name": "house-state.ts",
       "norm_label": "pattern-court.ts"
     },
     {
@@ -2442,8 +2442,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_house_src_pattern_court_patternmark",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 31,
+      "community_name": "house-state.ts",
       "norm_label": "patternmark"
     },
     {
@@ -2453,8 +2453,8 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "apps_house_src_pattern_court_patternpuzzle",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 31,
+      "community_name": "house-state.ts",
       "norm_label": "patternpuzzle"
     },
     {
@@ -2464,8 +2464,8 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "apps_house_src_pattern_court_patternsnapshot",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 31,
+      "community_name": "house-state.ts",
       "norm_label": "patternsnapshot"
     },
     {
@@ -2486,8 +2486,8 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "apps_house_src_pattern_court_pattern_puzzles",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 31,
+      "community_name": "house-state.ts",
       "norm_label": "pattern_puzzles"
     },
     {
@@ -2497,8 +2497,8 @@
       "source_location": "L59",
       "_origin": "ast",
       "id": "apps_house_src_pattern_court_marks",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 31,
+      "community_name": "house-state.ts",
       "norm_label": "marks"
     },
     {
@@ -2508,8 +2508,8 @@
       "source_location": "L61",
       "_origin": "ast",
       "id": "apps_house_src_pattern_court_ispatternmark",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 31,
+      "community_name": "house-state.ts",
       "norm_label": "ispatternmark()"
     },
     {
@@ -2519,8 +2519,8 @@
       "source_location": "L65",
       "_origin": "ast",
       "id": "apps_house_src_pattern_court_createpatternstate",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 31,
+      "community_name": "house-state.ts",
       "norm_label": "createpatternstate()"
     },
     {
@@ -2530,8 +2530,8 @@
       "source_location": "L73",
       "_origin": "ast",
       "id": "apps_house_src_pattern_court_sanitizepatternstate",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 31,
+      "community_name": "house-state.ts",
       "norm_label": "sanitizepatternstate()"
     },
     {
@@ -2541,8 +2541,8 @@
       "source_location": "L97",
       "_origin": "ast",
       "id": "apps_house_src_pattern_court_selectpatternpiece",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 31,
+      "community_name": "house-state.ts",
       "norm_label": "selectpatternpiece()"
     },
     {
@@ -2552,8 +2552,8 @@
       "source_location": "L102",
       "_origin": "ast",
       "id": "apps_house_src_pattern_court_placepatternpiece",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 31,
+      "community_name": "house-state.ts",
       "norm_label": "placepatternpiece()"
     },
     {
@@ -2563,8 +2563,8 @@
       "source_location": "L117",
       "_origin": "ast",
       "id": "apps_house_src_pattern_court_undopattern",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 31,
+      "community_name": "house-state.ts",
       "norm_label": "undopattern()"
     },
     {
@@ -2574,8 +2574,8 @@
       "source_location": "L123",
       "_origin": "ast",
       "id": "apps_house_src_pattern_court_assistpattern",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 31,
+      "community_name": "house-state.ts",
       "norm_label": "assistpattern()"
     },
     {
@@ -2585,8 +2585,8 @@
       "source_location": "L143",
       "_origin": "ast",
       "id": "apps_house_src_pattern_court_patternconflicts",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 40,
+      "community_name": "escape",
       "norm_label": "patternconflicts()"
     },
     {
@@ -2596,8 +2596,8 @@
       "source_location": "L148",
       "_origin": "ast",
       "id": "apps_house_src_pattern_court_patternsolved",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 31,
+      "community_name": "house-state.ts",
       "norm_label": "patternsolved()"
     },
     {
@@ -3058,8 +3058,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_house_src_salon_table_lifecycle",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 31,
+      "community_name": "house-state.ts",
       "norm_label": "salon-table-lifecycle.ts"
     },
     {
@@ -3069,8 +3069,8 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "apps_house_src_salon_table_lifecycle_salontableview",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 31,
+      "community_name": "house-state.ts",
       "norm_label": "salontableview"
     },
     {
@@ -3080,8 +3080,8 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "apps_house_src_salon_table_lifecycle_salontableinteraction",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 31,
+      "community_name": "house-state.ts",
       "norm_label": "salontableinteraction"
     },
     {
@@ -3091,8 +3091,8 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "apps_house_src_salon_table_lifecycle_salontableeffect",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 31,
+      "community_name": "house-state.ts",
       "norm_label": "salontableeffect"
     },
     {
@@ -3102,8 +3102,8 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "apps_house_src_salon_table_lifecycle_lifecycleoptions",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 31,
+      "community_name": "house-state.ts",
       "norm_label": "lifecycleoptions"
     },
     {
@@ -3113,8 +3113,8 @@
       "source_location": "L40",
       "_origin": "ast",
       "id": "apps_house_src_salon_table_lifecycle_cloneactive",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 31,
+      "community_name": "house-state.ts",
       "norm_label": "cloneactive()"
     },
     {
@@ -3124,8 +3124,8 @@
       "source_location": "L53",
       "_origin": "ast",
       "id": "apps_house_src_salon_table_lifecycle_initialsession",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 31,
+      "community_name": "house-state.ts",
       "norm_label": "initialsession()"
     },
     {
@@ -3146,8 +3146,8 @@
       "source_location": "L79",
       "_origin": "ast",
       "id": "apps_house_src_salon_table_lifecycle_createsalontablelifecycle",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 31,
+      "community_name": "house-state.ts",
       "norm_label": "createsalontablelifecycle()"
     },
     {
@@ -3949,8 +3949,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_house_src_stack_architect",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 31,
+      "community_name": "house-state.ts",
       "norm_label": "stack-architect.ts"
     },
     {
@@ -3960,8 +3960,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_house_src_stack_architect_islegalstackmove",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 31,
+      "community_name": "house-state.ts",
       "norm_label": "islegalstackmove()"
     },
     {
@@ -3971,8 +3971,8 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "apps_house_src_stack_architect_movestackdisc",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 31,
+      "community_name": "house-state.ts",
       "norm_label": "movestackdisc()"
     },
     {
@@ -3982,8 +3982,8 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "apps_house_src_stack_architect_initialpegs",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 31,
+      "community_name": "house-state.ts",
       "norm_label": "initialpegs()"
     },
     {
@@ -3993,8 +3993,8 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "apps_house_src_stack_architect_isvalidstackstate",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 31,
+      "community_name": "house-state.ts",
       "norm_label": "isvalidstackstate()"
     },
     {
@@ -4004,8 +4004,8 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "apps_house_src_stack_architect_restorestackpegs",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 31,
+      "community_name": "house-state.ts",
       "norm_label": "restorestackpegs()"
     },
     {
@@ -4015,8 +4015,8 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "apps_house_src_stack_architect_stacksolved",
-      "community": 0,
-      "community_name": "salon-table-lifecycle.ts",
+      "community": 31,
+      "community_name": "house-state.ts",
       "norm_label": "stacksolved()"
     },
     {
@@ -9347,7 +9347,7 @@
       "label": "root",
       "file_type": "code",
       "source_file": "tests/browser/public-surface.mjs",
-      "source_location": "L6",
+      "source_location": "L7",
       "_origin": "ast",
       "id": "tests_browser_public_surface_root",
       "community": 189,
@@ -9358,7 +9358,7 @@
       "label": "output",
       "file_type": "code",
       "source_file": "tests/browser/public-surface.mjs",
-      "source_location": "L7",
+      "source_location": "L8",
       "_origin": "ast",
       "id": "tests_browser_public_surface_output",
       "community": 189,
@@ -9369,12 +9369,45 @@
       "label": "open()",
       "file_type": "code",
       "source_file": "tests/browser/public-surface.mjs",
-      "source_location": "L16",
+      "source_location": "L17",
       "_origin": "ast",
       "id": "tests_browser_public_surface_open",
       "community": 189,
       "community_name": "public-surface.mjs",
       "norm_label": "open()"
+    },
+    {
+      "label": "actionHref()",
+      "file_type": "code",
+      "source_file": "tests/browser/public-surface.mjs",
+      "source_location": "L24",
+      "_origin": "ast",
+      "id": "tests_browser_public_surface_actionhref",
+      "community": 189,
+      "community_name": "public-surface.mjs",
+      "norm_label": "actionhref()"
+    },
+    {
+      "label": "localActionUrl()",
+      "file_type": "code",
+      "source_file": "tests/browser/public-surface.mjs",
+      "source_location": "L33",
+      "_origin": "ast",
+      "id": "tests_browser_public_surface_localactionurl",
+      "community": 189,
+      "community_name": "public-surface.mjs",
+      "norm_label": "localactionurl()"
+    },
+    {
+      "label": "checkDownloadDestinations()",
+      "file_type": "code",
+      "source_file": "tests/browser/public-surface.mjs",
+      "source_location": "L40",
+      "_origin": "ast",
+      "id": "tests_browser_public_surface_checkdownloaddestinations",
+      "community": 189,
+      "community_name": "public-surface.mjs",
+      "norm_label": "checkdownloaddestinations()"
     },
     {
       "label": "pwa-offline.mjs",
@@ -9468,7 +9501,7 @@
       "label": "run()",
       "file_type": "code",
       "source_file": "tests/browser/sector-sprint-feel.mjs",
-      "source_location": "L137",
+      "source_location": "L139",
       "_origin": "ast",
       "id": "tests_browser_sector_sprint_feel_run",
       "community": 70,
@@ -9479,7 +9512,7 @@
       "label": "recovery()",
       "file_type": "code",
       "source_file": "tests/browser/sector-sprint-feel.mjs",
-      "source_location": "L289",
+      "source_location": "L292",
       "_origin": "ast",
       "id": "tests_browser_sector_sprint_feel_recovery",
       "community": 70,
@@ -9490,7 +9523,7 @@
       "label": "heldTrigger()",
       "file_type": "code",
       "source_file": "tests/browser/sector-sprint-feel.mjs",
-      "source_location": "L395",
+      "source_location": "L398",
       "_origin": "ast",
       "id": "tests_browser_sector_sprint_feel_heldtrigger",
       "community": 70,
@@ -11506,8 +11539,8 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "docs_layered_rasoi_plan_board_contract",
-      "community": 197,
-      "community_name": "Board contract",
+      "community": 22,
+      "community_name": "Layered Rasoi plan",
       "norm_label": "board contract"
     },
     {
@@ -11517,8 +11550,8 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "docs_layered_rasoi_plan_geometry",
-      "community": 197,
-      "community_name": "Board contract",
+      "community": 22,
+      "community_name": "Layered Rasoi plan",
       "norm_label": "geometry"
     },
     {
@@ -11528,8 +11561,8 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "docs_layered_rasoi_plan_availability",
-      "community": 197,
-      "community_name": "Board contract",
+      "community": 22,
+      "community_name": "Layered Rasoi plan",
       "norm_label": "availability"
     },
     {
@@ -11539,8 +11572,8 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "docs_layered_rasoi_plan_solvability",
-      "community": 197,
-      "community_name": "Board contract",
+      "community": 22,
+      "community_name": "Layered Rasoi plan",
       "norm_label": "solvability"
     },
     {
@@ -11704,8 +11737,8 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "docs_quiet_depth_plan_board_profiles",
-      "community": 199,
-      "community_name": "Board profiles",
+      "community": 26,
+      "community_name": "Quiet Depth plan",
       "norm_label": "board profiles"
     },
     {
@@ -11715,8 +11748,8 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "docs_quiet_depth_plan_gentle_stack",
-      "community": 199,
-      "community_name": "Board profiles",
+      "community": 26,
+      "community_name": "Quiet Depth plan",
       "norm_label": "gentle stack"
     },
     {
@@ -11726,8 +11759,8 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "docs_quiet_depth_plan_deeper_stack",
-      "community": 199,
-      "community_name": "Board profiles",
+      "community": 26,
+      "community_name": "Quiet Depth plan",
       "norm_label": "deeper stack"
     },
     {
@@ -11737,8 +11770,8 @@
       "source_location": "L44",
       "_origin": "ast",
       "id": "docs_quiet_depth_plan_shared_proof",
-      "community": 199,
-      "community_name": "Board profiles",
+      "community": 26,
+      "community_name": "Quiet Depth plan",
       "norm_label": "shared proof"
     },
     {
@@ -11836,8 +11869,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "docs_adr_0011_layer_rasoi_and_keep_replay_deliberate",
-      "community": 196,
-      "community_name": "0011-layer-rasoi-and-keep-replay-deliberate.md",
+      "community": 43,
+      "community_name": "bedtime-game-evidence.md",
       "norm_label": "0011-layer-rasoi-and-keep-replay-deliberate.md"
     },
     {
@@ -11847,8 +11880,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "docs_adr_0011_layer_rasoi_and_keep_replay_deliberate_layer_rasoi_and_keep_replay_deliberate",
-      "community": 196,
-      "community_name": "0011-layer-rasoi-and-keep-replay-deliberate.md",
+      "community": 43,
+      "community_name": "bedtime-game-evidence.md",
       "norm_label": "layer rasoi and keep replay deliberate"
     },
     {
@@ -11858,8 +11891,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "docs_adr_0012_add_tonight_only_depth_and_image_drift",
-      "community": 196,
-      "community_name": "0011-layer-rasoi-and-keep-replay-deliberate.md",
+      "community": 43,
+      "community_name": "bedtime-game-evidence.md",
       "norm_label": "0012-add-tonight-only-depth-and-image-drift.md"
     },
     {
@@ -11869,8 +11902,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "docs_adr_0012_add_tonight_only_depth_and_image_drift_add_tonight_only_depth_and_optional_image_drift",
-      "community": 196,
-      "community_name": "0011-layer-rasoi-and-keep-replay-deliberate.md",
+      "community": 43,
+      "community_name": "bedtime-game-evidence.md",
       "norm_label": "add tonight-only depth and optional image drift"
     },
     {
@@ -12925,8 +12958,8 @@
       "source_location": "L58",
       "_origin": "ast",
       "id": "docs_research_bedtime_game_evidence_2_evening_light_arousal_and_media_displacement",
-      "community": 23,
-      "community_name": "Bedtime game evidence brief",
+      "community": 199,
+      "community_name": "2. Evening light, arousal, and media displacement",
       "norm_label": "2. evening light, arousal, and media displacement"
     },
     {
@@ -12936,8 +12969,8 @@
       "source_location": "L60",
       "_origin": "ast",
       "id": "docs_research_bedtime_game_evidence_light",
-      "community": 23,
-      "community_name": "Bedtime game evidence brief",
+      "community": 199,
+      "community_name": "2. Evening light, arousal, and media displacement",
       "norm_label": "light"
     },
     {
@@ -12947,8 +12980,8 @@
       "source_location": "L68",
       "_origin": "ast",
       "id": "docs_research_bedtime_game_evidence_cognitive_and_emotional_arousal",
-      "community": 23,
-      "community_name": "Bedtime game evidence brief",
+      "community": 199,
+      "community_name": "2. Evening light, arousal, and media displacement",
       "norm_label": "cognitive and emotional arousal"
     },
     {
@@ -12958,8 +12991,8 @@
       "source_location": "L72",
       "_origin": "ast",
       "id": "docs_research_bedtime_game_evidence_time_displacement_and_bedtime_boundaries",
-      "community": 23,
-      "community_name": "Bedtime game evidence brief",
+      "community": 199,
+      "community_name": "2. Evening light, arousal, and media displacement",
       "norm_label": "time displacement and bedtime boundaries"
     },
     {
@@ -13046,8 +13079,8 @@
       "source_location": "L152",
       "_origin": "ast",
       "id": "docs_research_bedtime_game_evidence_conservative_product_constraints",
-      "community": 23,
-      "community_name": "Bedtime game evidence brief",
+      "community": 197,
+      "community_name": "Conservative product constraints",
       "norm_label": "conservative product constraints"
     },
     {
@@ -13057,8 +13090,8 @@
       "source_location": "L154",
       "_origin": "ast",
       "id": "docs_research_bedtime_game_evidence_session_and_stopping",
-      "community": 23,
-      "community_name": "Bedtime game evidence brief",
+      "community": 197,
+      "community_name": "Conservative product constraints",
       "norm_label": "session and stopping"
     },
     {
@@ -13068,8 +13101,8 @@
       "source_location": "L162",
       "_origin": "ast",
       "id": "docs_research_bedtime_game_evidence_challenge",
-      "community": 23,
-      "community_name": "Bedtime game evidence brief",
+      "community": 197,
+      "community_name": "Conservative product constraints",
       "norm_label": "challenge"
     },
     {
@@ -13079,8 +13112,8 @@
       "source_location": "L169",
       "_origin": "ast",
       "id": "docs_research_bedtime_game_evidence_match_feedback",
-      "community": 23,
-      "community_name": "Bedtime game evidence brief",
+      "community": 197,
+      "community_name": "Conservative product constraints",
       "norm_label": "match feedback"
     },
     {
@@ -13090,8 +13123,8 @@
       "source_location": "L176",
       "_origin": "ast",
       "id": "docs_research_bedtime_game_evidence_light_and_transition_away_from_the_screen",
-      "community": 23,
-      "community_name": "Bedtime game evidence brief",
+      "community": 197,
+      "community_name": "Conservative product constraints",
       "norm_label": "light and transition away from the screen"
     },
     {
@@ -13101,8 +13134,8 @@
       "source_location": "L183",
       "_origin": "ast",
       "id": "docs_research_bedtime_game_evidence_accessibility_and_trust",
-      "community": 23,
-      "community_name": "Bedtime game evidence brief",
+      "community": 197,
+      "community_name": "Conservative product constraints",
       "norm_label": "accessibility and trust"
     },
     {
@@ -36939,7 +36972,40 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/browser/public-surface.mjs",
-      "source_location": "L16",
+      "source_location": "L24",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_browser_public_surface",
+      "target": "tests_browser_public_surface_actionhref",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/browser/public-surface.mjs",
+      "source_location": "L40",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_browser_public_surface",
+      "target": "tests_browser_public_surface_checkdownloaddestinations",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/browser/public-surface.mjs",
+      "source_location": "L33",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_browser_public_surface",
+      "target": "tests_browser_public_surface_localactionurl",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/browser/public-surface.mjs",
+      "source_location": "L17",
       "weight": 1.0,
       "_origin": "ast",
       "source": "tests_browser_public_surface",
@@ -36950,7 +37016,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/browser/public-surface.mjs",
-      "source_location": "L7",
+      "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
       "source": "tests_browser_public_surface",
@@ -36961,11 +37027,47 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/browser/public-surface.mjs",
-      "source_location": "L6",
+      "source_location": "L7",
       "weight": 1.0,
       "_origin": "ast",
       "source": "tests_browser_public_surface",
       "target": "tests_browser_public_surface_root",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/browser/public-surface.mjs",
+      "source_location": "L49",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_browser_public_surface_checkdownloaddestinations",
+      "target": "tests_browser_public_surface_actionhref",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/browser/public-surface.mjs",
+      "source_location": "L35",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_browser_public_surface_localactionurl",
+      "target": "tests_browser_public_surface_actionhref",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/browser/public-surface.mjs",
+      "source_location": "L63",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_browser_public_surface_checkdownloaddestinations",
+      "target": "tests_browser_public_surface_localactionurl",
       "confidence_score": 1.0
     },
     {
@@ -37005,7 +37107,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/browser/sector-sprint-feel.mjs",
-      "source_location": "L395",
+      "source_location": "L398",
       "weight": 1.0,
       "_origin": "ast",
       "source": "tests_browser_sector_sprint_feel",
@@ -37027,7 +37129,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/browser/sector-sprint-feel.mjs",
-      "source_location": "L289",
+      "source_location": "L292",
       "weight": 1.0,
       "_origin": "ast",
       "source": "tests_browser_sector_sprint_feel",
@@ -37049,7 +37151,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/browser/sector-sprint-feel.mjs",
-      "source_location": "L137",
+      "source_location": "L139",
       "weight": 1.0,
       "_origin": "ast",
       "source": "tests_browser_sector_sprint_feel",
@@ -37072,7 +37174,7 @@
       "context": "argument",
       "confidence": "INFERRED",
       "source_file": "tests/browser/sector-sprint-feel.mjs",
-      "source_location": "L200",
+      "source_location": "L202",
       "weight": 1.0,
       "_origin": "ast",
       "source": "tests_browser_sector_sprint_feel_run",
@@ -44339,5 +44441,5 @@
       "source_file": "reference/nindova-master-brief.md"
     }
   ],
-  "built_at_commit": "585f833a55c03d2ef4e76f00a85b0a74c1c572f5"
+  "built_at_commit": "6d6d15db208dc5c98ea27c282cc4f7fb47ec03b8"
 }

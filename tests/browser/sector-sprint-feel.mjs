@@ -27,15 +27,12 @@ function steer({ touch }) {
       gates = [],
       snacks = new Set(),
       threats = new Set();
-    const end = setTimeout(
-      () =>
-        reject(
-          new Error(
-            "Tricity run stalled: " + JSON.stringify(window.__house.runner),
-          ),
-        ),
-      260_000,
-    );
+    // A software renderer can advance slowly. Fail on a lack of progress
+    // and still require arrival within the game's foreground budget.
+    const stalled = () =>
+      reject(new Error("Tricity run stalled: " + JSON.stringify(window.__house.runner)));
+    let end = setTimeout(stalled, 30_000);
+    let checkpoint = 0;
     const keys = {
       left: "ArrowLeft",
       right: "ArrowRight",
@@ -66,6 +63,11 @@ function steer({ touch }) {
         const s = window.__house.runner;
         if (!s || s.narrated || s.phase === "retry" || s.paused)
           throw new Error("Unexpected interruption: " + JSON.stringify(s));
+        if (s.distance >= checkpoint + 10) {
+          checkpoint = s.distance;
+          clearTimeout(end);
+          end = setTimeout(stalled, 30_000);
+        }
         if (prev) frames.push(t - prev);
         prev = t;
         districts.add(document.querySelector("[data-district]").textContent);
@@ -225,6 +227,7 @@ async function run(mode, pattern, viewport) {
       }
     })();
     const [journey] = await Promise.all([result, photos]);
+    assert.ok(journey.elapsedMs < 600_000, "arrival within ten foreground minutes");
     await page.waitForSelector("[data-finish]");
     await page.waitForTimeout(680); // Capture the final lake composition after the camera settles.
     await shot("finish");
@@ -403,10 +406,16 @@ async function heldTrigger(touch) {
       () =>
         localStorage.setItem("nindova:house:adult-audience:v1", "acknowledged"),
     ],
-    target: harness.origin + "/house/#game/sector-sprint",
     pageOptions: { errorPrefix: "armour " },
   });
   try {
+    if (touch) {
+      // The first target arrives in 1.26 game seconds. CDP latency must not consume that window.
+      const now = Date.now();
+      await page.clock.install({ time: now });
+      await page.clock.pauseAt(now + 1000);
+    }
+    await page.goto(harness.origin + "/house/#game/sector-sprint");
     await page.selectOption("#runStart", "5");
     await page.tap('[data-runner-route="zombie"]');
     await page.waitForSelector('[data-suggested][data-move="fire"]');
@@ -432,11 +441,13 @@ async function heldTrigger(touch) {
       type: "touchCancel",
       touchPoints: [],
     });
-    await page.waitForFunction(() => window.__house.runner.time > 0.29);
+    await page.clock.runFor(320);
+    assert.ok(await page.evaluate(() => window.__house.runner.time > 0.29));
     assert.equal(await page.evaluate(() => window.__house.runner.hits), 0);
     await down();
-    await page.waitForFunction(() => window.__house.runner.hits === 2);
-    await page.waitForFunction(() => window.__house.runner.shot === 0);
+    await page.clock.runFor(640);
+    assert.equal(await page.evaluate(() => window.__house.runner.hits), 2);
+    assert.equal(await page.evaluate(() => window.__house.runner.shot), 0);
     await cdp.send("Input.dispatchTouchEvent", {
       type: "touchEnd",
       touchPoints: [],
@@ -452,10 +463,11 @@ async function heldTrigger(touch) {
 }
 
 try {
-  const results = await Promise.all([
-    run("city", "classic", { width: 1440, height: 900 }),
-    run("zombie", "switchback", { width: 375, height: 812 }),
-  ]);
+  // Give each run its own rendering budget, as it has in a single game tab.
+  const results = [
+    await run("city", "classic", { width: 1440, height: 900 }),
+    await run("zombie", "switchback", { width: 375, height: 812 }),
+  ];
   await writeFile(
     resolve(output, "performance.json"),
     JSON.stringify(results, null, 2),
